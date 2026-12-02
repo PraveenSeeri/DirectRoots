@@ -1,0 +1,66 @@
+# DirectRoots 2.1 — Root Repository .gitignore
+# Track only clean application source (directroots-main/) and academic report (project_report/)
+
+# Exclude workspace-level temporary, archive, backup, and runtime folders
+/brain/
+/scripts/
+/project_report/
+/directroots-main/DirectRoots_Final_Project_Report/
+directroots-main/scripts/generate_full_project_report.py
+directroots-main/scripts/generate_diagrams.py
+directroots-main/scripts/build_references_and_validation.py
+directroots-main/scripts/capture_*.py
+directroots-main/scripts/capture_*.ps1
+**/*.zip
+/*.pdf
+/temp_styled_index.html
+.agmarknet-cache.json
+**/.agmarknet-cache.json
+
+# Exclude legacy/backup files and legacy logs containing historical DB connection strings
+**/*.backup*
+**/*.bak
+directroots-main/DIRECTROOTS_2.1_NEW_FEATURES_IMPLEMENTATION_REPORT.md
+directroots-main/DIRECTROOTS_2.1_STATEFUL_INTEGRATION_TEST_REPORT.md
+directroots-main/DIRECTROOTS_2.1_42_PRODUCT_DEVELOPMENT_IMPORT_REPORT.md
+directroots-main/scripts/test-5-new-features.ts
+directroots-main/scripts/test-phase4-stage4.ts
+project_report/Final_Year_Project_Report.html
+project_report/Second_Pass_Technical_Audit.md
+project_report/Verification_Checklist.md
+
+# Environment variables & secrets (Never commit secrets)
+.env
+.env*
+**/.env
+**/.env*
+!**/.env.example
+!.env.example
+
+# Credentials & keys
+*.pem
+*.key
+*.cert
+*.crt
+credentials.json
+service-account*.json
+
+# Build artifacts & dependencies
+**/node_modules/
+**/.next/
+**/dist/
+**/out/
+**/.vercel/
+**/.neon
+**/tsconfig.tsbuildinfo
+**/__pycache__/
+**/*.pyc
+
+# Backups & scratch files
+**/*.backup
+**/*.backup_*
+**/*.bak
+**/scratch/
+.DS_Store
+Thumbs.db
+*.log

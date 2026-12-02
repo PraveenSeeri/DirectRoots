@@ -1,0 +1,506 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+// ─────────────────────────────────────────────
+//  Enums
+// ─────────────────────────────────────────────
+
+enum Role {
+  CUSTOMER
+  FARMER
+  ARTISAN
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+// ─────────────────────────────────────────────
+//  User
+//  One table covers all three roles.
+//  Profile fields (bio, farmName, etc.) are
+//  nullable and only relevant for FARMER/ARTISAN.
+// ─────────────────────────────────────────────
+
+model User {
+  id       Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String
+  role     Role   @default(CUSTOMER)
+
+  // Public producer profile (FARMER / ARTISAN)
+  bio          String?
+  farmName     String? // Farm name OR artisan workshop name
+  profileImage String?
+
+  // Location (geocoded from address on registration or profile update)
+  address String?
+  lat     Float?
+  lng     Float?
+
+  emailVerified DateTime?
+
+  createdAt DateTime @default(now())
+
+  // Relations
+  products              Product[] // Products listed by this producer
+  orders                Order[] // Orders placed by this customer
+  cartItems             CartItem[]
+  innovationRecords     InnovationRecord[]
+  groupOrdersCreated    GroupOrder[]         @relation("GroupOrderCreator")
+  groupOrderMemberships GroupOrderMember[]
+  payments              Payment[]
+  traceabilityEvents    TraceabilityEvent[]
+  surplusListings       SurplusListing[]
+  surplusReservations   SurplusReservation[]
+  reviews               ProductReview[]
+  reviewReports         ReviewReport[]       @relation("ReporterUser")
+  wishlist              WishlistItem[]
+  crops                 Crop[]
+  inAppNotifications    InAppNotification[]
+}
+
+// ─────────────────────────────────────────────
+//  Product
+//  Linked to its producer via farmerId FK.
+//  Covers both farm products and handmade crafts.
+// ─────────────────────────────────────────────
+
+model Product {
+  id Int @id @default(autoincrement())
+
+  // Producer relationship (replaces the old bare farmerName string)
+  farmerId Int
+  farmer   User @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+
+  // Core listing fields
+  name        String
+  description String?
+  price       Float
+  stock       Int     @default(0)
+  imageUrl    String?
+  category    String
+  unit        String  @default("kg") // kg | piece | dozen | bundle | litre | gram
+
+  // Farm-product fields
+  harvestDate DateTime?
+  isOrganic   Boolean   @default(false)
+
+  // Artisan/handmade fields
+  isHandmade Boolean @default(false)
+  craftType  String? // Pottery | Textile | Bamboo | Woodwork | Jewellery | Other
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  cartItems          CartItem[]
+  orderItems         OrderItem[]
+  groupOrders        GroupOrder[]
+  traceabilityEvents TraceabilityEvent[]
+  reviews            ProductReview[]
+  wishlist           WishlistItem[]
+
+  @@index([farmerId])
+}
+
+// ─────────────────────────────────────────────
+//  CartItem
+//  Persisted cart — survives page refresh.
+//  Unique constraint prevents duplicate rows.
+// ─────────────────────────────────────────────
+
+model CartItem {
+  id        Int @id @default(autoincrement())
+  userId    Int
+  productId Int
+  quantity  Int @default(1)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+// ─────────────────────────────────────────────
+//  Order
+//  Placed by a CUSTOMER.
+//  Delivery coordinates saved so the route
+//  optimization engine can use real destinations.
+// ─────────────────────────────────────────────
+
+model Order {
+  id     Int         @id @default(autoincrement())
+  userId Int
+  total  Float
+  status OrderStatus @default(PENDING)
+
+  // Delivery destination (captured at checkout)
+  deliveryAddress String?
+  deliveryLat     Float?
+  deliveryLng     Float?
+
+  // Community Smart Pickup Points (Feature 4)
+  deliveryType    String        @default("HOME_DELIVERY") // HOME_DELIVERY | PICKUP_POINT
+  pickupPointId   Int?
+  pickupSlotId    Int?
+
+  createdAt DateTime @default(now())
+
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items           OrderItem[]
+  payments        Payment[]
+  groupMembership GroupOrderMember?
+  pickupPoint     PickupPoint?      @relation(fields: [pickupPointId], references: [id], onDelete: SetNull)
+  pickupSlot      PickupSlot?       @relation(fields: [pickupSlotId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([pickupPointId])
+  @@index([pickupSlotId])
+}
+
+// ─────────────────────────────────────────────
+//  OrderItem
+//  Snapshot of product price at time of order.
+// ─────────────────────────────────────────────
+
+model OrderItem {
+  id        Int         @id @default(autoincrement())
+  orderId   Int
+  productId Int
+  quantity  Int
+  price     Float // Price at the time of order (snapshot)
+  status    OrderStatus @default(PENDING)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+// ─────────────────────────────────────────────
+//  VerificationToken
+//  Stores secure one-time verification tokens
+//  for email verification.
+// ─────────────────────────────────────────────
+
+model VerificationToken {
+  id         Int      @id @default(autoincrement())
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  createdAt  DateTime @default(now())
+
+  @@unique([identifier, token])
+}
+
+// Flexible, user-owned records for DirectRoots 2.0 innovation modules.
+// `payload` stores validated feature-specific JSON while keeping ownership relational.
+model InnovationRecord {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String
+  title     String
+  payload   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([createdAt])
+}
+
+// Verified payment lifecycle. Razorpay secrets remain server-side.
+model Payment {
+  id                Int       @id @default(autoincrement())
+  userId            Int
+  orderId           Int?
+  provider          String // RAZORPAY | COD
+  providerOrderId   String?   @unique
+  providerPaymentId String?   @unique
+  amountPaise       Int
+  currency          String    @default("INR")
+  status            String    @default("CREATED") // CREATED | AUTHORIZED | CAPTURED | FAILED | COD_PENDING | CANCELLED | REFUND_PENDING | REFUNDED
+  signatureVerified Boolean   @default(false)
+  refundReference   String?
+  refundedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order             Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+}
+
+model GroupOrder {
+  id           Int                @id @default(autoincrement())
+  title        String
+  description  String?
+  status       String             @default("OPEN") // OPEN | LOCKED | FULFILLED | CANCELLED
+  creatorId    Int
+  productId    Int
+  targetQty    Int
+  minQty       Int                @default(1)
+  cutoffAt     DateTime
+  deliveryArea String
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  creator      User               @relation("GroupOrderCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  product      Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  members      GroupOrderMember[]
+
+  @@index([status, cutoffAt])
+  @@index([productId])
+}
+
+model GroupOrderMember {
+  id              Int        @id @default(autoincrement())
+  groupOrderId    Int
+  userId          Int
+  quantity        Int
+  deliveryAddress String?
+  deliveryLat     Float?
+  deliveryLng     Float?
+  orderId         Int?       @unique
+  createdAt       DateTime   @default(now())
+  order           Order?     @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  groupOrder      GroupOrder @relation(fields: [groupOrderId], references: [id], onDelete: Cascade)
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupOrderId, userId])
+  @@index([userId])
+}
+
+model TraceabilityEvent {
+  id         Int      @id @default(autoincrement())
+  batchCode  String
+  producerId Int
+  productId  Int?
+  eventType  String
+  details    Json
+  occurredAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  producer   User     @relation(fields: [producerId], references: [id], onDelete: Cascade)
+  product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([batchCode, occurredAt])
+  @@index([producerId])
+}
+
+// Add reverse relations to existing models.
+
+model SurplusListing {
+  id                Int                  @id @default(autoincrement())
+  producerId        Int
+  productName       String
+  quantityAvailable Float
+  unit              String               @default("kg")
+  normalPrice       Float
+  offerPrice        Float
+  expiresAt         DateTime
+  status            String               @default("ACTIVE") // ACTIVE | PAUSED | EXPIRED | SOLD_OUT
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  producer          User                 @relation(fields: [producerId], references: [id], onDelete: Cascade)
+  reservations      SurplusReservation[]
+
+  @@index([status, expiresAt])
+  @@index([producerId])
+}
+
+model SurplusReservation {
+  id         Int            @id @default(autoincrement())
+  listingId  Int
+  customerId Int
+  quantity   Float
+  status     String         @default("RESERVED") // RESERVED | CANCELLED | FULFILLED
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  listing    SurplusListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  customer   User           @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, status])
+  @@index([customerId])
+}
+
+// ─────────────────────────────────────────────
+//  Phase 3 Models: Reviews, Reports, Wishlist
+// ─────────────────────────────────────────────
+
+enum ReportStatus {
+  PENDING
+  DISMISSED
+  RESOLVED
+}
+
+model ProductReview {
+  id         Int      @id @default(autoincrement())
+  productId  Int
+  userId     Int?
+  rating     Int      @db.SmallInt
+  comment    String?  @db.VarChar(1000)
+  isArchived Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  user    User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  reports ReviewReport[]
+
+  @@unique([productId, userId])
+  @@index([userId])
+  @@index([isArchived])
+}
+
+model ReviewReport {
+  id         Int          @id @default(autoincrement())
+  reviewId   Int
+  reporterId Int?
+  reason     String       @db.VarChar(500)
+  status     ReportStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  review   ProductReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reporter User?         @relation("ReporterUser", fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@unique([reviewId, reporterId])
+  @@index([status, createdAt])
+  @@index([reporterId])
+}
+
+model WishlistItem {
+  id                  Int       @id @default(autoincrement())
+  userId              Int
+  productId           Int
+  lastObservedPrice   Float     @default(0)
+  targetPrice         Float?
+  notifyOnPriceDrop   Boolean   @default(true)
+  notifyOnBackInStock Boolean   @default(true)
+  lastNotifiedAt      DateTime?
+  createdAt           DateTime  @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@index([userId, targetPrice])
+}
+
+// ==============================================================================
+//  Notifications Model (Shared across Price Drop, Stock Alert, Crop Activities)
+// ==============================================================================
+
+model InAppNotification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String
+  message   String
+  type      String   // CROP_REMINDER | PRICE_DROP | BACK_IN_STOCK | ORDER_UPDATE | PICKUP_READY
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+}
+
+// ==============================================================================
+//  Feature 2: Smart Crop Management & Calendar Models
+// ==============================================================================
+
+model Crop {
+  id           Int            @id @default(autoincrement())
+  farmerId     Int
+  name         String
+  variety      String?
+  sowingDate   DateTime
+  areaAcres    Float?
+  farmLocation String?
+  notes        String?
+  status       String         @default("ACTIVE") // ACTIVE | HARVESTED | ARCHIVED
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  farmer     User           @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  activities CropActivity[]
+
+  @@index([farmerId, status])
+}
+
+model CropActivity {
+  id           Int       @id @default(autoincrement())
+  cropId       Int
+  title        String
+  description  String?
+  stage        String    // SOWING | IRRIGATION | FERTILIZATION | WEEDING | PEST_CONTROL | HARVEST
+  dueDate      DateTime
+  isCompleted  Boolean   @default(false)
+  completedAt  DateTime?
+  reminderSent Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  crop Crop @relation(fields: [cropId], references: [id], onDelete: Cascade)
+
+  @@index([cropId, isCompleted])
+  @@index([dueDate, isCompleted])
+}
+
+// ==============================================================================
+//  Feature 4: Community Smart Pickup Points Models
+// ==============================================================================
+
+model PickupPoint {
+  id             Int          @id @default(autoincrement())
+  name           String
+  address        String
+  landmark       String?
+  lat            Float?
+  lng            Float?
+  operatingHours String       @default("08:00 AM - 08:00 PM")
+  contactPhone   String?
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  slots  PickupSlot[]
+  orders Order[]
+
+  @@index([isActive])
+}
+
+model PickupSlot {
+  id            Int         @id @default(autoincrement())
+  pickupPointId Int
+  dayOfWeek     Int?        // 0=Sunday .. 6=Saturday, null=daily
+  startTime     String      // e.g. "08:00"
+  endTime       String      // e.g. "11:00"
+  capacity      Int         @default(20)
+  isActive      Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  pickupPoint PickupPoint @relation(fields: [pickupPointId], references: [id], onDelete: Cascade)
+  orders      Order[]
+
+  @@index([pickupPointId, isActive])
+}
+

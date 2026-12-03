@@ -6,6 +6,8 @@ import { Search, Trash2, Pencil, Loader2, X, Check } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { toast } from "sonner"
 import Image from "next/image"
+import { useLanguage } from "@/lib/LanguageContext"
+import { resolveProductImage } from "@/lib/product-image-resolver"
 
 const fetcher = (url: string) => fetch(url).then(r => r.json())
 
@@ -26,6 +28,7 @@ interface AdminProduct {
 }
 
 export default function AdminProductsPage() {
+  const { t } = useLanguage()
   const { data: products, isLoading } = useSWR("/api/admin/products", fetcher)
   const [search, setSearch] = useState("")
   const [editId, setEditId] = useState<number | null>(null)
@@ -47,7 +50,7 @@ export default function AdminProductsPage() {
       body: JSON.stringify({ id }),
     })
     if (res.ok) { toast.success(`"${name}" deleted`); mutate("/api/admin/products") }
-    else toast.error("Failed to delete")
+    else toast.error(t("Failed to delete"))
     setDeleting(null)
   }
 
@@ -57,8 +60,8 @@ export default function AdminProductsPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, stock: editStock, price: editPrice }),
     })
-    if (res.ok) { toast.success("Updated!"); mutate("/api/admin/products"); setEditId(null) }
-    else toast.error("Failed to update")
+    if (res.ok) { toast.success(t("Updated!")); mutate("/api/admin/products"); setEditId(null) }
+    else toast.error(t("Failed to update"))
   }
 
   const startEdit = (p: AdminProduct) => {
@@ -82,8 +85,8 @@ export default function AdminProductsPage() {
     <div className="p-8">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Products</h1>
-          <p className="mt-1 text-sm text-gray-500">{products?.length ?? 0} products across all categories</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t("Products")}</h1>
+          <p className="mt-1 text-sm text-gray-500">{products?.length ?? 0} {t("products across all categories")}</p>
         </div>
       </div>
 
@@ -92,7 +95,7 @@ export default function AdminProductsPage() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
         <input
           type="text"
-          placeholder="Search by name or category..."
+          placeholder={t("Search by name or category...")}
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="w-full rounded-lg border border-gray-200 bg-white pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6B8E23]/50"
@@ -108,12 +111,12 @@ export default function AdminProductsPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
-                    <th className="px-4 py-3 text-left">Product</th>
-                    <th className="px-4 py-3 text-left">Category</th>
-                    <th className="px-4 py-3 text-left">Seller</th>
-                    <th className="px-4 py-3 text-right">Price (₹)</th>
-                    <th className="px-4 py-3 text-right">Stock</th>
-                    <th className="px-4 py-3 text-center">Actions</th>
+                    <th className="px-4 py-3 text-left">{t("Product")}</th>
+                    <th className="px-4 py-3 text-left">{t("Category")}</th>
+                    <th className="px-4 py-3 text-left">{t("Seller")}</th>
+                    <th className="px-4 py-3 text-right">{t("Price (₹)")}</th>
+                    <th className="px-4 py-3 text-right">{t("Stock")}</th>
+                    <th className="px-4 py-3 text-center">{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -122,15 +125,12 @@ export default function AdminProductsPage() {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-gray-100">
-                            {p.imageUrl
-                              ? <Image src={p.imageUrl} alt={p.name} fill sizes="40px" className="object-cover" />
-                              : <div className="h-full w-full bg-gray-100 flex items-center justify-center text-xs">📦</div>
-                            }
+                            <Image src={resolveProductImage(p)} alt={p.name} fill sizes="40px" className="object-cover" />
                           </div>
                           <div>
                             <p className="font-medium text-gray-900">{p.name}</p>
-                            {p.isOrganic && <span className="text-xs text-green-600 font-medium">🌿 Organic</span>}
-                            {p.isHandmade && <span className="text-xs text-purple-600 font-medium">✨ Handmade</span>}
+                            {p.isOrganic && <span className="text-xs text-green-600 font-medium">{t("🌿 Organic")}</span>}
+                            {p.isHandmade && <span className="text-xs text-purple-600 font-medium">{t("✨ Handmade")}</span>}
                           </div>
                         </div>
                       </td>
@@ -177,7 +177,7 @@ export default function AdminProductsPage() {
                     </tr>
                   ))}
                   {filtered.length === 0 && (
-                    <tr><td colSpan={6} className="px-4 py-12 text-center text-gray-400">No products found.</td></tr>
+                    <tr><td colSpan={6} className="px-4 py-12 text-center text-gray-400">{t("No products found.")}</td></tr>
                   )}
                 </tbody>
               </table>

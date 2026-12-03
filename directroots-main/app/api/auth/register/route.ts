@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import bcrypt from "bcryptjs"
-import { checkRateLimit } from "@/lib/rate-limit"
+import { checkRateLimitDistributed } from "@/lib/rate-limit"
 
 export async function POST(req: Request) {
   // Rate limit: max 5 registrations per 15 minutes per IP
-  const rateLimit = checkRateLimit(req, "register", 5, 15 * 60)
+  const rateLimit = await checkRateLimitDistributed(req, "register", 5, 15 * 60)
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { error: `Too many registration attempts. Please try again in ${rateLimit.retryAfter} seconds.` },

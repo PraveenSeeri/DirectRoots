@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/lib/LanguageContext"
 
 interface TrackResponse {
   order: {
@@ -66,6 +67,7 @@ const fetcher = async (url: string) => {
 }
 
 export default function CustomerOrderTrackPage({ params }: { params: Promise<{ id: string }> }) {
+  const { t, locale } = useLanguage()
   const { id } = use(params)
   const { data, error, isLoading } = useSWR<TrackResponse>(`/api/customer/orders/${id}`, fetcher, {
     refreshInterval: 30000,
@@ -75,8 +77,7 @@ export default function CustomerOrderTrackPage({ params }: { params: Promise<{ i
     return (
       <div className="flex min-h-[50vh] items-center justify-center gap-2 text-[#5e6b54]">
         <Loader2 className="h-5 w-5 animate-spin text-[#6B8E23]" />
-        Loading order status...
-      </div>
+        {t("Loading order status...")} </div>
     )
   }
 
@@ -85,14 +86,13 @@ export default function CustomerOrderTrackPage({ params }: { params: Promise<{ i
       <Card className="border-rose-200 bg-white">
         <CardContent className="p-8 text-center space-y-3">
           <AlertCircle className="mx-auto h-9 w-9 text-rose-500" />
-          <h1 className="text-lg font-bold text-[#1D2816]">Tracking unavailable</h1>
+          <h1 className="text-lg font-bold text-[#1D2816]">{t("Tracking unavailable")}</h1>
           <p className="text-sm text-[#5e6b54]">
-            {error instanceof Error ? error.message : "Order could not be found."}
+            {error instanceof Error ? error.message : t("Order could not be found.")}
           </p>
           <Link href="/customer/orders">
             <Button variant="outline" className="gap-2">
-              <ArrowLeft className="h-4 w-4" /> Back to My Orders
-            </Button>
+              <ArrowLeft className="h-4 w-4" /> {t("Back to My Orders")} </Button>
           </Link>
         </CardContent>
       </Card>
@@ -110,12 +110,11 @@ export default function CustomerOrderTrackPage({ params }: { params: Promise<{ i
             href="/customer/orders"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B8E23] hover:underline mb-2"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to My Orders
-          </Link>
-          <h1 className="text-2xl font-bold text-[#1D2816]">Track Order #{order.id}</h1>
+            <ArrowLeft className="h-3.5 w-3.5" /> {t("Back to My Orders")} </Link>
+          <h1 className="text-2xl font-bold text-[#1D2816]">{t("Track Order #")}{order.id}</h1>
           <p className="text-xs text-[#5e6b54]">
-            Placed on {new Date(order.createdAt).toLocaleString("en-IN")} · Last updated{" "}
-            {new Date(order.updatedAt).toLocaleString("en-IN")}
+            {t("Placed on")} {new Date(order.createdAt).toLocaleString(locale)} {t("· Last updated")}{" "}
+            {new Date(order.updatedAt).toLocaleString(locale)}
           </p>
         </div>
         <span
@@ -132,8 +131,7 @@ export default function CustomerOrderTrackPage({ params }: { params: Promise<{ i
       <div className="flex items-start gap-2.5 rounded-2xl border border-[#E5D7C4] bg-white p-4 text-xs text-[#5e6b54]">
         <Info className="h-4 w-4 shrink-0 text-[#6B8E23] mt-0.5" />
         <p>
-          Live GPS telemetry is not enabled on this order. Below is the authoritative producer &amp; fulfillment lifecycle directly from DirectRoots order records.
-        </p>
+          {t("Live GPS telemetry is not enabled on this order. Below is the authoritative producer & fulfillment lifecycle directly from DirectRoots order records.")} </p>
       </div>
 
       {isCancelled ? (
@@ -141,14 +139,12 @@ export default function CustomerOrderTrackPage({ params }: { params: Promise<{ i
           <CardContent className="p-6 flex items-start gap-3">
             <XCircle className="h-6 w-6 text-rose-600 shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <h2 className="font-bold text-rose-900">This order was cancelled</h2>
+              <h2 className="font-bold text-rose-900">{t("This order was cancelled")}</h2>
               <p className="text-sm text-rose-800">
-                Stock was restored to the farm. Check{" "}
+                {t("Stock was restored to the farm. Check")}{" "}
                 <Link href="/customer/payments" className="underline font-semibold">
-                  Payments &amp; Refunds
-                </Link>{" "}
-                if an online payment was captured prior to cancellation.
-              </p>
+                  {t("Payments & Refunds")} </Link>{" "}
+                {t("if an online payment was captured prior to cancellation.")} </p>
             </div>
           </CardContent>
         </Card>
@@ -156,8 +152,7 @@ export default function CustomerOrderTrackPage({ params }: { params: Promise<{ i
         <Card className="border-[#E5D7C4] bg-white">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2 text-[#1D2816]">
-              <Truck className="h-5 w-5 text-[#6B8E23]" /> Fulfillment Progress
-            </CardTitle>
+              <Truck className="h-5 w-5 text-[#6B8E23]" /> {t("Fulfillment Progress")} </CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             {timeline.map((step, idx) => (
@@ -187,8 +182,7 @@ export default function CustomerOrderTrackPage({ params }: { params: Promise<{ i
                     {step.label}
                     {step.current && (
                       <span className="ml-2 rounded-full bg-[#eaf3e9] px-2 py-0.5 text-[10px] font-bold text-[#354024]">
-                        CURRENT STATUS
-                      </span>
+                         {t("CURRENT STATUS")} </span>
                     )}
                   </p>
                   <p className="text-xs text-[#5e6b54] mt-0.5">{step.description}</p>
@@ -205,7 +199,7 @@ export default function CustomerOrderTrackPage({ params }: { params: Promise<{ i
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-bold text-[#354024] flex items-center gap-2">
               <MapPin className="h-4 w-4 text-[#6B8E23]" />
-              {order.deliveryType === "PICKUP_POINT" ? "Community Pickup Hub" : "Delivery Destination"}
+              {order.deliveryType === "PICKUP_POINT" ? t("Community Pickup Hub") : t("Delivery Destination")}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-[#5e6b54] space-y-1.5">
@@ -213,11 +207,11 @@ export default function CustomerOrderTrackPage({ params }: { params: Promise<{ i
               <>
                 <p className="font-semibold text-[#1D2816] text-sm">{order.pickupPoint.name}</p>
                 <p>{order.pickupPoint.address}</p>
-                {order.pickupPoint.landmark && <p>Landmark: {order.pickupPoint.landmark}</p>}
-                <p>Hours: {order.pickupPoint.operatingHours}</p>
+                {order.pickupPoint.landmark && <p>{t("Landmark:")} {order.pickupPoint.landmark}</p>}
+                <p>{t("Hours:")} {order.pickupPoint.operatingHours}</p>
                 {order.pickupSlot && (
                   <p className="font-semibold text-[#6B8E23]">
-                    Slot: {order.pickupSlot.startTime} – {order.pickupSlot.endTime}
+                    {t("Slot:")} {order.pickupSlot.startTime} – {order.pickupSlot.endTime}
                   </p>
                 )}
               </>
@@ -232,7 +226,7 @@ export default function CustomerOrderTrackPage({ params }: { params: Promise<{ i
         <Card className="border-[#E5D7C4] bg-white">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-bold text-[#354024] flex items-center gap-2">
-              <Package className="h-4 w-4 text-[#6B8E23]" /> Items in Order ({order.items.length})
+              <Package className="h-4 w-4 text-[#6B8E23]" /> {t("Items in Order (")}{order.items.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
@@ -250,7 +244,7 @@ export default function CustomerOrderTrackPage({ params }: { params: Promise<{ i
               </div>
             ))}
             <div className="flex justify-between pt-2 font-bold text-sm text-[#354024]">
-              <span>Order Total</span>
+              <span>{t("Order Total")}</span>
               <span>₹{order.total.toFixed(2)}</span>
             </div>
           </CardContent>

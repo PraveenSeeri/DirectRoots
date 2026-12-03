@@ -67,7 +67,7 @@ export function DeleteProductButton({
         message: typeof data.message === "string" ? data.message : undefined,
       })
     } catch {
-      toast.error("Network error. Could not delete product.")
+      toast.error(t("Network error. Could not delete product."))
     } finally {
       setIsDeleting(false)
     }
@@ -98,10 +98,7 @@ export function DeleteProductButton({
         <AlertDialogHeader>
           <AlertDialogTitle>{t("Remove Product")}</AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to remove &ldquo;{productName}&rdquo; from your farmer
-            account? Unused products are deleted permanently; products with existing
-            orders or customer reviews are archived with 0 stock to preserve order history.
-          </AlertDialogDescription>
+            {t("Are you sure you want to remove “")}{productName}{t("” from your farmer account? Unused products are deleted permanently; products with existing orders or customer reviews are archived with 0 stock to preserve order history.")} </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isDeleting}>{t("Cancel")}</AlertDialogCancel>

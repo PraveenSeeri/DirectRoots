@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 interface ReviewsPayload {
   reviews: Array<{
@@ -52,6 +53,7 @@ const fetcher = (url: string) =>
   })
 
 export default function CustomerReviewsPage() {
+  const { t, locale } = useLanguage()
   const { data, error, isLoading, mutate } = useSWR<ReviewsPayload>("/api/customer/reviews", fetcher)
   const [newReviewTarget, setNewReviewTarget] = useState<ReviewsPayload["eligibleProducts"][number] | null>(null)
   const [editTarget, setEditTarget] = useState<ReviewsPayload["reviews"][number] | null>(null)
@@ -70,7 +72,7 @@ export default function CustomerReviewsPage() {
       })
       const payload = await res.json()
       if (!res.ok) throw new Error(payload.error || "Could not submit review.")
-      toast.success("Verified review published.")
+      toast.success(t("Verified review published."))
       setNewReviewTarget(null)
       setComment("")
       setRating(5)
@@ -93,7 +95,7 @@ export default function CustomerReviewsPage() {
       })
       const payload = await res.json()
       if (!res.ok) throw new Error(payload.error || "Could not update review.")
-      toast.success("Review updated.")
+      toast.success(t("Review updated."))
       setEditTarget(null)
       await mutate()
     } catch (err) {
@@ -107,10 +109,10 @@ export default function CustomerReviewsPage() {
     try {
       const res = await fetch(`/api/customer/reviews?id=${reviewId}`, { method: "DELETE" })
       if (!res.ok) throw new Error("Delete failed")
-      toast.success("Review deleted.")
+      toast.success(t("Review deleted."))
       await mutate()
     } catch {
-      toast.error("Could not delete review.")
+      toast.error(t("Could not delete review."))
     }
   }
 
@@ -118,8 +120,7 @@ export default function CustomerReviewsPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center gap-2 text-[#5e6b54]">
         <Loader2 className="h-5 w-5 animate-spin text-[#6B8E23]" />
-        Loading your reviews...
-      </div>
+        {t("Loading your reviews...")} </div>
     )
   }
 
@@ -128,8 +129,8 @@ export default function CustomerReviewsPage() {
       <Card className="border-rose-200 bg-white">
         <CardContent className="p-8 text-center space-y-3">
           <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
-          <p className="font-semibold text-[#1D2816]">Failed to load reviews</p>
-          <Button onClick={() => mutate()} variant="outline">Retry</Button>
+          <p className="font-semibold text-[#1D2816]">{t("Failed to load reviews")}</p>
+          <Button onClick={() => mutate()} variant="outline">{t("Retry")}</Button>
         </CardContent>
       </Card>
     )
@@ -138,20 +139,18 @@ export default function CustomerReviewsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-[#1D2816]">My Reviews &amp; Ratings</h1>
+        <h1 className="text-2xl font-bold text-[#1D2816]">{t("My Reviews & Ratings")}</h1>
         <p className="text-sm text-[#5e6b54]">
-          Only verified delivered purchases can be reviewed (one review per customer per product).
-        </p>
+          {t("Only verified delivered purchases can be reviewed (one review per customer per product).")} </p>
       </div>
 
       {/* Eligible to Review */}
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-[#1D2816]">Ready for Your Review ({data.eligibleProducts.length})</h2>
+        <h2 className="text-lg font-bold text-[#1D2816]">{t("Ready for Your Review (")}{data.eligibleProducts.length})</h2>
         {data.eligibleProducts.length === 0 ? (
           <Card className="border-dashed border-[#d7c6b0] bg-white">
             <CardContent className="p-6 text-sm text-[#5e6b54]">
-              Delivered items awaiting your feedback will appear here automatically after order delivery.
-            </CardContent>
+              {t("Delivered items awaiting your feedback will appear here automatically after order delivery.")} </CardContent>
           </Card>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -166,7 +165,7 @@ export default function CustomerReviewsPage() {
                       {item.name}
                     </Link>
                     <p className="text-xs text-[#5e6b54]">
-                      {item.farmerName} · Order #{item.orderId}
+                      {item.farmerName}  {t("· Order #")}{item.orderId}
                     </p>
                   </div>
                   <Button
@@ -178,8 +177,7 @@ export default function CustomerReviewsPage() {
                     }}
                     className="gap-1 bg-[#6B8E23] hover:bg-[#57751c] text-white shrink-0"
                   >
-                    <Star className="h-3.5 w-3.5" /> Rate
-                  </Button>
+                    <Star className="h-3.5 w-3.5" />  {t("Rate")} </Button>
                 </CardContent>
               </Card>
             ))}
@@ -189,12 +187,12 @@ export default function CustomerReviewsPage() {
 
       {/* Submitted Reviews */}
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-[#1D2816]">Your Published Reviews ({data.reviews.length})</h2>
+        <h2 className="text-lg font-bold text-[#1D2816]">{t("Your Published Reviews (")}{data.reviews.length})</h2>
         {data.reviews.length === 0 ? (
           <Card className="border-dashed border-[#d7c6b0] bg-white">
             <CardContent className="p-8 text-center space-y-2">
               <MessageSquare className="mx-auto h-8 w-8 text-[#6B8E23]" />
-              <p className="text-sm text-[#5e6b54]">You haven&apos;t submitted any product reviews yet.</p>
+              <p className="text-sm text-[#5e6b54]">{t("You haven't submitted any product reviews yet.")}</p>
             </CardContent>
           </Card>
         ) : (
@@ -217,7 +215,7 @@ export default function CustomerReviewsPage() {
                       </span>
                     </div>
                     <p className="text-xs text-[#5e6b54]">
-                      {rev.product.farmerName} · Updated {new Date(rev.updatedAt).toLocaleDateString("en-IN")}
+                      {rev.product.farmerName}  {t("· Updated")} {new Date(rev.updatedAt).toLocaleDateString(locale)}
                     </p>
                     {rev.comment && <p className="text-sm text-[#1D2816] pt-1">{rev.comment}</p>}
                   </div>
@@ -232,16 +230,14 @@ export default function CustomerReviewsPage() {
                       }}
                       className="gap-1 border-[#E5D7C4]"
                     >
-                      <Edit3 className="h-3.5 w-3.5" /> Edit
-                    </Button>
+                      <Edit3 className="h-3.5 w-3.5" />  {t("Edit")} </Button>
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => deleteReview(rev.id)}
                       className="gap-1 border-rose-200 text-rose-700 hover:bg-rose-50"
                     >
-                      <Trash2 className="h-3.5 w-3.5" /> Delete
-                    </Button>
+                      <Trash2 className="h-3.5 w-3.5" />  {t("Delete")} </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -265,12 +261,12 @@ export default function CustomerReviewsPage() {
             <DialogTitle>
               {editTarget ? `Edit Review — ${editTarget.product.name}` : `Review ${newReviewTarget?.name}`}
             </DialogTitle>
-            <DialogDescription>Share honest feedback about freshness, packaging, and farm quality.</DialogDescription>
+            <DialogDescription>{t("Share honest feedback about freshness, packaging, and farm quality.")}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[#354024]">Star Rating</p>
+              <p className="text-xs font-semibold text-[#354024]">{t("Star Rating")}</p>
               <div className="flex gap-2">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
@@ -292,15 +288,14 @@ export default function CustomerReviewsPage() {
 
             <div className="space-y-1.5">
               <label htmlFor="review-comment" className="text-xs font-semibold text-[#354024]">
-                Review Comment (optional)
-              </label>
+                {t("Review Comment (optional)")} </label>
               <Textarea
                 id="review-comment"
                 rows={3}
                 maxLength={1000}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="How was the quality and delivery experience?"
+                placeholder={t("How was the quality and delivery experience?")}
               />
             </div>
           </div>
@@ -313,15 +308,14 @@ export default function CustomerReviewsPage() {
                 setEditTarget(null)
               }}
             >
-              Cancel
-            </Button>
+              {t("Cancel")} </Button>
             <Button
               disabled={submitting}
               onClick={editTarget ? submitEditReview : submitNewReview}
               className="gap-2 bg-[#6B8E23] hover:bg-[#57751c] text-white"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              {editTarget ? "Save Changes" : "Publish Review"}
+              {editTarget ? t("Save Changes") : t("Publish Review")}
             </Button>
           </DialogFooter>
         </DialogContent>

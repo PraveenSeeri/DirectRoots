@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/lib/LanguageContext"
 
 interface NotificationItem {
   id: number
@@ -30,6 +31,7 @@ const fetcher = (url: string) =>
   })
 
 export default function CustomerNotificationsPage() {
+  const { t, locale } = useLanguage()
   const { data, error, isLoading, mutate } = useSWR<NotificationsPayload>("/api/notifications", fetcher)
 
   const notifications = data?.notifications || []
@@ -44,9 +46,9 @@ export default function CustomerNotificationsPage() {
       })
       if (!res.ok) throw new Error("Failed")
       await mutate()
-      if (!notificationId) toast.success("All notifications marked as read.")
+      if (!notificationId) toast.success(t("All notifications marked as read."))
     } catch {
-      toast.error("Could not update notifications.")
+      toast.error(t("Could not update notifications."))
     }
   }
 
@@ -59,7 +61,7 @@ export default function CustomerNotificationsPage() {
       await mutate()
       toast.success(id ? "Notification dismissed." : "Cleared read notifications.")
     } catch {
-      toast.error("Could not delete notification.")
+      toast.error(t("Could not delete notification."))
     }
   }
 
@@ -67,8 +69,7 @@ export default function CustomerNotificationsPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center gap-2 text-[#5e6b54]">
         <Loader2 className="h-5 w-5 animate-spin text-[#6B8E23]" />
-        Loading notifications...
-      </div>
+        {t("Loading notifications...")} </div>
     )
   }
 
@@ -77,8 +78,8 @@ export default function CustomerNotificationsPage() {
       <Card className="border-rose-200 bg-white">
         <CardContent className="p-8 text-center space-y-3">
           <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
-          <p className="font-semibold text-[#1D2816]">Failed to load notifications</p>
-          <Button onClick={() => mutate()} variant="outline">Retry</Button>
+          <p className="font-semibold text-[#1D2816]">{t("Failed to load notifications")}</p>
+          <Button onClick={() => mutate()} variant="outline">{t("Retry")}</Button>
         </CardContent>
       </Card>
     )
@@ -88,10 +89,9 @@ export default function CustomerNotificationsPage() {
     <div className="space-y-6 max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#1D2816]">Notifications Centre</h1>
+          <h1 className="text-2xl font-bold text-[#1D2816]">{t("Notifications Centre")}</h1>
           <p className="text-sm text-[#5e6b54]">
-            {unreadCount} unread alert{unreadCount === 1 ? "" : "s"} for orders, refunds, price drops, and security.
-          </p>
+            {unreadCount} {unreadCount === 1 ? t("unread alert") : t("unread alerts")} {t("for orders, refunds, price drops, and security.")} </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -101,8 +101,7 @@ export default function CustomerNotificationsPage() {
             onClick={() => markRead()}
             className="gap-1.5 border-[#6B8E23] text-[#354024]"
           >
-            <CheckCheck className="h-4 w-4" /> Mark all as read
-          </Button>
+            <CheckCheck className="h-4 w-4" /> {t("Mark all as read")} </Button>
           <Button
             size="sm"
             variant="outline"
@@ -110,8 +109,7 @@ export default function CustomerNotificationsPage() {
             onClick={() => removeNotification()}
             className="gap-1.5 border-[#E5D7C4]"
           >
-            <Trash2 className="h-4 w-4" /> Clear read
-          </Button>
+            <Trash2 className="h-4 w-4" /> {t("Clear read")} </Button>
         </div>
       </div>
 
@@ -119,10 +117,9 @@ export default function CustomerNotificationsPage() {
         <Card className="border-dashed border-[#d7c6b0] bg-white">
           <CardContent className="p-10 text-center space-y-2">
             <Bell className="mx-auto h-10 w-10 text-[#6B8E23]" />
-            <h2 className="text-lg font-bold text-[#1D2816]">You&apos;re all caught up</h2>
+            <h2 className="text-lg font-bold text-[#1D2816]">{t("You're all caught up")}</h2>
             <p className="text-sm text-[#5e6b54]">
-              Real order updates, refund notifications, and price alerts appear here when events occur.
-            </p>
+              {t("Real order updates, refund notifications, and price alerts appear here when events occur.")} </p>
           </CardContent>
         </Card>
       ) : (
@@ -141,8 +138,7 @@ export default function CustomerNotificationsPage() {
                     <span className="font-bold text-sm text-[#1D2816]">{notif.title}</span>
                     {!notif.isRead && (
                       <span className="rounded-full bg-[#6B8E23] px-2 py-0.5 text-[10px] font-bold text-white">
-                        NEW
-                      </span>
+                         {t("NEW")} </span>
                     )}
                     <span className="rounded-full bg-[#F8F5F0] px-2 py-0.5 text-[10px] font-medium text-[#5e6b54]">
                       {notif.type.replace(/_/g, " ")}
@@ -150,7 +146,7 @@ export default function CustomerNotificationsPage() {
                   </div>
                   <p className="text-sm text-[#5e6b54]">{notif.message}</p>
                   <p className="text-[11px] text-[#8a947d]">
-                    {new Date(notif.createdAt).toLocaleString("en-IN")}
+                    {new Date(notif.createdAt).toLocaleString(locale)}
                   </p>
                 </div>
 
@@ -158,7 +154,7 @@ export default function CustomerNotificationsPage() {
                   {notif.link && (
                     <Link href={notif.link} onClick={() => !notif.isRead && markRead(notif.id)}>
                       <Button size="sm" variant="outline" className="gap-1 border-[#E5D7C4] text-xs h-8">
-                        Open <ArrowRight className="h-3.5 w-3.5" />
+                         {t("Open")} <ArrowRight className="h-3.5 w-3.5" />
                       </Button>
                     </Link>
                   )}
@@ -169,13 +165,12 @@ export default function CustomerNotificationsPage() {
                       onClick={() => markRead(notif.id)}
                       className="text-xs h-8 text-[#354024]"
                     >
-                      Mark read
-                    </Button>
+                       {t("Mark read")} </Button>
                   )}
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label="Dismiss notification"
+                    aria-label={t("Dismiss notification")}
                     onClick={() => removeNotification(notif.id)}
                     className="h-8 w-8 p-0 text-[#5e6b54] hover:text-rose-600"
                   >

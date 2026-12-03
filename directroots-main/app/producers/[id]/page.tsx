@@ -14,6 +14,8 @@ import { Badge } from "@/components/ui/badge"
 import { ProductCard } from "@/components/product-card"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/lib/LanguageContext"
+import { resolveProducerAvatar } from "@/lib/product-image-resolver"
 
 interface ProducerProduct {
   id: number
@@ -71,6 +73,7 @@ export default function ProducerStorefrontPage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  const { t, locale } = useLanguage()
   const unwrappedParams = use(params)
   const producerId = unwrappedParams.id
 
@@ -150,7 +153,7 @@ export default function ProducerStorefrontPage({
   const handleShare = () => {
     if (typeof window !== "undefined") {
       navigator.clipboard.writeText(window.location.href)
-      toast.success("Storefront link copied to clipboard!")
+      toast.success(t("Storefront link copied to clipboard!"))
     }
   }
 
@@ -158,7 +161,7 @@ export default function ProducerStorefrontPage({
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center p-4">
         <Loader2 className="h-10 w-10 animate-spin text-primary mb-3" />
-        <p className="text-sm text-muted-foreground font-medium">Loading producer storefront...</p>
+        <p className="text-sm text-muted-foreground font-medium">{t("Loading producer storefront...")}</p>
       </div>
     )
   }
@@ -168,12 +171,11 @@ export default function ProducerStorefrontPage({
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
         <div className="rounded-2xl border border-stone-200 bg-stone-50 p-8 shadow-sm">
           <Store className="mx-auto h-12 w-12 text-stone-400 mb-3" />
-          <h2 className="text-xl font-bold text-stone-900">Producer Unavailable</h2>
+          <h2 className="text-xl font-bold text-stone-900">{t("Producer Unavailable")}</h2>
           <p className="mt-2 text-sm text-stone-600">{fetchError || "Producer could not be located."}</p>
           <Button asChild className="mt-6" variant="outline">
             <Link href="/marketplace">
-              <ArrowLeft className="mr-2 h-4 w-4" /> Back to Marketplace
-            </Link>
+              <ArrowLeft className="mr-2 h-4 w-4" /> {t("Back to Marketplace")} </Link>
           </Button>
         </div>
       </div>
@@ -181,7 +183,7 @@ export default function ProducerStorefrontPage({
   }
 
   const isArtisan = producer.role === "ARTISAN"
-  const memberSince = new Date(producer.createdAt).toLocaleDateString("en-IN", {
+  const memberSince = new Date(producer.createdAt).toLocaleDateString(locale, {
     month: "short",
     year: "numeric",
   })
@@ -195,8 +197,7 @@ export default function ProducerStorefrontPage({
             href="/marketplace"
             className="inline-flex items-center text-xs font-medium text-stone-600 hover:text-stone-900 transition-colors"
           >
-            <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Back to Marketplace
-          </Link>
+            <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> {t("Back to Marketplace")} </Link>
         </div>
       </div>
 
@@ -207,9 +208,9 @@ export default function ProducerStorefrontPage({
             {/* Avatar & Details */}
             <div className="flex flex-col sm:flex-row gap-5 items-start">
               <div className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-2xl border-2 border-[#6B8E23] bg-white shadow-md">
-                {!avatarError && producer.profileImage ? (
+                {!avatarError ? (
                   <Image
-                    src={producer.profileImage}
+                    src={resolveProducerAvatar(producer)}
                     alt={producer.farmName}
                     fill
                     unoptimized
@@ -230,12 +231,12 @@ export default function ProducerStorefrontPage({
                     {producer.farmName}
                   </h1>
                   <Badge variant="outline" className="border-[#6B8E23] text-[#2F5233] bg-[#F1F6EC] text-xs font-semibold">
-                    {isArtisan ? "Craft Artisan" : "Direct Farmer"}
+                    {isArtisan ? t("Craft Artisan") : t("Direct Farmer")}
                   </Badge>
                 </div>
 
                 <p className="text-sm font-medium text-stone-600 mt-1">
-                  Proprietor: {producer.name} • Registered {memberSince}
+                  {t("Proprietor:")} {producer.name} {t("• Registered")} {memberSince}
                 </p>
 
                 <div className="mt-2.5 flex flex-wrap items-center gap-y-2 gap-x-4 text-xs text-stone-600">
@@ -246,8 +247,7 @@ export default function ProducerStorefrontPage({
 
                   {producer.distanceKm !== null && (
                     <span className="font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                      {producer.distanceKm} km from your location
-                    </span>
+                      {producer.distanceKm} {t("km from your location")} </span>
                   )}
                 </div>
 
@@ -255,31 +255,25 @@ export default function ProducerStorefrontPage({
                 <div className="mt-4 flex flex-wrap gap-2">
                   {producer.availability === "NOT_ACCEPTING_ORDERS" ? (
                     <Badge variant="secondary" className="gap-1 bg-rose-50 text-rose-800 border border-rose-300 text-xs font-semibold">
-                      <AlertTriangle className="h-3.5 w-3.5 text-rose-600" /> Orders Paused
-                    </Badge>
+                      <AlertTriangle className="h-3.5 w-3.5 text-rose-600" /> {t("Orders Paused")} </Badge>
                   ) : producer.availability === "TEMPORARILY_AWAY" ? (
                     <Badge variant="secondary" className="gap-1 bg-amber-50 text-amber-800 border border-amber-300 text-xs font-semibold">
-                      <Clock className="h-3.5 w-3.5 text-amber-600" /> Temporarily Away
-                    </Badge>
+                      <Clock className="h-3.5 w-3.5 text-amber-600" /> {t("Temporarily Away")} </Badge>
                   ) : (
                     <Badge variant="secondary" className="gap-1 bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-semibold">
-                      <CheckCircle className="h-3.5 w-3.5 text-emerald-600" /> Available (Accepting Orders)
-                    </Badge>
+                      <CheckCircle className="h-3.5 w-3.5 text-emerald-600" /> {t("Available (Accepting Orders)")} </Badge>
                   )}
                   {producer.trustBadges.locationConfirmed && (
                     <Badge variant="secondary" className="gap-1 bg-stone-100 text-stone-800 border border-stone-200 text-xs">
-                      <CheckCircle className="h-3.5 w-3.5 text-emerald-600" /> Location Confirmed
-                    </Badge>
+                      <CheckCircle className="h-3.5 w-3.5 text-emerald-600" /> {t("Location Confirmed")} </Badge>
                   )}
                   {producer.trustBadges.emailConfirmed && (
                     <Badge variant="secondary" className="gap-1 bg-stone-100 text-stone-800 border border-stone-200 text-xs">
-                      <MailCheck className="h-3.5 w-3.5 text-blue-600" /> Email Confirmed
-                    </Badge>
+                      <MailCheck className="h-3.5 w-3.5 text-blue-600" /> {t("Email Confirmed")} </Badge>
                   )}
                   {producer.stats.completedDeliveries > 0 && (
                     <Badge variant="secondary" className="gap-1 bg-stone-100 text-stone-800 border border-stone-200 text-xs">
-                      <Truck className="h-3.5 w-3.5 text-amber-600" /> {producer.stats.completedDeliveries} Orders Completed
-                    </Badge>
+                      <Truck className="h-3.5 w-3.5 text-amber-600" /> {producer.stats.completedDeliveries} {t("Orders Completed")} </Badge>
                   )}
                 </div>
               </div>
@@ -291,10 +285,10 @@ export default function ProducerStorefrontPage({
                 <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
                 <div>
                   <span className="text-base font-bold text-stone-900">
-                    {producer.stats.averageRating > 0 ? producer.stats.averageRating.toFixed(2) : "New"}
+                    {producer.stats.averageRating > 0 ? producer.stats.averageRating.toFixed(2) : t("New")}
                   </span>
                   <span className="text-xs text-stone-500 ml-1">
-                    ({producer.stats.totalReviews} {producer.stats.totalReviews === 1 ? "review" : "reviews"})
+                    ({producer.stats.totalReviews} {producer.stats.totalReviews === 1 ? t("review") : t("reviews")})
                   </span>
                 </div>
               </div>
@@ -305,8 +299,7 @@ export default function ProducerStorefrontPage({
                 onClick={handleShare}
                 className="gap-1.5 text-xs border-stone-300 hover:bg-white"
               >
-                <Share2 className="h-3.5 w-3.5" /> Share Storefront
-              </Button>
+                <Share2 className="h-3.5 w-3.5" /> {t("Share Storefront")} </Button>
             </div>
           </div>
 
@@ -314,8 +307,7 @@ export default function ProducerStorefrontPage({
           {producer.bio && (
             <div className="mt-6 max-w-4xl rounded-xl bg-white/70 p-4 border border-stone-200 text-sm text-stone-700 leading-relaxed shadow-xs">
               <h3 className="font-semibold text-stone-900 mb-1 flex items-center gap-1.5 text-xs uppercase tracking-wider text-emerald-900">
-                <Sparkles className="h-3.5 w-3.5 text-amber-600" /> Producer Story & Practices
-              </h3>
+                <Sparkles className="h-3.5 w-3.5 text-amber-600" /> {t("Producer Story & Practices")} </h3>
               <p className="whitespace-pre-line">{producer.bio}</p>
             </div>
           )}
@@ -334,7 +326,7 @@ export default function ProducerStorefrontPage({
                 : "border-transparent text-stone-500 hover:text-stone-800"
             )}
           >
-            Catalog ({producer.products.length})
+            {t("Catalog (")}{producer.products.length})
           </button>
           <button
             onClick={() => setActiveTab("reviews")}
@@ -345,7 +337,7 @@ export default function ProducerStorefrontPage({
                 : "border-transparent text-stone-500 hover:text-stone-800"
             )}
           >
-            Buyer Reviews ({producer.reviews.length})
+            {t("Buyer Reviews (")}{producer.reviews.length})
           </button>
         </div>
 
@@ -357,8 +349,8 @@ export default function ProducerStorefrontPage({
               <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50/90 p-4 text-xs sm:text-sm text-amber-900 flex items-start gap-3 shadow-xs">
                 <Clock className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-amber-950">Producer is Temporarily Away</p>
-                  <p className="text-amber-800 mt-0.5">This producer is temporarily away from the farm. Orders are accepted, though fulfillment and delivery may be delayed with no guaranteed dispatch time.</p>
+                  <p className="font-bold text-amber-950">{t("Producer is Temporarily Away")}</p>
+                  <p className="text-amber-800 mt-0.5">{t("This producer is temporarily away from the farm. Orders are accepted, though fulfillment and delivery may be delayed with no guaranteed dispatch time.")}</p>
                 </div>
               </div>
             )}
@@ -366,8 +358,8 @@ export default function ProducerStorefrontPage({
               <div className="mb-6 rounded-xl border border-rose-300 bg-rose-50/90 p-4 text-xs sm:text-sm text-rose-900 flex items-start gap-3 shadow-xs">
                 <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-rose-950">New Orders Currently Paused</p>
-                  <p className="text-rose-800 mt-0.5">This producer is currently not accepting new orders. Items remain visible for browsing, pricing, and origin discovery.</p>
+                  <p className="font-bold text-rose-950">{t("New Orders Currently Paused")}</p>
+                  <p className="text-rose-800 mt-0.5">{t("This producer is currently not accepting new orders. Items remain visible for browsing, pricing, and origin discovery.")}</p>
                 </div>
               </div>
             )}
@@ -377,7 +369,7 @@ export default function ProducerStorefrontPage({
               <div className="relative sm:max-w-xs w-full">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
                 <Input
-                  placeholder="Search this storefront..."
+                  placeholder={t("Search this storefront...")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-9 bg-white"
@@ -397,7 +389,7 @@ export default function ProducerStorefrontPage({
                           : "bg-white text-stone-600 border border-stone-200 hover:bg-stone-50"
                       )}
                     >
-                      {cat}
+                      {t(cat)}
                     </button>
                   ))}
                 </div>
@@ -408,10 +400,9 @@ export default function ProducerStorefrontPage({
             {filteredProducts.length === 0 ? (
               <div className="py-16 text-center rounded-2xl border border-dashed border-stone-300 bg-white p-8">
                 <Package className="mx-auto h-10 w-10 text-stone-400 mb-2" />
-                <h3 className="font-semibold text-stone-900">No products match your criteria</h3>
+                <h3 className="font-semibold text-stone-900">{t("No products match your criteria")}</h3>
                 <p className="text-sm text-stone-500 mt-1">
-                  Try clearing your search or category filter.
-                </p>
+                  {t("Try clearing your search or category filter.")} </p>
                 <Button
                   variant="outline"
                   size="sm"
@@ -421,8 +412,7 @@ export default function ProducerStorefrontPage({
                     setSelectedCategory("All")
                   }}
                 >
-                  Clear Filters
-                </Button>
+                  {t("Clear Filters")} </Button>
               </div>
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -460,10 +450,9 @@ export default function ProducerStorefrontPage({
             {producer.reviews.length === 0 ? (
               <div className="py-16 text-center rounded-2xl border border-dashed border-stone-300 bg-white p-8">
                 <Star className="mx-auto h-10 w-10 text-stone-300 mb-2" />
-                <h3 className="font-semibold text-stone-900">No customer reviews yet</h3>
+                <h3 className="font-semibold text-stone-900">{t("No customer reviews yet")}</h3>
                 <p className="text-sm text-stone-500 mt-1">
-                  Reviews from verified delivered orders will appear here.
-                </p>
+                  {t("Reviews from verified delivered orders will appear here.")} </p>
               </div>
             ) : (
               producer.reviews.map((rev) => (
@@ -485,11 +474,10 @@ export default function ProducerStorefrontPage({
                       </div>
                       <span className="text-xs font-semibold text-stone-700">{rev.reviewerName}</span>
                       <Badge variant="secondary" className="text-[10px] bg-emerald-50 text-emerald-800 border-emerald-200">
-                        Verified Purchase
-                      </Badge>
+                         {t("Verified Purchase")} </Badge>
                     </div>
                     <span className="text-xs text-stone-400">
-                      {new Date(rev.createdAt).toLocaleDateString("en-IN", {
+                      {new Date(rev.createdAt).toLocaleDateString(locale, {
                         day: "numeric",
                         month: "short",
                         year: "numeric",
@@ -498,7 +486,7 @@ export default function ProducerStorefrontPage({
                   </div>
 
                   <p className="text-xs font-medium text-stone-500 mt-1">
-                    Purchased: <span className="text-stone-700">{rev.productName}</span>
+                     {t("Purchased:")} <span className="text-stone-700">{rev.productName}</span>
                   </p>
 
                   {rev.comment && (

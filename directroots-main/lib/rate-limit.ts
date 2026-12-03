@@ -307,7 +307,8 @@ export async function checkRateLimitDistributed(
         isDistributed: true,
       }
     } catch (error) {
-      console.warn("[RateLimit] Upstash Redis call failed; falling back to in-memory store:", error)
+      const msg = error instanceof Error ? error.message : "unknown_error"
+      console.warn(`[RateLimit] Upstash Redis call failed (${msg}); falling back to in-memory store.`)
     }
   }
 

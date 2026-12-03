@@ -12,13 +12,17 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 
 import dynamic from "next/dynamic"
+import { useLanguage } from "@/lib/LanguageContext"
+
+function MapLoadingFallback() {
+  const { t } = useLanguage()
+  return <div className="h-[300px] w-full rounded-lg bg-muted flex items-center justify-center text-sm text-muted-foreground">{t("Loading interactive map...")}</div>
+}
 
 const LocationPicker = dynamic(() => import("@/components/location-picker"), {
   ssr: false,
-  loading: () => <div className="h-[300px] w-full rounded-lg bg-muted flex items-center justify-center text-sm text-muted-foreground">Loading interactive map...</div>,
+  loading: () => <MapLoadingFallback />,
 })
-
-import { useLanguage } from "@/lib/LanguageContext"
 
 export default function ProfilePage() {
   const { t } = useLanguage()
@@ -88,7 +92,7 @@ export default function ProfilePage() {
       if (res.ok) {
         const { url } = await res.json()
         setFormData((prev) => ({ ...prev, profileImage: url }))
-        toast.success("Image uploaded successfully!")
+        toast.success(t("Image uploaded successfully!"))
       } else {
         const data = await res.json()
         toast.error(data.error || "Upload failed")
@@ -141,7 +145,7 @@ export default function ProfilePage() {
           lat: data.lat ?? prev.lat,
           lng: data.lng ?? prev.lng,
         }))
-        toast.success("Profile saved successfully!")
+        toast.success(t("Profile saved successfully!"))
         if (session?.user?.role === "FARMER" || session?.user?.role === "ARTISAN") {
           router.push("/farmer")
         } else {
@@ -153,7 +157,7 @@ export default function ProfilePage() {
       }
     } catch (err) {
       console.error(err)
-      toast.error("An error occurred while saving.")
+      toast.error(t("An error occurred while saving."))
     } finally {
       setIsSaving(false)
     }

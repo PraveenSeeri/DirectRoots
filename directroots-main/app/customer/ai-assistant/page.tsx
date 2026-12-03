@@ -27,6 +27,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { useCart } from "@/lib/cart-context"
+import { useLanguage } from "@/lib/LanguageContext"
 import { toast } from "sonner"
 
 interface AiRecommendation {
@@ -80,9 +81,10 @@ interface BrowserSpeechRecognition {
 
 export default function CustomerAiAssistantPage() {
   const { addToCart } = useCart()
+  const { language: globalLanguage, t } = useLanguage()
   const [prompt, setPrompt] = useState("")
   const [mode, setMode] = useState<"assistant" | "voice">("assistant")
-  const [language, setLanguage] = useState<"en" | "kn">("en")
+  const [language, setLanguage] = useState<"en" | "kn">(globalLanguage)
   const [budget, setBudget] = useState("")
   const [organicOnly, setOrganicOnly] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -101,7 +103,7 @@ export default function CustomerAiAssistantPage() {
     const activeMode = overrideMode ?? mode
     const activeLang = overrideLang ?? language
     if (!queryText) {
-      toast.error("Please enter a shopping question or voice command.")
+      toast.error(t("Please enter a shopping question or voice command."))
       return
     }
 
@@ -146,7 +148,7 @@ export default function CustomerAiAssistantPage() {
     }
     const Ctor = win.SpeechRecognition || win.webkitSpeechRecognition
     if (!Ctor) {
-      toast.info("Browser speech recognition is unavailable here. Type your request below.")
+      toast.info(t("Browser speech recognition is unavailable here. Type your request below."))
       return
     }
     const rec = new Ctor()
@@ -163,7 +165,7 @@ export default function CustomerAiAssistantPage() {
     }
     rec.onerror = () => {
       setListening(false)
-      toast.info("Could not capture speech cleanly. Please type your command instead.")
+      toast.info(t("Could not capture speech cleanly. Please type your command instead."))
     }
     rec.onend = () => setListening(false)
     recognitionRef.current = rec
@@ -173,7 +175,7 @@ export default function CustomerAiAssistantPage() {
 
   const speakResponse = (text: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      toast.info("Speech synthesis is unavailable in this browser.")
+      toast.info(t("Speech synthesis is unavailable in this browser."))
       return
     }
     window.speechSynthesis.cancel()
@@ -215,18 +217,16 @@ export default function CustomerAiAssistantPage() {
     <div className="space-y-6 max-w-5xl">
       <div>
         <h1 className="text-2xl font-bold text-[#1D2816] flex items-center gap-2">
-          <Sparkles className="h-6 w-6 text-[#6B8E23]" /> AI Shopping &amp; Voice Assistant
-        </h1>
+          <Sparkles className="h-6 w-6 text-[#6B8E23]" /> {t("AI Shopping & Voice Assistant")} </h1>
         <p className="text-sm text-[#5e6b54]">
-          Powered by Google Gemini + live DirectRoots inventory verification. Supports English &amp; Kannada voice or text commands.
-        </p>
+          {t("Powered by Google Gemini + live DirectRoots inventory verification. Supports English & Kannada voice or text commands.")} </p>
       </div>
 
       {/* Mode & Input Card */}
       <Card className="border-[#E5D7C4] bg-white">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="text-base">Ask or Speak Your Shopping Request</CardTitle>
+            <CardTitle className="text-base">{t("Ask or Speak Your Shopping Request")}</CardTitle>
             <div className="flex items-center gap-2 text-xs">
               <button
                 type="button"
@@ -237,8 +237,7 @@ export default function CustomerAiAssistantPage() {
                     : "border-[#E5D7C4] text-[#354024]"
                 }`}
               >
-                AI Advisor
-              </button>
+                {t("AI Advisor")} </button>
               <button
                 type="button"
                 onClick={() => setMode("voice")}
@@ -248,8 +247,7 @@ export default function CustomerAiAssistantPage() {
                     : "border-[#E5D7C4] text-[#354024]"
                 }`}
               >
-                Voice Intent Search
-              </button>
+                {t("Voice Intent Search")} </button>
             </div>
           </div>
         </CardHeader>
@@ -263,8 +261,7 @@ export default function CustomerAiAssistantPage() {
           >
             <div className="flex flex-col gap-2 sm:flex-row">
               <label htmlFor="ai-shopping-prompt" className="sr-only">
-                Shopping prompt or voice command
-              </label>
+                {t("Shopping prompt or voice command")} </label>
               <Input
                 id="ai-shopping-prompt"
                 value={prompt}
@@ -272,7 +269,7 @@ export default function CustomerAiAssistantPage() {
                 placeholder={
                   language === "kn"
                     ? "ಉದಾ: ನನಗೆ ಟೊಮೇಟೊ ತೋರಿಸಿ ಅಥವಾ 500 ರೂಪಾಯಿ ಬಜೆಟ್ ತರಕಾರಿಗಳು"
-                    : "e.g., Suggest vegetables for a family of four under ₹500"
+                    : t("e.g., Suggest vegetables for a family of four under ₹500")
                 }
                 className="flex-1 border-[#E5D7C4]"
               />
@@ -285,38 +282,37 @@ export default function CustomerAiAssistantPage() {
                 }`}
               >
                 {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                {listening ? "Stop Mic" : "Speak"}
+                {listening ? t("Stop Mic") : t("Speak")}
               </Button>
               <Button type="submit" disabled={loading} className="gap-2 bg-[#6B8E23] hover:bg-[#57751c] text-white">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                Get Suggestions
-              </Button>
+                {t("Get Suggestions")} </Button>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 text-xs text-[#354024]">
               <div className="flex items-center gap-2">
-                <Label htmlFor="ai-budget" className="text-xs">Max Budget (₹)</Label>
+                <Label htmlFor="ai-budget" className="text-xs">{t("Max Budget (₹)")}</Label>
                 <Input
                   id="ai-budget"
                   type="number"
                   min={50}
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
-                  placeholder="Optional"
+                  placeholder={t("Optional")}
                   className="h-8 w-28 text-xs border-[#E5D7C4]"
                 />
               </div>
 
               <div className="flex items-center gap-2">
-                <Label htmlFor="ai-lang" className="text-xs">Language</Label>
+                <Label htmlFor="ai-lang" className="text-xs">{t("Language")}</Label>
                 <select
                   id="ai-lang"
                   value={language}
                   onChange={(e) => setLanguage(e.target.value === "kn" ? "kn" : "en")}
                   className="h-8 rounded-md border border-[#E5D7C4] bg-white px-2 text-xs"
                 >
-                  <option value="en">English (EN)</option>
-                  <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                  <option value="en">{t("English (EN)")}</option>
+                  <option value="kn">{t("ಕನ್ನಡ (Kannada)")}</option>
                 </select>
               </div>
 
@@ -326,8 +322,7 @@ export default function CustomerAiAssistantPage() {
                   checked={organicOnly}
                   onChange={(e) => setOrganicOnly(e.target.checked)}
                 />
-                Organic only
-              </label>
+                {t("Organic only")} </label>
             </div>
           </form>
 
@@ -365,9 +360,9 @@ export default function CustomerAiAssistantPage() {
           <CardHeader className="pb-3 flex flex-row flex-wrap items-center justify-between gap-2 border-b border-[#F0EAE0]">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <CardTitle className="text-base text-[#1D2816]">Verified Marketplace Matches</CardTitle>
+                <CardTitle className="text-base text-[#1D2816]">{t("Verified Marketplace Matches")}</CardTitle>
                 <span className="rounded-full bg-[#eaf3e9] px-2.5 py-0.5 text-[11px] font-semibold text-[#354024]">
-                  {result.engine === "gemini" ? "Gemini AI + Live DB" : "Live Catalogue Guide"}
+                  {result.engine === "gemini" ? t("Gemini AI + Live DB") : t("Live Catalogue Guide")}
                 </span>
               </div>
               <p className="text-sm text-[#354024]">{result.summary || result.spokenReply}</p>
@@ -382,18 +377,16 @@ export default function CustomerAiAssistantPage() {
                 onClick={() => speakResponse(result.summary || result.spokenReply || "")}
                 className="gap-1.5 border-[#E5D7C4]"
               >
-                <Volume2 className="h-4 w-4 text-[#6B8E23]" /> Speak Reply
-              </Button>
+                <Volume2 className="h-4 w-4 text-[#6B8E23]" /> {t("Speak Reply")} </Button>
             )}
           </CardHeader>
 
           <CardContent className="p-5 space-y-4">
             {itemsList.length === 0 ? (
               <p className="text-sm text-[#5e6b54] text-center py-6">
-                No matching in-stock items were found for this query. Try broadening your request or browsing the{" "}
+                {t("No matching in-stock items were found for this query. Try broadening your request or browsing the")}{" "}
                 <Link href="/marketplace" className="text-[#6B8E23] underline font-semibold">
-                  marketplace
-                </Link>
+                  {t("marketplace")} </Link>
                 .
               </p>
             ) : (
@@ -433,13 +426,12 @@ export default function CustomerAiAssistantPage() {
                           </span>
                           {item.isOrganic && (
                             <span className="inline-flex items-center gap-0.5 text-[#6B8E23] font-semibold">
-                              <Leaf className="h-3 w-3" /> Organic
-                            </span>
+                              <Leaf className="h-3 w-3" />  {t("Organic")} </span>
                           )}
                         </p>
                         {item.reason && <p className="text-xs text-[#354024]">{item.reason}</p>}
                         <p className="text-[11px] text-[#8a947d]">
-                          Available stock: {item.stock} {item.unit}
+                           {t("Available stock:")} {item.stock} {item.unit}
                           {item.suggestedQuantity ? ` · Suggested qty: ${item.suggestedQuantity}` : ""}
                         </p>
                       </div>
@@ -449,8 +441,7 @@ export default function CustomerAiAssistantPage() {
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F0EAE0] pt-4">
                   <div className="text-sm font-semibold text-[#354024]">
-                    Selected ({checkedItems.length} items) estimated subtotal: ₹
-                    {checkedItems
+                    {t("Selected (")}{checkedItems.length} {t("items) estimated subtotal: ₹")} {checkedItems
                       .reduce((s, i) => s + i.price * (i.suggestedQuantity || 1), 0)
                       .toFixed(2)}
                   </div>
@@ -460,8 +451,7 @@ export default function CustomerAiAssistantPage() {
                     onClick={() => setConfirmOpen(true)}
                     className="gap-2 bg-[#6B8E23] hover:bg-[#57751c] text-white"
                   >
-                    <ShoppingCart className="h-4 w-4" /> Review &amp; Add to Cart
-                  </Button>
+                    <ShoppingCart className="h-4 w-4" /> {t("Review & Add to Cart")} </Button>
                 </div>
               </>
             )}
@@ -474,11 +464,9 @@ export default function CustomerAiAssistantPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-[#6B8E23]" /> Confirm Add to Shopping Cart
-            </DialogTitle>
+              <CheckCircle2 className="h-5 w-5 text-[#6B8E23]" /> {t("Confirm Add to Shopping Cart")} </DialogTitle>
             <DialogDescription>
-              DirectRoots never adds items or places orders automatically. Confirm adding these {checkedItems.length} item(s) at current database prices:
-            </DialogDescription>
+              {t("DirectRoots never adds items or places orders automatically. Confirm adding these")} {checkedItems.length} {t("item(s) at current database prices:")} </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5 text-sm max-h-60 overflow-y-auto">
             {checkedItems.map((i) => (
@@ -492,12 +480,10 @@ export default function CustomerAiAssistantPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={adding}>
-              Cancel
-            </Button>
+              {t("Cancel")} </Button>
             <Button onClick={confirmAddSelectedToCart} disabled={adding} className="gap-2 bg-[#6B8E23] text-white">
               {adding && <Loader2 className="h-4 w-4 animate-spin" />}
-              Confirm &amp; Add to Cart
-            </Button>
+              {t("Confirm & Add to Cart")} </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

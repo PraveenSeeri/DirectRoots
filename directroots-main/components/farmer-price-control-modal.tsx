@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label"
 import { IndianRupee, AlertCircle, CheckCircle2, ShieldCheck, Sparkles, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { getPriceGuidance } from "@/lib/price-intelligence"
+import { useLanguage } from "@/lib/LanguageContext"
 
 interface FarmerPriceControlModalProps {
   isOpen: boolean
@@ -35,6 +36,7 @@ export function FarmerPriceControlModal({
   product,
   onSuccess,
 }: FarmerPriceControlModalProps) {
+  const { t } = useLanguage()
   const [newPrice, setNewPrice] = useState<string>(
     product && product.price > 0 ? String(product.price) : ""
   )
@@ -131,11 +133,10 @@ export function FarmerPriceControlModal({
             </div>
             <div>
               <DialogTitle className="text-xl font-bold tracking-tight text-[#354024]">
-                {isInitialFix ? "Fix Product Rate" : "Change Product Rate"}
+                {isInitialFix ? t("Fix Product Rate") : t("Change Product Rate")}
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
-                Direct Farmer Price Control — You set 100% of your selling price with 0% platform deductions.
-              </DialogDescription>
+                {t("Direct Farmer Price Control — You set 100% of your selling price with 0% platform deductions.")} </DialogDescription>
             </div>
           </div>
         </DialogHeader>
@@ -146,12 +147,12 @@ export function FarmerPriceControlModal({
             <div className="rounded-xl bg-muted/40 p-3 border border-border/60 flex items-center justify-between">
               <div>
                 <p className="text-sm font-semibold text-foreground">{product.name}</p>
-                <p className="text-xs text-muted-foreground">Category: {product.category}</p>
+                <p className="text-xs text-muted-foreground">{t("Category:")} {product.category}</p>
               </div>
               <div className="text-right">
-                <span className="text-xs text-muted-foreground">Current Rate:</span>
+                <span className="text-xs text-muted-foreground">{t("Current Rate:")}</span>
                 <p className="text-sm font-bold text-foreground">
-                  {currentPrice > 0 ? `₹${currentPrice} / ${unit}` : "Not Set"}
+                  {currentPrice > 0 ? `₹${currentPrice} / ${unit}` : t("Not Set")}
                 </p>
               </div>
             </div>
@@ -162,7 +163,7 @@ export function FarmerPriceControlModal({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
                     <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                    <span>Price Intelligence & Mandi Guidance</span>
+                    <span>{t("Price Intelligence & Mandi Guidance")}</span>
                   </div>
                   <span className="text-[10px] text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded-full font-medium">
                     {guidance.source}
@@ -171,14 +172,14 @@ export function FarmerPriceControlModal({
 
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   <div className="rounded-lg bg-white/80 p-2.5 border border-amber-100">
-                    <span className="text-[11px] text-muted-foreground block">Suggested Range:</span>
+                    <span className="text-[11px] text-muted-foreground block">{t("Suggested Range:")}</span>
                     <span className="text-sm font-bold text-amber-950">
                       ₹{guidance.minPrice} – ₹{guidance.maxPrice} <span className="text-xs font-normal text-muted-foreground">/ {unit}</span>
                     </span>
                   </div>
                   <div className="rounded-lg bg-white/80 p-2.5 border border-amber-100 flex flex-col justify-between">
                     <div>
-                      <span className="text-[11px] text-muted-foreground block">Recommended:</span>
+                      <span className="text-[11px] text-muted-foreground block">{t("Recommended:")}</span>
                       <span className="text-sm font-bold text-emerald-700">
                         ₹{guidance.recommendedPrice} <span className="text-xs font-normal text-muted-foreground">/ {unit}</span>
                       </span>
@@ -188,8 +189,7 @@ export function FarmerPriceControlModal({
                       onClick={handleApplyRecommended}
                       className="text-[10px] text-emerald-800 hover:text-emerald-950 underline self-start font-medium pt-1"
                     >
-                      Use Recommended
-                    </button>
+                      {t("Use Recommended")} </button>
                   </div>
                 </div>
               </div>
@@ -198,7 +198,7 @@ export function FarmerPriceControlModal({
             {/* Price Input Form */}
             <div className="space-y-2">
               <Label htmlFor="farmerPrice" className="text-sm font-medium text-foreground">
-                Enter Your Final Selling Rate (₹) <span className="text-destructive">*</span>
+                {t("Enter Your Final Selling Rate (₹)")} <span className="text-destructive">*</span>
               </Label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold text-sm">
@@ -220,7 +220,7 @@ export function FarmerPriceControlModal({
                   autoFocus
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                  per {unit}
+                  {t("per")} {unit}
                 </span>
               </div>
             </div>
@@ -229,7 +229,7 @@ export function FarmerPriceControlModal({
             {isValidPrice && (
               <div className="rounded-xl border border-[#6B8E23]/40 bg-[#6B8E23]/10 p-3.5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#354024]">Customer Price Preview:</span>
+                  <span className="text-xs font-semibold text-[#354024]">{t("Customer Price Preview:")}</span>
                   <span className="text-base font-bold text-[#354024]">
                     ₹{parsedPrice.toFixed(2)} <span className="text-xs font-normal text-muted-foreground">/{unit}</span>
                   </span>
@@ -237,8 +237,7 @@ export function FarmerPriceControlModal({
                 <div className="flex items-center gap-1.5 text-xs text-[#354024]/90 pt-1 border-t border-[#6B8E23]/20">
                   <ShieldCheck className="h-4 w-4 text-[#6B8E23] shrink-0" />
                   <span>
-                    <strong>100% Direct Payout:</strong> You receive the entire ₹{parsedPrice.toFixed(2)} per {unit}. Zero platform fees.
-                  </span>
+                    <strong>{t("100% Direct Payout:")}</strong> {t("You receive the entire ₹")}{parsedPrice.toFixed(2)} {t("per")} {unit}{t(". Zero platform fees.")} </span>
                 </div>
               </div>
             )}
@@ -252,14 +251,13 @@ export function FarmerPriceControlModal({
 
             <DialogFooter className="gap-2 sm:gap-0 pt-2">
               <Button type="button" variant="outline" onClick={onClose}>
-                Cancel
-              </Button>
+                {t("Cancel")} </Button>
               <Button
                 type="submit"
                 disabled={!isValidPrice}
                 className="bg-[#6B8E23] hover:bg-[#55701B] text-[#E5D7C4] font-semibold"
               >
-                {isInitialFix ? "Review & Fix Rate" : "Review & Change Rate"}
+                {isInitialFix ? t("Review & Fix Rate") : t("Review & Change Rate")}
               </Button>
             </DialogFooter>
           </form>
@@ -267,28 +265,27 @@ export function FarmerPriceControlModal({
           /* Confirmation Screen */
           <div className="space-y-4 py-2">
             <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-2 text-center">
-              <h4 className="text-sm font-bold text-amber-950">Confirm New Product Rate</h4>
+              <h4 className="text-sm font-bold text-amber-950">{t("Confirm New Product Rate")}</h4>
               <p className="text-xs text-amber-800">
-                Are you sure you want to {isInitialFix ? "fix" : "update"} the selling rate for <strong>{product.name}</strong>?
+                {t("Are you sure you want to")} {isInitialFix ? t("fix") : t("update")} {t("the selling rate for")} <strong>{product.name}</strong>?
               </p>
               <div className="my-3 py-2 border-y border-amber-200/80 flex items-center justify-center gap-6">
                 <div>
-                  <span className="text-[11px] text-muted-foreground block">Previous Rate:</span>
+                  <span className="text-[11px] text-muted-foreground block">{t("Previous Rate:")}</span>
                   <span className="text-sm font-semibold text-stone-600 line-through">
-                    {currentPrice > 0 ? `₹${currentPrice} / ${unit}` : "None"}
+                    {currentPrice > 0 ? `₹${currentPrice} / ${unit}` : t("None")}
                   </span>
                 </div>
                 <div className="text-xl font-bold text-amber-600">→</div>
                 <div>
-                  <span className="text-[11px] text-muted-foreground block">New Final Rate:</span>
+                  <span className="text-[11px] text-muted-foreground block">{t("New Final Rate:")}</span>
                   <span className="text-lg font-bold text-emerald-700">
                     ₹{parsedPrice.toFixed(2)} / {unit}
                   </span>
                 </div>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Customers will immediately see this updated price. Orders already placed will preserve their original snapshot price.
-              </p>
+                {t("Customers will immediately see this updated price. Orders already placed will preserve their original snapshot price.")} </p>
             </div>
 
             {errorMsg && (
@@ -305,8 +302,7 @@ export function FarmerPriceControlModal({
                 disabled={isSubmitting}
                 onClick={() => setShowConfirm(false)}
               >
-                Back to Edit
-              </Button>
+                {t("Back to Edit")} </Button>
               <Button
                 type="button"
                 disabled={isSubmitting}
@@ -316,13 +312,11 @@ export function FarmerPriceControlModal({
                 {isSubmitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Saving Rate...
-                  </>
+                    {t("Saving Rate...")} </>
                 ) : (
                   <>
                     <CheckCircle2 className="h-4 w-4" />
-                    Confirm & Save Rate
-                  </>
+                    {t("Confirm & Save Rate")} </>
                 )}
               </Button>
             </DialogFooter>

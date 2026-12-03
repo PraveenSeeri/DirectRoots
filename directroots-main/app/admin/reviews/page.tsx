@@ -1,3 +1,5 @@
+"use client"
+
 // app/admin/reviews/page.tsx
 "use client"
 
@@ -22,6 +24,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/lib/LanguageContext"
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
 
@@ -65,6 +68,7 @@ const statusBadgeClasses: Record<string, string> = {
 }
 
 export default function AdminReviewsModerationPage() {
+  const { t } = useLanguage()
   const { data: reviews, isLoading } = useSWR<AdminReportedReview[]>(
     "/api/admin/reviews",
     fetcher
@@ -118,11 +122,9 @@ export default function AdminReviewsModerationPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
             <ShieldAlert className="h-6 w-6 text-[#6B8E23]" />
-            Customer Reviews Moderation
-          </h1>
+            {t("Customer Reviews Moderation")} </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Review reported customer comments, resolve community guideline violations, and preserve marketplace authenticity.
-          </p>
+            {t("Review reported customer comments, resolve community guideline violations, and preserve marketplace authenticity.")} </p>
         </div>
       </div>
 
@@ -135,7 +137,7 @@ export default function AdminReviewsModerationPage() {
             </div>
             <div>
               <p className="text-2xl font-bold text-amber-900">{pendingTotal}</p>
-              <p className="text-xs font-medium text-amber-700">Pending User Reports</p>
+              <p className="text-xs font-medium text-amber-700">{t("Pending User Reports")}</p>
             </div>
           </CardContent>
         </Card>
@@ -147,7 +149,7 @@ export default function AdminReviewsModerationPage() {
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{totalReported}</p>
-              <p className="text-xs font-medium text-gray-500">Total Flagged Reviews</p>
+              <p className="text-xs font-medium text-gray-500">{t("Total Flagged Reviews")}</p>
             </div>
           </CardContent>
         </Card>
@@ -159,7 +161,7 @@ export default function AdminReviewsModerationPage() {
             </div>
             <div>
               <p className="text-2xl font-bold text-red-900">{archivedTotal}</p>
-              <p className="text-xs font-medium text-red-700">Archived / Hidden Reviews</p>
+              <p className="text-xs font-medium text-red-700">{t("Archived / Hidden Reviews")}</p>
             </div>
           </CardContent>
         </Card>
@@ -178,7 +180,7 @@ export default function AdminReviewsModerationPage() {
                 : "text-gray-600 hover:bg-gray-100"
             )}
           >
-            {statusKey === "ALL" ? "All Reviews" : statusKey.charAt(0) + statusKey.slice(1).toLowerCase()}
+            {t(statusKey === "ALL" ? "All Reviews" : statusKey.charAt(0) + statusKey.slice(1).toLowerCase())}
           </button>
         ))}
       </div>
@@ -188,16 +190,15 @@ export default function AdminReviewsModerationPage() {
         <div className="flex min-h-[300px] items-center justify-center">
           <div className="flex flex-col items-center gap-2">
             <Loader2 className="h-8 w-8 animate-spin text-[#6B8E23]" />
-            <p className="text-xs text-gray-500">Loading flagged reviews...</p>
+            <p className="text-xs text-gray-500">{t("Loading flagged reviews...")}</p>
           </div>
         </div>
       ) : filteredReviews.length === 0 ? (
         <div className="flex min-h-[250px] flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center">
           <CheckCircle2 className="h-10 w-10 text-emerald-500 mb-2" />
-          <h3 className="text-base font-semibold text-gray-900">All Clear! No Flagged Reviews</h3>
+          <h3 className="text-base font-semibold text-gray-900">{t("All Clear! No Flagged Reviews")}</h3>
           <p className="text-xs text-gray-500 max-w-sm mt-1">
-            There are no customer reviews currently flagged under this filter. All community moderation queues are up to date.
-          </p>
+            {t("There are no customer reviews currently flagged under this filter. All community moderation queues are up to date.")} </p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -248,19 +249,17 @@ export default function AdminReviewsModerationPage() {
                       {r.isArchived ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800 border border-red-200">
                           <EyeOff className="h-3 w-3" />
-                          Archived (Hidden)
-                        </span>
+                           {t("Archived (Hidden)")} </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 border border-emerald-200">
                           <CheckCircle2 className="h-3 w-3" />
-                          Published
-                        </span>
+                           {t("Published")} </span>
                       )}
 
                       {r.pendingReportsCount > 0 && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 border border-amber-300">
                           <AlertTriangle className="h-3 w-3" />
-                          {r.pendingReportsCount} Pending Report{r.pendingReportsCount === 1 ? "" : "s"}
+                          {r.pendingReportsCount} {r.pendingReportsCount === 1 ? t("Pending Report") : t("Pending Reports")}
                         </span>
                       )}
                     </div>
@@ -287,11 +286,11 @@ export default function AdminReviewsModerationPage() {
                     </div>
 
                     <p className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">
-                      {r.comment || <em className="text-gray-400">No written comment provided.</em>}
+                      {r.comment || <em className="text-gray-400">{t("No written comment provided.")}</em>}
                     </p>
 
                     <p className="mt-2 text-[11px] text-gray-400">
-                      Reviewed on {new Date(r.createdAt).toLocaleString()}
+                       {t("Reviewed on")} {new Date(r.createdAt).toLocaleString()}
                     </p>
                   </div>
 
@@ -304,7 +303,7 @@ export default function AdminReviewsModerationPage() {
                     >
                       <div className="flex items-center gap-2 text-xs font-semibold text-gray-700">
                         <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-                        <span>User Reports ({r.totalReportsCount})</span>
+                        <span>{t("User Reports (")}{r.totalReportsCount})</span>
                       </div>
                       {isExpanded ? (
                         <ChevronUp className="h-4 w-4 text-gray-400" />
@@ -352,8 +351,7 @@ export default function AdminReviewsModerationPage() {
                     >
                       {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                       <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                      Dismiss Reports
-                    </Button>
+                       {t("Dismiss Reports")} </Button>
 
                     {!r.isArchived && (
                       <Button
@@ -365,8 +363,7 @@ export default function AdminReviewsModerationPage() {
                       >
                         {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                         <Archive className="h-4 w-4" />
-                        Archive & Hide Review
-                      </Button>
+                         {t("Archive & Hide Review")} </Button>
                     )}
                   </div>
                 </CardContent>

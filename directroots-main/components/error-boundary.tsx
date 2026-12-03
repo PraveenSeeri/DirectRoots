@@ -1,5 +1,6 @@
 "use client"
 import React from "react"
+import { useLanguage } from "@/lib/LanguageContext"
 
 interface ErrorBoundaryProps {
   children: React.ReactNode
@@ -9,6 +10,16 @@ interface ErrorBoundaryProps {
 interface ErrorBoundaryState {
   hasError: boolean
   error: Error | null
+}
+
+function DefaultErrorFallback({ message }: { message?: string }) {
+  const { t } = useLanguage()
+  return (
+    <div className="p-4 border border-red-500 bg-red-50 text-red-900 rounded-md m-4">
+      <h2 className="font-bold">{t("Something went wrong rendering this component.")}</h2>
+      <pre className="text-sm mt-2 whitespace-pre-wrap">{message}</pre>
+    </div>
+  )
 }
 
 export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
@@ -27,12 +38,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
   render() {
     if (this.state.hasError) {
-      return this.props.fallback || (
-        <div className="p-4 border border-red-500 bg-red-50 text-red-900 rounded-md m-4">
-          <h2 className="font-bold">Something went wrong rendering this component.</h2>
-          <pre className="text-sm mt-2 whitespace-pre-wrap">{this.state.error?.message}</pre>
-        </div>
-      )
+      return this.props.fallback || <DefaultErrorFallback message={this.state.error?.message} />
     }
     return this.props.children
   }

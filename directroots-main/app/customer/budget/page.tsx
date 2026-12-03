@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 interface BudgetResponse {
   budget: {
@@ -43,23 +44,24 @@ function BudgetProgressCard({
   title: string
   period: { limit: number; spent: number; remaining: number; percentUsed: number }
 }) {
+  const { t, locale } = useLanguage()
   const over = period.remaining < 0
   return (
     <Card className="border-[#E5D7C4] bg-white">
       <CardHeader className="pb-2">
         <CardTitle className="text-base text-[#1D2816]">{title}</CardTitle>
         <CardDescription>
-          Target limit: ₹{period.limit.toLocaleString("en-IN")}
+          {t("Target limit: ₹")}{period.limit.toLocaleString(locale)}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-xs text-[#5e6b54]">Actual Purchases</p>
+            <p className="text-xs text-[#5e6b54]">{t("Actual Purchases")}</p>
             <p className="text-2xl font-bold text-[#354024]">₹{period.spent.toFixed(2)}</p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-[#5e6b54]">{over ? "Over Budget" : "Remaining"}</p>
+            <p className="text-xs text-[#5e6b54]">{over ? t("Over Budget") : t("Remaining")}</p>
             <p className={`text-lg font-bold ${over ? "text-rose-600" : "text-[#6B8E23]"}`}>
               ₹{Math.abs(period.remaining).toFixed(2)}
             </p>
@@ -72,11 +74,10 @@ function BudgetProgressCard({
             style={{ width: `${Math.min(100, period.percentUsed)}%` }}
           />
         </div>
-        <p className="text-xs text-[#5e6b54]">{period.percentUsed}% of budget used</p>
+        <p className="text-xs text-[#5e6b54]">{period.percentUsed}{t("% of budget used")}</p>
         {over && (
           <p className="flex items-center gap-1.5 text-xs font-medium text-rose-700">
-            <AlertTriangle className="h-3.5 w-3.5" /> Exceeded target limit for this period.
-          </p>
+            <AlertTriangle className="h-3.5 w-3.5" /> {t("Exceeded target limit for this period.")} </p>
         )}
       </CardContent>
     </Card>
@@ -84,6 +85,7 @@ function BudgetProgressCard({
 }
 
 export default function CustomerBudgetPage() {
+  const { t } = useLanguage()
   const { data, isLoading, mutate } = useSWR<BudgetResponse>("/api/customer/budget", fetcher)
   const [draftLimits, setDraftLimits] = useState<{ weekly?: string; monthly?: string }>({})
   const [saving, setSaving] = useState(false)
@@ -105,7 +107,7 @@ export default function CustomerBudgetPage() {
       })
       const payload = await res.json()
       if (!res.ok) throw new Error(payload.error || "Could not update budget.")
-      toast.success("Grocery budget limits saved.")
+      toast.success(t("Grocery budget limits saved."))
       setDraftLimits({})
       await mutate()
     } catch (err) {
@@ -119,8 +121,7 @@ export default function CustomerBudgetPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center gap-2 text-[#5e6b54]">
         <Loader2 className="h-5 w-5 animate-spin text-[#6B8E23]" />
-        Loading grocery budget planner...
-      </div>
+        {t("Loading grocery budget planner...")} </div>
     )
   }
 
@@ -128,11 +129,9 @@ export default function CustomerBudgetPage() {
     <div className="space-y-6 max-w-5xl">
       <div>
         <h1 className="text-2xl font-bold text-[#1D2816] flex items-center gap-2">
-          <Wallet className="h-6 w-6 text-[#6B8E23]" /> Grocery Budget Planner
-        </h1>
+          <Wallet className="h-6 w-6 text-[#6B8E23]" /> {t("Grocery Budget Planner")} </h1>
         <p className="text-sm text-[#5e6b54]">
-          Set realistic weekly and monthly farm grocery limits and monitor verified spending from your real orders.
-        </p>
+          {t("Set realistic weekly and monthly farm grocery limits and monitor verified spending from your real orders.")} </p>
       </div>
 
       <div className="flex items-start gap-2 rounded-2xl border border-[#E5D7C4] bg-white p-4 text-xs text-[#5e6b54]">
@@ -141,20 +140,20 @@ export default function CustomerBudgetPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <BudgetProgressCard title="This Week's Grocery Spend" period={data.weekly} />
-        <BudgetProgressCard title="This Month's Grocery Spend" period={data.monthly} />
+        <BudgetProgressCard title={t("This Week's Grocery Spend")} period={data.weekly} />
+        <BudgetProgressCard title={t("This Month's Grocery Spend")} period={data.monthly} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Configure Limits */}
         <Card className="border-[#E5D7C4] bg-white">
           <CardHeader>
-            <CardTitle className="text-base">Update Budget Targets</CardTitle>
+            <CardTitle className="text-base">{t("Update Budget Targets")}</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSave} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="budget-weekly">Weekly Budget (₹)</Label>
+                <Label htmlFor="budget-weekly">{t("Weekly Budget (₹)")}</Label>
                 <Input
                   id="budget-weekly"
                   type="number"
@@ -166,7 +165,7 @@ export default function CustomerBudgetPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="budget-monthly">Monthly Budget (₹)</Label>
+                <Label htmlFor="budget-monthly">{t("Monthly Budget (₹)")}</Label>
                 <Input
                   id="budget-monthly"
                   type="number"
@@ -179,8 +178,7 @@ export default function CustomerBudgetPage() {
               </div>
               <Button type="submit" disabled={saving} className="w-full gap-2 bg-[#6B8E23] hover:bg-[#57751c] text-white">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                Save Budget Goals
-              </Button>
+                {t("Save Budget Goals")} </Button>
             </form>
           </CardContent>
         </Card>
@@ -188,11 +186,11 @@ export default function CustomerBudgetPage() {
         {/* Category Breakdown */}
         <Card className="border-[#E5D7C4] bg-white">
           <CardHeader>
-            <CardTitle className="text-base">Monthly Spend by Category</CardTitle>
+            <CardTitle className="text-base">{t("Monthly Spend by Category")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2.5 text-sm">
             {data.categoryBreakdown.length === 0 ? (
-              <p className="text-xs text-[#5e6b54]">No active purchases recorded this month yet.</p>
+              <p className="text-xs text-[#5e6b54]">{t("No active purchases recorded this month yet.")}</p>
             ) : (
               data.categoryBreakdown.map((c) => (
                 <div key={c.category} className="flex justify-between rounded-lg bg-[#F8F5F0] px-3 py-2">
@@ -208,9 +206,8 @@ export default function CustomerBudgetPage() {
         <Card className="border-[#E5D7C4] bg-[#FDFBF7]">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <ShoppingCart className="h-4 w-4 text-[#6B8E23]" /> Budget-Friendly Picks
-            </CardTitle>
-            <CardDescription className="text-xs">Live listings fitting within your remaining budget.</CardDescription>
+              <ShoppingCart className="h-4 w-4 text-[#6B8E23]" /> {t("Budget-Friendly Picks")} </CardTitle>
+            <CardDescription className="text-xs">{t("Live listings fitting within your remaining budget.")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
             {data.affordableSuggestions.slice(0, 6).map((p) => (

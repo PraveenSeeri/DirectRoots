@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
+import { useLanguage } from "@/lib/LanguageContext"
 
 // Fix leaflet default marker icons
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl
@@ -45,6 +46,7 @@ export interface DeliveryRouteData {
 }
 
 export default function DeliveryMap({ routeData }: { routeData: DeliveryRouteData | null | undefined }) {
+  const { t } = useLanguage()
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const layerGroupRef = useRef<L.LayerGroup | null>(null)

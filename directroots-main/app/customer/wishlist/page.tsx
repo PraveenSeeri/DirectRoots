@@ -19,6 +19,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useCart } from "@/lib/cart-context"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
+import { resolveProductImage } from "@/lib/product-image-resolver"
 
 export interface WishlistEntry {
   id: number
@@ -58,6 +60,7 @@ const fetcher = (url: string) =>
   })
 
 export default function CustomerWishlistPage() {
+  const { t } = useLanguage()
   const { addToCart } = useCart()
   const { data, error, isLoading, mutate } = useSWR<WishlistEntry[]>("/api/wishlist", fetcher)
   const [busyId, setBusyId] = useState<number | null>(null)
@@ -74,10 +77,10 @@ export default function CustomerWishlistPage() {
         body: JSON.stringify({ productId, action: "REMOVE" }),
       })
       if (!res.ok) throw new Error("Failed to remove item")
-      toast.success("Removed from wishlist.")
+      toast.success(t("Removed from wishlist."))
       await mutate()
     } catch {
-      toast.error("Could not remove item.")
+      toast.error(t("Could not remove item."))
     } finally {
       setBusyId(null)
     }
@@ -85,7 +88,7 @@ export default function CustomerWishlistPage() {
 
   const handleMoveToCart = async (entry: WishlistEntry) => {
     if (!entry.isAvailable) {
-      toast.error("This product is currently out of stock.")
+      toast.error(t("This product is currently out of stock."))
       return
     }
     setBusyId(entry.productId)
@@ -117,7 +120,7 @@ export default function CustomerWishlistPage() {
         : entry.targetPrice
 
     if (parsedTarget !== null && (!Number.isFinite(parsedTarget) || parsedTarget <= 0)) {
-      toast.error("Enter a valid positive target price or leave blank.")
+      toast.error(t("Enter a valid positive target price or leave blank."))
       return
     }
 
@@ -134,10 +137,10 @@ export default function CustomerWishlistPage() {
         }),
       })
       if (!res.ok) throw new Error("Failed to update alert")
-      toast.success("Price watch updated.")
+      toast.success(t("Price watch updated."))
       await mutate()
     } catch {
-      toast.error("Could not update target price.")
+      toast.error(t("Could not update target price."))
     } finally {
       setBusyId(null)
     }
@@ -147,8 +150,7 @@ export default function CustomerWishlistPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center gap-2 text-[#5e6b54]">
         <Loader2 className="h-5 w-5 animate-spin text-[#6B8E23]" />
-        Loading wishlist...
-      </div>
+        {t("Loading wishlist...")} </div>
     )
   }
 
@@ -157,8 +159,8 @@ export default function CustomerWishlistPage() {
       <Card className="border-rose-200 bg-white">
         <CardContent className="p-8 text-center space-y-3">
           <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
-          <p className="font-semibold text-[#1D2816]">Could not load wishlist</p>
-          <Button onClick={() => mutate()} variant="outline">Retry</Button>
+          <p className="font-semibold text-[#1D2816]">{t("Could not load wishlist")}</p>
+          <Button onClick={() => mutate()} variant="outline">{t("Retry")}</Button>
         </CardContent>
       </Card>
     )
@@ -168,21 +170,18 @@ export default function CustomerWishlistPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#1D2816]">My Wishlist</h1>
+          <h1 className="text-2xl font-bold text-[#1D2816]">{t("My Wishlist")}</h1>
           <p className="text-sm text-[#5e6b54]">
-            Saved farm products with live selling price and availability tracking.
-          </p>
+            {t("Saved farm products with live selling price and availability tracking.")} </p>
         </div>
         <div className="flex gap-2">
           <Link href="/customer/price-watch">
             <Button variant="outline" className="gap-2 border-[#6B8E23] text-[#354024]">
-              <TrendingDown className="h-4 w-4" /> Price Watch Alerts
-            </Button>
+              <TrendingDown className="h-4 w-4" /> {t("Price Watch Alerts")} </Button>
           </Link>
           <Link href="/marketplace">
             <Button className="gap-2 bg-[#6B8E23] hover:bg-[#57751c] text-white">
-              <Store className="h-4 w-4" /> Browse More
-            </Button>
+              <Store className="h-4 w-4" /> {t("Browse More")} </Button>
           </Link>
         </div>
       </div>
@@ -191,14 +190,12 @@ export default function CustomerWishlistPage() {
         <Card className="border-dashed border-[#d7c6b0] bg-white">
           <CardContent className="p-10 text-center space-y-3">
             <Heart className="mx-auto h-10 w-10 text-rose-400" />
-            <h2 className="text-lg font-bold text-[#1D2816]">Your wishlist is empty</h2>
+            <h2 className="text-lg font-bold text-[#1D2816]">{t("Your wishlist is empty")}</h2>
             <p className="text-sm text-[#5e6b54]">
-              Save products while browsing to monitor price drops and restock alerts.
-            </p>
+              {t("Save products while browsing to monitor price drops and restock alerts.")} </p>
             <Link href="/marketplace">
               <Button className="bg-[#6B8E23] hover:bg-[#57751c] text-white mt-2">
-                Explore Marketplace
-              </Button>
+                {t("Explore Marketplace")} </Button>
             </Link>
           </CardContent>
         </Card>
@@ -208,7 +205,7 @@ export default function CustomerWishlistPage() {
             <Card key={entry.id} className="border-[#E5D7C4] bg-white overflow-hidden flex flex-col">
               <Link href={`/marketplace/${entry.productId}`} className="relative h-44 w-full bg-[#F8F5F0] block">
                 <Image
-                  src={entry.product.imageUrl || "https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=80"}
+                  src={resolveProductImage(entry.product)}
                   alt={entry.product.name}
                   fill
                   unoptimized
@@ -216,13 +213,11 @@ export default function CustomerWishlistPage() {
                 />
                 {entry.hasPriceDropped && (
                   <span className="absolute left-2 top-2 rounded-full bg-[#6B8E23] px-2.5 py-0.5 text-xs font-bold text-white">
-                    {entry.priceDropPercent}% OFF vs saved
-                  </span>
+                    {entry.priceDropPercent}{t("% OFF vs saved")} </span>
                 )}
                 {!entry.isAvailable && (
                   <span className="absolute right-2 top-2 rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white">
-                    Out of stock
-                  </span>
+                     {t("Out of stock")} </span>
                 )}
               </Link>
 
@@ -252,8 +247,7 @@ export default function CustomerWishlistPage() {
                     htmlFor={`target-price-${entry.productId}`}
                     className="text-[11px] font-semibold text-[#5e6b54] flex items-center gap-1"
                   >
-                    <Bell className="h-3 w-3 text-[#6B8E23]" /> Target Alert Price (₹)
-                  </label>
+                    <Bell className="h-3 w-3 text-[#6B8E23]" />  {t("Target Alert Price (₹)")} </label>
                   <div className="flex gap-1.5">
                     <Input
                       id={`target-price-${entry.productId}`}
@@ -264,7 +258,7 @@ export default function CustomerWishlistPage() {
                       onChange={(e) =>
                         setTargetEdits((prev) => ({ ...prev, [entry.productId]: e.target.value }))
                       }
-                      placeholder="Optional"
+                      placeholder={t("Optional")}
                       className="h-8 text-xs border-[#E5D7C4]"
                     />
                     <Button
@@ -275,8 +269,7 @@ export default function CustomerWishlistPage() {
                       onClick={() => handleSaveAlert(entry)}
                       className="h-8 text-xs border-[#E5D7C4]"
                     >
-                      Save
-                    </Button>
+                       {t("Save")} </Button>
                   </div>
                 </div>
 
@@ -288,8 +281,7 @@ export default function CustomerWishlistPage() {
                     onClick={() => handleMoveToCart(entry)}
                     className="flex-1 gap-1.5 bg-[#6B8E23] hover:bg-[#57751c] text-white"
                   >
-                    <ShoppingCart className="h-3.5 w-3.5" /> Move to Cart
-                  </Button>
+                    <ShoppingCart className="h-3.5 w-3.5" />  {t("Move to Cart")} </Button>
                   <Button
                     type="button"
                     size="sm"

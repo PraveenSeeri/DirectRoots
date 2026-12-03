@@ -21,6 +21,7 @@ import {
   RefreshCw,
 } from "lucide-react"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 type OrderItemRow = {
   id: number
@@ -81,6 +82,7 @@ const STATUS_STYLE: Record<string, string> = {
 }
 
 export default function FarmerOrdersPage() {
+  const { t, locale } = useLanguage()
   const { data: session } = useSession()
   const isProducerRole =
     session?.user?.role === "FARMER" || session?.user?.role === "ARTISAN"
@@ -140,7 +142,7 @@ export default function FarmerOrdersPage() {
       toast.success(`Order #${orderId} updated to ${targetStatus.replaceAll("_", " ")}`)
       mutate()
     } catch {
-      toast.error("Failed to update order status")
+      toast.error(t("Failed to update order status"))
     } finally {
       setUpdatingOrderId(null)
     }
@@ -162,7 +164,7 @@ export default function FarmerOrdersPage() {
       toast.success(`COD collection confirmed for Order #${orderId}`)
       mutate()
     } catch {
-      toast.error("Failed to confirm COD payment")
+      toast.error(t("Failed to confirm COD payment"))
     } finally {
       setConfirmingCodId(null)
     }
@@ -172,10 +174,9 @@ export default function FarmerOrdersPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-center">
         <ShoppingBag className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
-        <h2 className="text-lg font-bold text-[#354024]">Producer Account Required for Order Fulfillment</h2>
+        <h2 className="text-lg font-bold text-[#354024]">{t("Producer Account Required for Order Fulfillment")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Order fulfillment actions (`/api/farmer/orders`) are restricted to registered Farmer and Artisan seller accounts.
-        </p>
+          {t("Order fulfillment actions (`/api/farmer/orders`) are restricted to registered Farmer and Artisan seller accounts.")} </p>
       </div>
     )
   }
@@ -194,8 +195,7 @@ export default function FarmerOrdersPage() {
         <XCircle className="mx-auto h-10 w-10 text-rose-500 mb-3" />
         <p className="text-sm font-semibold">{error.message}</p>
         <Button onClick={() => mutate()} className="mt-4 bg-[#6B8E23] text-white">
-          Retry
-        </Button>
+          {t("Retry")} </Button>
       </div>
     )
   }
@@ -204,15 +204,13 @@ export default function FarmerOrdersPage() {
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#354024] dark:text-foreground">Orders &amp; Fulfillment</h1>
+          <h1 className="text-2xl font-bold text-[#354024] dark:text-foreground">{t("Orders & Fulfillment")}</h1>
           <p className="text-sm text-muted-foreground">
-            Track incoming orders for your produce, advance delivery stages safely, and confirm Cash-on-Delivery payments.
-          </p>
+            {t("Track incoming orders for your produce, advance delivery stages safely, and confirm Cash-on-Delivery payments.")} </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => mutate()} className="gap-1.5 border-[#6B8E23] text-[#354024]">
           <RefreshCw className="h-3.5 w-3.5" />
-          Refresh Orders
-        </Button>
+          {t("Refresh Orders")} </Button>
       </div>
 
       {/* Filters */}
@@ -248,7 +246,7 @@ export default function FarmerOrdersPage() {
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search order #, customer, product..."
+                placeholder={t("Search order #, customer, product...")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-8 h-9 w-full sm:w-64 text-xs"
@@ -261,10 +259,9 @@ export default function FarmerOrdersPage() {
           {filteredOrders.length === 0 ? (
             <div className="py-12 text-center border border-dashed border-[#E5D7C4] rounded-xl">
               <ShoppingBag className="mx-auto h-10 w-10 text-muted-foreground/50 mb-2" />
-              <p className="text-sm font-semibold text-[#354024]">No orders match your filter</p>
+              <p className="text-sm font-semibold text-[#354024]">{t("No orders match your filter")}</p>
               <p className="text-xs text-muted-foreground mt-1">
-                New customer orders containing your products will appear here automatically.
-              </p>
+                {t("New customer orders containing your products will appear here automatically.")} </p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -283,7 +280,7 @@ export default function FarmerOrdersPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base font-bold text-[#354024]">Order #{order.id}</h3>
+                          <h3 className="text-base font-bold text-[#354024]">{t("Order #")}{order.id}</h3>
                           <span
                             className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                               STATUS_STYLE[order.status] || "bg-muted"
@@ -294,30 +291,28 @@ export default function FarmerOrdersPage() {
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#E5D7C4]/50 px-2.5 py-0.5 text-[11px] font-medium text-[#354024]">
                             {order.deliveryType === "PICKUP_POINT" ? (
                               <>
-                                <Store className="h-3 w-3" /> Community Pickup
-                              </>
+                                <Store className="h-3 w-3" />  {t("Community Pickup")} </>
                             ) : (
                               <>
-                                <Truck className="h-3 w-3" /> Home Delivery
-                              </>
+                                <Truck className="h-3 w-3" />  {t("Home Delivery")} </>
                             )}
                           </span>
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Placed on{" "}
-                          {new Date(order.createdAt).toLocaleString("en-IN", {
+                           {t("Placed on")}{" "}
+                          {new Date(order.createdAt).toLocaleString(locale, {
                             day: "2-digit",
                             month: "short",
                             year: "numeric",
                             hour: "2-digit",
                             minute: "2-digit",
                           })}{" "}
-                          • Buyer: <strong className="text-foreground">{order.user?.name || "Customer"}</strong>
+                           {t("• Buyer:")} <strong className="text-foreground">{order.user?.name || "Customer"}</strong>
                         </p>
                       </div>
 
                       <div className="text-left sm:text-right">
-                        <p className="text-xs text-muted-foreground uppercase font-semibold">Your Portion</p>
+                        <p className="text-xs text-muted-foreground uppercase font-semibold">{t("Your Portion")}</p>
                         <p className="text-lg font-bold text-[#354024]">₹{order.total.toFixed(2)}</p>
                       </div>
                     </div>
@@ -326,8 +321,7 @@ export default function FarmerOrdersPage() {
                     <div className="grid gap-4 md:grid-cols-2">
                       <div className="space-y-2">
                         <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                          Ordered Items
-                        </p>
+                           {t("Ordered Items")} </p>
                         <div className="space-y-1.5">
                           {order.items.map((item) => (
                             <div
@@ -348,25 +342,24 @@ export default function FarmerOrdersPage() {
 
                       <div className="space-y-2 text-xs">
                         <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                          Destination &amp; Payment
-                        </p>
+                           {t("Destination & Payment")} </p>
                         <div className="rounded-lg bg-[#FDFBF7] p-3 border border-[#E5D7C4]/60 space-y-1.5">
                           <p className="flex items-start gap-1.5 text-muted-foreground">
                             <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#6B8E23]" />
                             <span>
                               {order.deliveryType === "PICKUP_POINT"
-                                ? "Community Pickup Hub dispatch (see Delivery & Pickup page for slot)"
+                                ? t("Community Pickup Hub dispatch (see Delivery & Pickup page for slot)")
                                 : order.deliveryAddress || order.user?.address || "No delivery address saved"}
                             </span>
                           </p>
                           <p className="flex items-center gap-1.5 text-muted-foreground">
                             <IndianRupee className="h-3.5 w-3.5 shrink-0 text-[#6B8E23]" />
                             {codPending ? (
-                              <span className="font-semibold text-amber-800">Cash on Delivery — Pending Collection</span>
+                              <span className="font-semibold text-amber-800">{t("Cash on Delivery — Pending Collection")}</span>
                             ) : codCaptured ? (
-                              <span className="font-semibold text-emerald-700">COD Collected &amp; Confirmed</span>
+                              <span className="font-semibold text-emerald-700">{t("COD Collected & Confirmed")}</span>
                             ) : (
-                              <span>Online / Prepaid Settlement</span>
+                              <span>{t("Online / Prepaid Settlement")}</span>
                             )}
                           </p>
                         </div>
@@ -378,15 +371,13 @@ export default function FarmerOrdersPage() {
                       <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                         {order.status === "DELIVERED" ? (
                           <>
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Fulfillment completed
-                          </>
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />  {t("Fulfillment completed")} </>
                         ) : order.status === "CANCELLED" ? (
                           <>
-                            <XCircle className="h-3.5 w-3.5 text-rose-500" /> Order cancelled — no fulfillment required
-                          </>
+                            <XCircle className="h-3.5 w-3.5 text-rose-500" />  {t("Order cancelled — no fulfillment required")} </>
                         ) : (
                           <>
-                            <Clock className="h-3.5 w-3.5 text-amber-600" /> Your items status:{" "}
+                            <Clock className="h-3.5 w-3.5 text-amber-600" />  {t("Your items status:")}{" "}
                             <strong>{primaryItemStatus.replaceAll("_", " ")}</strong>
                           </>
                         )}
@@ -401,7 +392,7 @@ export default function FarmerOrdersPage() {
                             onClick={() => handleAdvanceStatus(order.id, nextAction.next)}
                             className="bg-[#6B8E23] hover:bg-[#58761c] text-white text-xs"
                           >
-                            {updatingOrderId === order.id ? "Updating..." : nextAction.label}
+                            {updatingOrderId === order.id ? t("Updating...") : nextAction.label}
                           </Button>
                         )}
 
@@ -414,7 +405,7 @@ export default function FarmerOrdersPage() {
                             onClick={() => handleConfirmCod(order.id)}
                             className="border-emerald-400 text-emerald-800 hover:bg-emerald-50 text-xs"
                           >
-                            {confirmingCodId === order.id ? "Confirming..." : "Confirm Cash Collected (COD)"}
+                            {confirmingCodId === order.id ? t("Confirming...") : t("Confirm Cash Collected (COD)")}
                           </Button>
                         )}
                       </div>

@@ -3,6 +3,7 @@
 import useSWR from "swr"
 import { ShoppingBag, Users, Package, Leaf, TrendingUp, IndianRupee, Clock } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
+import { useLanguage } from "@/lib/LanguageContext"
 
 const fetcher = (url: string) => fetch(url).then(r => r.json())
 
@@ -27,21 +28,22 @@ interface AdminRecentOrder {
 
 export default function AdminOverviewPage() {
   const { data, isLoading } = useSWR("/api/admin/stats", fetcher)
+  const { t, locale } = useLanguage()
 
   const stats = [
-    { label: "Total Revenue",  value: `₹${Number(data?.totalRevenue ?? 0).toLocaleString("en-IN")}`, icon: IndianRupee, color: "bg-[#6B8E23]",     change: "All time" },
-    { label: "Total Orders",   value: data?.totalOrders   ?? "—", icon: ShoppingBag, color: "bg-blue-600",    change: "Placed orders" },
-    { label: "Customers",      value: data?.totalUsers    ?? "—", icon: Users,       color: "bg-purple-600",  change: "Registered" },
-    { label: "Products",       value: data?.totalProducts ?? "—", icon: Package,     color: "bg-amber-600",   change: "Listed" },
-    { label: "Farmers/Artisans",value: data?.totalFarmers ?? "—", icon: Leaf,        color: "bg-emerald-600", change: "Active sellers" },
+    { label: t("Total Revenue"),  value: `₹${Number(data?.totalRevenue ?? 0).toLocaleString(locale)}`, icon: IndianRupee, color: "bg-[#6B8E23]",     change: t("All time") },
+    { label: t("Total Orders"),   value: data?.totalOrders   ?? "—", icon: ShoppingBag, color: "bg-blue-600",    change: t("Placed orders") },
+    { label: t("Customers"),      value: data?.totalUsers    ?? "—", icon: Users,       color: "bg-purple-600",  change: t("Registered") },
+    { label: t("Products"),       value: data?.totalProducts ?? "—", icon: Package,     color: "bg-amber-600",   change: t("Listed") },
+    { label: t("Farmers/Artisans"),value: data?.totalFarmers ?? "—", icon: Leaf,        color: "bg-emerald-600", change: t("Active sellers") },
   ]
 
   return (
     <div className="p-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
-        <p className="mt-1 text-sm text-gray-500">Welcome back, Admin. Here&apos;s what&apos;s happening on DirectRoots.</p>
+        <h1 className="text-2xl font-bold text-gray-900">{t("Admin Dashboard")}</h1>
+        <p className="mt-1 text-sm text-gray-500">{t("Welcome back, Admin. Here's what's happening on DirectRoots.")}</p>
       </div>
 
       {/* Stats Grid */}
@@ -72,7 +74,7 @@ export default function AdminOverviewPage() {
           <div className="flex items-center justify-between px-6 py-4 border-b">
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-gray-400" />
-              <h2 className="font-semibold text-gray-900">Recent Orders</h2>
+              <h2 className="font-semibold text-gray-900">{t("Recent Orders")}</h2>
             </div>
             <TrendingUp className="h-4 w-4 text-[#6B8E23]" />
           </div>
@@ -86,27 +88,27 @@ export default function AdminOverviewPage() {
           ) : (
             <div className="divide-y">
               {(data?.recentOrders ?? []).map((order: AdminRecentOrder) => (
-                <div key={order.id} className="flex items-center justify-between px-6 py-4">
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#6B8E23]/10 text-xs font-bold text-[#6B8E23]">
+                <div key={order.id} className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#6B8E23]/10 text-xs font-bold text-[#6B8E23]">
                       #{order.id}
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">{order.user?.name}</p>
-                      <p className="text-xs text-gray-500">{order.user?.email} · {order.items?.length} item{order.items?.length !== 1 ? "s" : ""}</p>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">{order.user?.name}</p>
+                      <p className="text-xs text-gray-500 truncate">{order.user?.email} · {order.items?.length} {order.items?.length === 1 ? t("item") : t("items")}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                     <p className="text-sm font-bold text-gray-900">₹{Number(order.total).toFixed(2)}</p>
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColors[order.status] ?? "bg-gray-100 text-gray-700"}`}>
-                      {order.status?.replace("_", " ")}
+                      {t(order.status?.replace("_", " ") || order.status)}
                     </span>
-                    <p className="text-xs text-gray-400">{order.createdAt ? new Date(order.createdAt).toLocaleDateString("en-IN") : "—"}</p>
+                    <p className="text-xs text-gray-400">{order.createdAt ? new Date(order.createdAt).toLocaleDateString(locale) : "—"}</p>
                   </div>
                 </div>
               ))}
               {(data?.recentOrders ?? []).length === 0 && (
-                <p className="px-6 py-8 text-center text-sm text-gray-400">No orders yet.</p>
+                <p className="px-6 py-8 text-center text-sm text-gray-400">{t("No orders yet.")}</p>
               )}
             </div>
           )}

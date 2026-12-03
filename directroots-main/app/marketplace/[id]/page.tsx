@@ -23,6 +23,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { resolveProductImage, getCategoryFallbackImage, resolveProducerAvatar } from "@/lib/product-image-resolver"
 import {
   Dialog,
   DialogContent,
@@ -33,6 +34,7 @@ import {
 } from "@/components/ui/dialog"
 import { useCart } from "@/lib/cart-context"
 import { useLanguage } from "@/lib/LanguageContext"
+import { savePendingShoppingAction, redirectToLoginForShopping } from "@/lib/auth-intent"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
@@ -94,7 +96,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const [isLoading, setIsLoading] = useState(true)
   const [imgError, setImgError] = useState(false)
   const [avatarError, setAvatarError] = useState(false)
-  const { addToCart } = useCart()
+  const { addToCart, buyNow } = useCart()
 
   // Wishlist state
   const [isWishlisted, setIsWishlisted] = useState(false)
@@ -210,9 +212,20 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     })
   }
 
+  const handleBuyNow = () => {
+    buyNow({
+      ...product,
+      id: String(product.id),
+      image: product.imageUrl,
+    })
+  }
+
   const handleToggleWishlist = async () => {
     if (!session) {
-      toast.error("Please sign in to save items to your wishlist.")
+      const returnTo = typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : `/marketplace/${product.id}`
+      savePendingShoppingAction({ type: "WISHLIST", productId: product.id, quantity: 1, returnTo })
+      toast.info(t("Please sign in or create an account to continue shopping."))
+      redirectToLoginForShopping(returnTo)
       return
     }
     if (isTogglingWishlist) return
@@ -246,12 +259,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!session) {
-      toast.error("Please sign in to submit a review.")
+      toast.error(t("Please sign in to submit a review."))
       return
     }
 
     if (commentText.length > 1000) {
-      toast.error("Review comment cannot exceed 1,000 characters.")
+      toast.error(t("Review comment cannot exceed 1,000 characters."))
       return
     }
 
@@ -283,7 +296,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   const handleOpenReportDialog = (reviewId: number) => {
     if (!session) {
-      toast.error("Please sign in to report a review.")
+      toast.error(t("Please sign in to report a review."))
       return
     }
     setReportingReviewId(reviewId)
@@ -294,11 +307,11 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     if (!reportingReviewId) return
     const cleanReason = reportReason.trim()
     if (cleanReason.length < 5) {
-      toast.error("Please provide at least 5 characters explaining why you are reporting this review.")
+      toast.error(t("Please provide at least 5 characters explaining why you are reporting this review."))
       return
     }
     if (cleanReason.length > 500) {
-      toast.error("Report reason cannot exceed 500 characters.")
+      toast.error(t("Report reason cannot exceed 500 characters."))
       return
     }
 
@@ -355,7 +368,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           {/* Image Section */}
           <div className="relative aspect-square overflow-hidden rounded-xl border border-[#6B8E23] bg-muted/30">
             <Image
-              src={!imgError && product.imageUrl ? product.imageUrl : "/placeholder.svg"}
+              src={imgError ? getCategoryFallbackImage(product.category) : resolveProductImage(product)}
               alt={product.name}
               fill
               unoptimized
@@ -367,8 +380,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             {product.stock < 1 && (
               <div className="absolute inset-0 bg-stone-900/35 backdrop-blur-[1px] flex items-center justify-center z-10 pointer-events-none">
                 <span className="rounded-full bg-stone-900/90 border border-stone-600 px-4 py-1.5 text-sm font-bold uppercase tracking-wider text-amber-200 shadow-lg">
-                  Out of Stock
-                </span>
+                  {t("Out of Stock")} </span>
               </div>
             )}
           </div>
@@ -397,8 +409,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-900 flex items-start gap-2">
                   <Clock className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold">Producer is Temporarily Away</p>
-                    <p className="text-amber-800 mt-0.5">Orders are accepted, though fulfillment and delivery may be delayed while the producer is away (no guaranteed dispatch time).</p>
+                    <p className="font-semibold">{t("Producer is Temporarily Away")}</p>
+                    <p className="text-amber-800 mt-0.5">{t("Orders are accepted, though fulfillment and delivery may be delayed while the producer is away (no guaranteed dispatch time).")}</p>
                   </div>
                 </div>
               )}
@@ -406,8 +418,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50/90 p-3 text-xs text-rose-900 flex items-start gap-2">
                   <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold">Producer Not Accepting Orders</p>
-                    <p className="text-rose-800 mt-0.5">This producer is currently pausing new orders. Items remain visible for origin and price discovery.</p>
+                    <p className="font-semibold">{t("Producer Not Accepting Orders")}</p>
+                    <p className="text-rose-800 mt-0.5">{t("This producer is currently pausing new orders. Items remain visible for origin and price discovery.")}</p>
                   </div>
                 </div>
               )}
@@ -423,10 +435,20 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               >
                 <ShoppingBag className="h-5 w-5" />
                 {product.farmer?.availability === "NOT_ACCEPTING_ORDERS"
-                  ? "Orders Paused"
+                  ? t("Orders Paused")
                   : product.stock < 1
                   ? t("Out of Stock")
                   : t("Add to Cart")}
+              </Button>
+
+              <Button
+                size="lg"
+                variant="secondary"
+                className="gap-2 flex-1 sm:flex-initial bg-[#193f2f] text-white hover:bg-[#1e6a4b]"
+                disabled={product.stock < 1 || product.farmer?.availability === "NOT_ACCEPTING_ORDERS"}
+                onClick={handleBuyNow}
+              >
+                {t("Buy Now")}
               </Button>
 
               <Button
@@ -440,7 +462,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 )}
               >
                 <Heart className={cn("h-5 w-5", isWishlisted && "fill-current")} />
-                {isWishlisted ? "Saved in Wishlist" : "Save to Wishlist"}
+                {isWishlisted ? t("Saved in Wishlist") : t("Save to Wishlist")}
               </Button>
             </div>
 
@@ -455,7 +477,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 {product.isOrganic && (
                   <div className="flex items-center gap-2 text-sm font-medium text-[#6B8E23]">
                     <Leaf className="h-4 w-4" />
-                    Certified Organic
+                    {t("Certified Organic")}
                   </div>
                 )}
                 {product.isHandmade && (
@@ -484,21 +506,15 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <h3 className="mb-4 font-semibold text-lg">{t("Producer Information")}</h3>
               <div className="flex items-start gap-4">
                 <div className="relative h-12 w-12 overflow-hidden rounded-full border border-[#6B8E23]">
-                  {!avatarError && product.farmer?.profileImage ? (
-                    <Image
-                      src={product.farmer.profileImage}
-                      alt={farmerName}
-                      fill
-                      unoptimized
-                      onError={() => setAvatarError(true)}
-                      sizes="48px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-muted text-lg font-bold text-muted-foreground">
-                      {farmerName.charAt(0)}
-                    </div>
-                  )}
+                  <Image
+                    src={avatarError ? "/images/fallbacks/producer-farmer.svg" : resolveProducerAvatar(product.farmer)}
+                    alt={farmerName}
+                    fill
+                    unoptimized
+                    onError={() => setAvatarError(true)}
+                    sizes="48px"
+                    className="object-cover"
+                  />
                 </div>
                 <div>
                   <p className="font-semibold text-foreground">{farmerName}</p>
@@ -517,19 +533,17 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
               {product.farmer?.id && (
                 <div className="mt-5 pt-4 border-t border-[#6B8E23]/20 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs text-muted-foreground">Browse all produce & crafts from this seller</span>
+                  <span className="text-xs text-muted-foreground">{t("Browse all produce & crafts from this seller")}</span>
                   <div className="flex flex-wrap gap-2">
                     {session?.user?.role === "CUSTOMER" && (
                       <Button asChild variant="outline" size="sm" className="text-xs border-[#E5D7C4] text-[#354024]">
                         <Link href={`/customer/compare?productId=${product.id}`}>
-                          Compare Farmers
-                        </Link>
+                          {t("Compare Farmers")} </Link>
                       </Button>
                     )}
                     <Button asChild variant="outline" size="sm" className="text-xs border-[#6B8E23] text-primary hover:bg-[#6B8E23]/10">
                       <Link href={`/producers/${product.farmer.id}`}>
-                        <Store className="h-3.5 w-3.5 mr-1.5" /> Visit Storefront
-                      </Link>
+                        <Store className="h-3.5 w-3.5 mr-1.5" /> {t("Visit Storefront")} </Link>
                     </Button>
                   </div>
                 </div>
@@ -541,7 +555,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
         {relatedProducts.length > 0 && (
           <section className="mt-12 border-t border-[#6B8E23]/20 pt-8">
-            <h2 className="text-xl font-bold text-[#1c2a0e] mb-4">Related in {product.category}</h2>
+            <h2 className="text-xl font-bold text-[#1c2a0e] mb-4">{t("Related in")} {product.category}</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {relatedProducts.map((rel) => (
                 <Link
@@ -566,11 +580,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         <section id="reviews" className="mt-16 border-t border-[#6B8E23]/30 pt-12">
           <div className="mb-8">
             <h2 className="text-2xl font-bold tracking-tight text-[#1c2a0e]">
-              Customer Reviews & Ratings
-            </h2>
+              {t("Customer Reviews & Ratings")} </h2>
             <p className="text-sm text-muted-foreground mt-1">
-              Honest feedback from verified customers who received this product.
-            </p>
+              {t("Honest feedback from verified customers who received this product.")} </p>
           </div>
 
           <div className="grid gap-8 lg:grid-cols-12">
@@ -599,7 +611,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                         ))}
                       </div>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Based on {reviewsData?.totalReviews ?? 0} verified customer rating{reviewsData?.totalReviews === 1 ? "" : "s"}
+                        {t("Based on")} {reviewsData?.totalReviews ?? 0} {reviewsData?.totalReviews === 1 ? t("verified customer rating") : t("verified customer ratings")}
                       </p>
                     </div>
                   </div>
@@ -632,15 +644,14 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <Card className="border-[#6B8E23]/40">
                 <CardContent className="p-6">
                   <h3 className="font-semibold text-base mb-2 text-[#1c2a0e]">
-                    {reviewsData?.userReview ? "Update Your Review" : "Write a Customer Review"}
+                    {reviewsData?.userReview ? t("Update Your Review") : t("Write a Customer Review")}
                   </h3>
 
                   {reviewsData?.canReview ? (
                     <form onSubmit={handleSubmitReview} className="space-y-4">
                       <div>
                         <label className="block text-xs font-medium text-muted-foreground mb-1">
-                          Overall Rating
-                        </label>
+                          {t("Overall Rating")} </label>
                         <div className="flex items-center gap-1">
                           {[1, 2, 3, 4, 5].map((star) => {
                             const isFilled = (hoverRating || selectedRating) >= star
@@ -671,8 +682,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                       <div>
                         <div className="flex justify-between items-center mb-1">
                           <label className="text-xs font-medium text-muted-foreground">
-                            Comments (Optional)
-                          </label>
+                            {t("Comments (Optional)")} </label>
                           <span className={cn(
                             "text-xs",
                             commentText.length > 1000 ? "text-destructive font-semibold" : "text-muted-foreground"
@@ -684,7 +694,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                           rows={4}
                           value={commentText}
                           onChange={(e) => setCommentText(e.target.value)}
-                          placeholder="Share your honest experience regarding freshness, taste, and packaging..."
+                          placeholder={t("Share your honest experience regarding freshness, taste, and packaging...")}
                           className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         />
                       </div>
@@ -695,38 +705,34 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                         className="w-full gap-2 bg-[#6B8E23] hover:bg-[#5b7a1d] text-white"
                       >
                         {isSubmittingReview && <Loader2 className="h-4 w-4 animate-spin" />}
-                        {reviewsData?.userReview ? "Update Review" : "Submit Verified Review"}
+                        {reviewsData?.userReview ? t("Update Review") : t("Submit Verified Review")}
                       </Button>
                     </form>
                   ) : !session ? (
                     <div className="text-center py-4 space-y-3">
                       <p className="text-sm text-muted-foreground">
-                        Have you purchased and received this product? Sign in to share your review.
-                      </p>
+                        {t("Have you purchased and received this product? Sign in to share your review.")} </p>
                       <Link href="/login">
                         <Button variant="outline" className="gap-2 border-[#6B8E23] text-[#1c2a0e]">
-                          Sign In
-                        </Button>
+                          {t("Sign In")} </Button>
                       </Link>
                     </div>
                   ) : session.user.role !== "CUSTOMER" ? (
                     <div className="flex items-start gap-2.5 rounded-lg bg-amber-50 p-3.5 text-xs text-amber-900 border border-amber-200">
                       <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
                       <div>
-                        <p className="font-semibold">Producer / Partner Account</p>
+                        <p className="font-semibold">{t("Producer / Partner Account")}</p>
                         <p className="mt-0.5 text-amber-800">
-                          Reviews can only be submitted from customer accounts to preserve marketplace integrity.
-                        </p>
+                          {t("Reviews can only be submitted from customer accounts to preserve marketplace integrity.")} </p>
                       </div>
                     </div>
                   ) : (
                     <div className="flex items-start gap-2.5 rounded-lg bg-[#f0f4ea] p-3.5 text-xs text-[#2c3d1b] border border-[#d6e2c9]">
                       <CheckCircle2 className="h-4 w-4 shrink-0 text-[#6B8E23] mt-0.5" />
                       <div>
-                        <p className="font-semibold">Verified Buyer Policy</p>
+                        <p className="font-semibold">{t("Verified Buyer Policy")}</p>
                         <p className="mt-0.5 text-muted-foreground">
-                          Only verified customers who have received a completed delivery can review this product.
-                        </p>
+                          {t("Only verified customers who have received a completed delivery can review this product.")} </p>
                       </div>
                     </div>
                   )}
@@ -752,8 +758,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                             </span>
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 border border-emerald-200">
                               <CheckCircle2 className="h-3 w-3" />
-                              Verified Purchase
-                            </span>
+                               {t("Verified Purchase")} </span>
                           </div>
                           <div className="flex items-center gap-1 mt-1">
                             {[1, 2, 3, 4, 5].map((s) => (
@@ -782,11 +787,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                             size="sm"
                             onClick={() => handleOpenReportDialog(rev.id)}
                             className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                            title="Report inappropriate review"
+                            title={t("Report inappropriate review")}
                           >
                             <Flag className="h-3.5 w-3.5 mr-1" />
-                            Report
-                          </Button>
+                             {t("Report")} </Button>
                         )}
                       </div>
 
@@ -801,10 +805,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               ) : (
                 <div className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-[#6B8E23]/40 bg-[#f9faf7] p-8 text-center">
                   <MessageSquare className="h-10 w-10 text-[#6B8E23]/60 mb-3" />
-                  <p className="font-semibold text-[#1c2a0e]">No customer reviews yet</p>
+                  <p className="font-semibold text-[#1c2a0e]">{t("No customer reviews yet")}</p>
                   <p className="text-xs text-muted-foreground max-w-sm mt-1">
-                    Be the first verified customer to receive this product and share your authentic rating with the community.
-                  </p>
+                    {t("Be the first verified customer to receive this product and share your authentic rating with the community.")} </p>
                 </div>
               )}
             </div>
@@ -826,16 +829,14 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-destructive">
               <Flag className="h-5 w-5" />
-              Report Inappropriate Review
-            </DialogTitle>
+              {t("Report Inappropriate Review")} </DialogTitle>
             <DialogDescription>
-              Help maintain DirectRoots community standards. Please describe why this review violates our guidelines (e.g. spam, profanity, unrelated content, abuse).
-            </DialogDescription>
+              {t("Help maintain DirectRoots community standards. Please describe why this review violates our guidelines (e.g. spam, profanity, unrelated content, abuse).")} </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-2 py-2">
             <div className="flex justify-between text-xs text-muted-foreground">
-              <span>Reason for report</span>
+              <span>{t("Reason for report")}</span>
               <span className={cn(reportReason.length > 500 && "text-destructive font-semibold")}>
                 {reportReason.length} / 500
               </span>
@@ -844,7 +845,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               rows={4}
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
-              placeholder="Please provide details (minimum 5 characters, maximum 500 characters)..."
+              placeholder={t("Please provide details (minimum 5 characters, maximum 500 characters)...")}
               className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             />
           </div>
@@ -859,8 +860,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               }}
               disabled={isSubmittingReport}
             >
-              Cancel
-            </Button>
+              {t("Cancel")} </Button>
             <Button
               type="button"
               variant="destructive"
@@ -869,8 +869,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               className="gap-2"
             >
               {isSubmittingReport && <Loader2 className="h-4 w-4 animate-spin" />}
-              Submit Report
-            </Button>
+              {t("Submit Report")} </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

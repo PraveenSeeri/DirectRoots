@@ -5,6 +5,7 @@ import { Loader2, Trash2, Leaf, ShoppingBag } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { toast } from "sonner"
 import { useState } from "react"
+import { useLanguage } from "@/lib/LanguageContext"
 
 const fetcher = (url: string) => fetch(url).then(r => r.json())
 
@@ -33,6 +34,7 @@ const roleIcons: Record<string, string> = {
 }
 
 export default function AdminUsersPage() {
+  const { t, locale } = useLanguage()
   const { data: users, isLoading } = useSWR("/api/admin/users", fetcher)
   const [deleting, setDeleting] = useState<number | null>(null)
   const [filter, setFilter] = useState("ALL")
@@ -40,7 +42,7 @@ export default function AdminUsersPage() {
   const filtered = (users ?? []).filter((u: AdminUserItem) => filter === "ALL" || u.role === filter)
 
   const handleDelete = async (id: number, name: string, role: string) => {
-    if (role === "ADMIN") { toast.error("Cannot delete admin account"); return }
+    if (role === "ADMIN") { toast.error(t("Cannot delete admin account")); return }
     if (!confirm(`Delete user "${name}"? All their data will be removed.`)) return
     setDeleting(id)
     const res = await fetch("/api/admin/users", {
@@ -49,7 +51,7 @@ export default function AdminUsersPage() {
       body: JSON.stringify({ id }),
     })
     if (res.ok) { toast.success(`"${name}" removed`); mutate("/api/admin/users") }
-    else toast.error("Failed to delete user")
+    else toast.error(t("Failed to delete user"))
     setDeleting(null)
   }
 
@@ -63,12 +65,12 @@ export default function AdminUsersPage() {
   return (
     <div className="p-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Users</h1>
-        <p className="mt-1 text-sm text-gray-500">{users?.length ?? 0} registered users on DirectRoots</p>
+        <h1 className="text-2xl font-bold text-gray-900">{t("Users")}</h1>
+        <p className="mt-1 text-sm text-gray-500">{users?.length ?? 0} {t("registered users on DirectRoots")}</p>
       </div>
 
       {/* Filter tabs */}
-      <div className="mb-4 flex gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         {(["ALL", "CUSTOMER", "FARMER", "ARTISAN"] as const).map(role => (
           <button
             key={role}
@@ -79,7 +81,7 @@ export default function AdminUsersPage() {
                 : "bg-white text-gray-600 border border-gray-200 hover:border-[#6B8E23]"
             }`}
           >
-            {roleIcons[role] ?? "🌍"} {role} ({counts[role as keyof typeof counts] ?? 0})
+            {roleIcons[role] ?? "🌍"} {t(role)} ({counts[role as keyof typeof counts] ?? 0})
           </button>
         ))}
       </div>
@@ -93,13 +95,13 @@ export default function AdminUsersPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
-                    <th className="px-4 py-3 text-left">User</th>
-                    <th className="px-4 py-3 text-left">Role</th>
-                    <th className="px-4 py-3 text-left">Farm / Address</th>
-                    <th className="px-4 py-3 text-center">Orders</th>
-                    <th className="px-4 py-3 text-center">Products</th>
-                    <th className="px-4 py-3 text-left">Joined</th>
-                    <th className="px-4 py-3 text-center">Action</th>
+                    <th className="px-4 py-3 text-left">{t("User")}</th>
+                    <th className="px-4 py-3 text-left">{t("Role")}</th>
+                    <th className="px-4 py-3 text-left">{t("Farm / Address")}</th>
+                    <th className="px-4 py-3 text-center">{t("Orders")}</th>
+                    <th className="px-4 py-3 text-center">{t("Products")}</th>
+                    <th className="px-4 py-3 text-left">{t("Joined")}</th>
+                    <th className="px-4 py-3 text-center">{t("Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -118,7 +120,7 @@ export default function AdminUsersPage() {
                       </td>
                       <td className="px-4 py-4">
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${roleColors[user.role] ?? "bg-gray-100 text-gray-600"}`}>
-                          {roleIcons[user.role]} {user.role}
+                          {roleIcons[user.role]} {t(user.role)}
                         </span>
                       </td>
                       <td className="px-4 py-4 text-gray-500 text-xs max-w-[160px] truncate">
@@ -137,7 +139,7 @@ export default function AdminUsersPage() {
                         </div>
                       </td>
                       <td className="px-4 py-4 text-xs text-gray-400">
-                        {new Date(user.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                        {new Date(user.createdAt).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })}
                       </td>
                       <td className="px-4 py-4 text-center">
                         {user.role !== "ADMIN" && (
@@ -153,7 +155,7 @@ export default function AdminUsersPage() {
                     </tr>
                   ))}
                   {filtered.length === 0 && (
-                    <tr><td colSpan={7} className="px-4 py-12 text-center text-gray-400">No users found.</td></tr>
+                    <tr><td colSpan={7} className="px-4 py-12 text-center text-gray-400">{t("No users found.")}</td></tr>
                   )}
                 </tbody>
               </table>

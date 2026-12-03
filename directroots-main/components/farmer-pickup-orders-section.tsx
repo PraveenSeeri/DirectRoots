@@ -3,6 +3,7 @@
 import useSWR from "swr"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Store, Clock, MapPin, Package, Loader2 } from "lucide-react"
+import { useLanguage } from "@/lib/LanguageContext"
 
 type PickupGroup = {
   point: {
@@ -34,6 +35,7 @@ const fetcher = (url: string) =>
   })
 
 export function FarmerPickupOrdersSection() {
+  const { t } = useLanguage()
   const { data, isLoading } = useSWR<PickupGroup[]>("/api/farmer/pickup-orders", fetcher)
   const groups = Array.isArray(data) ? data : []
 
@@ -42,11 +44,10 @@ export function FarmerPickupOrdersSection() {
       <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2 text-[#354024]">
           <Store className="h-5 w-5 text-[#6B8E23]" />
-          Community Pickup Point Consolidation ({groups.length} Hub{groups.length === 1 ? "" : "s"})
+          {t("Community Pickup Point Consolidation")} ({groups.length} {groups.length === 1 ? t("Hub") : t("Hubs")})
         </CardTitle>
         <CardDescription className="text-xs">
-          Active orders scheduled for customer collection at designated community pickup hubs.
-        </CardDescription>
+          {t("Active orders scheduled for customer collection at designated community pickup hubs.")} </CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -55,8 +56,7 @@ export function FarmerPickupOrdersSection() {
           </div>
         ) : groups.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No pending Community Pickup Point orders require hub drop-off right now.
-          </p>
+            {t("No pending Community Pickup Point orders require hub drop-off right now.")} </p>
         ) : (
           <div className="space-y-4">
             {groups.map((grp) => (
@@ -74,11 +74,10 @@ export function FarmerPickupOrdersSection() {
                   </div>
                   <div className="text-left sm:text-right text-xs">
                     <span className="inline-flex rounded-full bg-[#354024] px-2.5 py-0.5 font-semibold text-white">
-                      {grp.orders.length} order(s) • {grp.totalItems} item(s)
-                    </span>
+                      {grp.orders.length}  {t("order(s) •")} {grp.totalItems}  {t("item(s)")} </span>
                     {grp.point.operatingHours && (
                       <p className="text-[11px] text-muted-foreground mt-1">
-                        Hours: {grp.point.operatingHours}
+                         {t("Hours:")} {grp.point.operatingHours}
                       </p>
                     )}
                   </div>
@@ -92,14 +91,14 @@ export function FarmerPickupOrdersSection() {
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-[#354024]">
-                          Order #{ord.orderId} — {ord.customerName}
+                           {t("Order #")}{ord.orderId} — {ord.customerName}
                         </span>
                         <span className="rounded bg-[#E5D7C4]/50 px-2 py-0.5 text-[10px] font-semibold text-[#354024]">
                           {ord.status.replaceAll("_", " ")}
                         </span>
                       </div>
                       <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-                        <Clock className="h-3 w-3 text-[#6B8E23]" /> Slot: {ord.slot}
+                        <Clock className="h-3 w-3 text-[#6B8E23]" />  {t("Slot:")} {ord.slot}
                       </p>
                       <div className="space-y-0.5 pt-1">
                         {ord.items.map((it, idx) => (

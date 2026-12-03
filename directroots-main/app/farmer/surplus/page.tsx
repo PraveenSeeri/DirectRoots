@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
+import { useLanguage } from "@/lib/LanguageContext"
 
 type Reservation = {
   id: number
@@ -27,6 +28,7 @@ type Listing = {
 }
 
 export default function FarmerSurplusPage() {
+  const { t, locale } = useLanguage()
   const [listings, setListings] = useState<Listing[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState<number | null>(null)
@@ -141,14 +143,11 @@ export default function FarmerSurplusPage() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#64836b]">
-              DirectRoots Â· Farmer Tools
-            </p>
+              {t("DirectRoots · Farmer Tools")} </p>
             <h1 className="mt-2 text-3xl font-bold">
-              Surplus Reservation Management
-            </h1>
+              {t("Surplus Reservation Management")} </h1>
             <p className="mt-2 text-sm text-[#718074]">
-              View your offers, customer reservations and available quantities.
-            </p>
+              {t("View your offers, customer reservations and available quantities.")} </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -156,14 +155,12 @@ export default function FarmerSurplusPage() {
               onClick={() => loadListings()}
               className="rounded-xl border border-[#cbd8ca] bg-white px-4 py-3 text-sm font-semibold"
             >
-              Refresh
-            </button>
+              {t("Refresh")} </button>
             <Link
               href="/innovation"
               className="rounded-xl bg-[#245b3c] px-4 py-3 text-sm font-semibold text-white"
             >
-              Back to Innovation Studio
-            </Link>
+              {t("Back to Innovation Studio")} </Link>
           </div>
         </div>
 
@@ -175,20 +172,17 @@ export default function FarmerSurplusPage() {
 
         {loading ? (
           <div className="rounded-2xl bg-white p-8 text-center">
-            Loading your surplus offers...
-          </div>
+            {t("Loading your surplus offers...")} </div>
         ) : listings.length === 0 ? (
           <div className="rounded-2xl bg-white p-8 text-center">
-            <h2 className="text-xl font-bold">No surplus offers found</h2>
+            <h2 className="text-xl font-bold">{t("No surplus offers found")}</h2>
             <p className="mt-2 text-sm text-[#718074]">
-              Publish a surplus offer in Innovation Studio to manage it here.
-            </p>
+              {t("Publish a surplus offer in Innovation Studio to manage it here.")} </p>
             <Link
               href="/innovation"
               className="mt-5 inline-block rounded-xl bg-[#245b3c] px-5 py-3 text-sm font-semibold text-white"
             >
-              Create a surplus offer
-            </Link>
+              {t("Create a surplus offer")} </Link>
           </div>
         ) : (
           <div className="space-y-6">
@@ -205,14 +199,14 @@ export default function FarmerSurplusPage() {
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-[#64836b]">
-                        Surplus offer #{listing.id}
+                         {t("Surplus offer #")}{listing.id}
                       </p>
                       <h2 className="mt-1 text-2xl font-bold">
                         {listing.productName}
                       </h2>
                       <p className="mt-2 text-sm text-[#718074]">
-                        Expires:{" "}
-                        {new Date(listing.expiresAt).toLocaleDateString("en-IN")}
+                         {t("Expires:")}{" "}
+                        {new Date(listing.expiresAt).toLocaleDateString(locale)}
                       </p>
                     </div>
 
@@ -223,28 +217,28 @@ export default function FarmerSurplusPage() {
 
                   <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
                     <div className="rounded-xl bg-[#f5f8f3] p-4">
-                      <p className="text-xs text-[#718074]">Available</p>
+                      <p className="text-xs text-[#718074]">{t("Available")}</p>
                       <p className="mt-1 text-xl font-bold">
                         {listing.quantityAvailable} {listing.unit}
                       </p>
                     </div>
 
                     <div className="rounded-xl bg-[#f5f8f3] p-4">
-                      <p className="text-xs text-[#718074]">Offer price</p>
+                      <p className="text-xs text-[#718074]">{t("Offer price")}</p>
                       <p className="mt-1 text-xl font-bold">
                         {money(listing.offerPrice)}
                       </p>
                     </div>
 
                     <div className="rounded-xl bg-[#f5f8f3] p-4">
-                      <p className="text-xs text-[#718074]">Usual price</p>
+                      <p className="text-xs text-[#718074]">{t("Usual price")}</p>
                       <p className="mt-1 text-xl font-bold">
                         {money(listing.normalPrice)}
                       </p>
                     </div>
 
                     <div className="rounded-xl bg-[#f5f8f3] p-4">
-                      <p className="text-xs text-[#718074]">Active reservations</p>
+                      <p className="text-xs text-[#718074]">{t("Active reservations")}</p>
                       <p className="mt-1 text-xl font-bold">
                         {activeReservations.length}
                       </p>
@@ -253,13 +247,11 @@ export default function FarmerSurplusPage() {
 
                   <div className="mt-7">
                     <h3 className="text-lg font-bold">
-                      Customer reservations
-                    </h3>
+                       {t("Customer reservations")} </h3>
 
                     {listing.reservations.length === 0 ? (
                       <p className="mt-3 rounded-xl bg-[#f5f8f3] p-4 text-sm text-[#718074]">
-                        No reservations yet.
-                      </p>
+                         {t("No reservations yet.")} </p>
                     ) : (
                       <div className="mt-3 space-y-3">
                         {listing.reservations.map((reservation) => (
@@ -276,7 +268,7 @@ export default function FarmerSurplusPage() {
                                   {reservation.customer.email}
                                 </p>
                                 <p className="mt-2 text-sm">
-                                  Reserved:{" "}
+                                   {t("Reserved:")}{" "}
                                   <strong>
                                     {reservation.quantity} {listing.unit}
                                   </strong>
@@ -284,7 +276,7 @@ export default function FarmerSurplusPage() {
                                 <p className="mt-1 text-xs text-[#718074]">
                                   {new Date(
                                     reservation.createdAt
-                                  ).toLocaleString("en-IN")}
+                                  ).toLocaleString(locale)}
                                 </p>
                               </div>
 
@@ -307,8 +299,8 @@ export default function FarmerSurplusPage() {
                                   className="rounded-lg bg-[#245b3c] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                                 >
                                   {busy === reservation.id
-                                    ? "Updating..."
-                                    : "Mark fulfilled"}
+                                    ? t("Updating...")
+                                    : t("Mark fulfilled")}
                                 </button>
 
                                 <button
@@ -322,8 +314,7 @@ export default function FarmerSurplusPage() {
                                   }
                                   className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-50"
                                 >
-                                  Cancel reservation
-                                </button>
+                                   {t("Cancel reservation")} </button>
                               </div>
                             )}
                           </div>

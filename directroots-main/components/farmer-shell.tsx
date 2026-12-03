@@ -89,7 +89,7 @@ const MAIN_NAV = [
 export function FarmerShell({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession()
   const pathname = usePathname()
-  const { language, setLanguage, t } = useLanguage()
+  const { language, setLanguage, t, locale } = useLanguage()
 
   const [mobileOpen, setMobileOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
@@ -127,7 +127,7 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
       })
       if (res.ok) mutateNotifs()
     } catch {
-      toast.error("Could not update notification")
+      toast.error(t("Could not update notification"))
     }
   }
 
@@ -141,10 +141,10 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
       })
       if (res.ok) {
         await mutateNotifs()
-        toast.success("All notifications marked as read")
+        toast.success(t("All notifications marked as read"))
       }
     } catch {
-      toast.error("Failed to mark notifications read")
+      toast.error(t("Failed to mark notifications read"))
     } finally {
       setMarkingNotifs(false)
     }
@@ -158,7 +158,7 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#354024] text-[#E5D7C4] shadow-md">
             <Leaf className="h-6 w-6 animate-pulse" />
           </div>
-          <p className="text-sm font-medium text-[#354024]">Loading DirectRoots Seller Suite...</p>
+          <p className="text-sm font-medium text-[#354024]">{t("Loading DirectRoots Seller Suite...")}</p>
         </div>
       </div>
     )
@@ -179,7 +179,7 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#354024] text-[#E5D7C4] shadow-md animate-pulse">
             <Leaf className="h-6 w-6" />
           </div>
-          <p className="text-sm font-medium text-[#354024]">Redirecting to Customer Dashboard...</p>
+          <p className="text-sm font-medium text-[#354024]">{t("Redirecting to Customer Dashboard...")}</p>
         </div>
       </div>
     )
@@ -213,16 +213,16 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
             <Leaf className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-bold tracking-tight text-white leading-tight">DirectRoots</p>
+            <p className="text-sm font-bold tracking-tight text-white leading-tight">{t("DirectRoots")}</p>
             <p className="text-[11px] font-medium text-[#E5D7C4]/75 truncate">
-              {role === "ARTISAN" ? "Artisan Business Suite" : "Farmer Business Suite"}
+              {role === "ARTISAN" ? t("Artisan Business Suite") : t("Farmer Business Suite")}
             </p>
           </div>
         </Link>
         <button
           onClick={() => setMobileOpen(false)}
           className="rounded-md p-1 text-[#E5D7C4]/80 hover:bg-white/10 hover:text-white lg:hidden"
-          aria-label="Close navigation drawer"
+          aria-label={t("Close navigation drawer")}
         >
           <X className="h-5 w-5" />
         </button>
@@ -232,9 +232,8 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 overflow-y-auto px-2.5 py-2.5 space-y-3">
         <div>
           <p className="px-3 mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#E5D7C4]/60">
-            MAIN
-          </p>
-          <nav className="space-y-0.5" aria-label="Farmer Business Navigation">
+            {t("MAIN")} </p>
+          <nav className="space-y-0.5" aria-label={t("Farmer Business Navigation")}>
             {MAIN_NAV.map((item) => {
               const Icon = item.icon
               const active = isRouteActive(item.href, item.exact)
@@ -280,16 +279,15 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
 
         <div className="border-t border-[#E5D7C4]/15 pt-2.5">
           <p className="px-3 mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#E5D7C4]/60">
-            ACCOUNT
-          </p>
-          <nav className="space-y-0.5" aria-label="Account Navigation">
+            {t("ACCOUNT")} </p>
+          <nav className="space-y-0.5" aria-label={t("Account Navigation")}>
             <Link
               href={storefrontHref}
               onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-[#E5D7C4]/85 hover:bg-[#6B8E23]/25 hover:text-white transition-colors"
             >
               <Store className="h-4 w-4 shrink-0" />
-              <span className="truncate flex-1">My Storefront</span>
+              <span className="truncate flex-1">{t("My Storefront")}</span>
               <ExternalLink className="h-3.5 w-3.5 opacity-60" />
             </Link>
 
@@ -299,7 +297,7 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
               className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-[#E5D7C4]/85 hover:bg-[#6B8E23]/25 hover:text-white transition-colors"
             >
               <UserCog className="h-4 w-4 shrink-0" />
-              <span className="truncate flex-1">Farmer Profile</span>
+              <span className="truncate flex-1">{t("Farmer Profile")}</span>
             </Link>
 
             <Link
@@ -313,7 +311,7 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
               )}
             >
               <Settings className="h-4 w-4 shrink-0" />
-              <span className="truncate flex-1">Settings</span>
+              <span className="truncate flex-1">{t("Settings")}</span>
             </Link>
 
             <button
@@ -322,7 +320,7 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
               className="flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-[12.5px] font-medium text-red-200 hover:bg-red-500/20 hover:text-white transition-colors"
             >
               <LogOut className="h-4 w-4 shrink-0" />
-              <span>Logout</span>
+              <span>{t("Logout")}</span>
             </button>
           </nav>
         </div>
@@ -344,8 +342,7 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
             href="/marketplace"
             className="text-[#E5D7C4]/80 hover:text-white underline-offset-2 hover:underline"
           >
-            Customer Marketplace
-          </Link>
+            {t("Customer Marketplace")} </Link>
           <span
             className={cn(
               "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold",
@@ -354,7 +351,7 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
                 : "bg-amber-500/30 text-amber-200"
             )}
           >
-            {dashMeta?.profile?.locationConfirmed ? "GPS Verified" : "Location Unset"}
+            {dashMeta?.profile?.locationConfirmed ? t("GPS Verified") : t("Location Unset")}
           </span>
         </div>
       </div>
@@ -391,22 +388,21 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5D7C4] text-[#354024] hover:bg-[#E5D7C4]/30 lg:hidden"
-                aria-label="Open farmer navigation"
+                aria-label={t("Open farmer navigation")}
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-sm font-bold text-[#354024] dark:text-foreground">
-                    {activeNavLabel}
+                    {t(activeNavLabel)}
                   </span>
                   <span className="hidden sm:inline-flex items-center rounded-full bg-[#E5D7C4]/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#354024]">
-                    {role}
+                    {t(role ?? "FARMER")}
                   </span>
                 </div>
                 <p className="hidden sm:block truncate text-xs text-muted-foreground">
-                  {farmLabel} — Direct-to-Customer Farm Operations
-                </p>
+                  {farmLabel} {t("— Direct-to-Customer Farm Operations")} </p>
               </div>
             </div>
 
@@ -418,10 +414,10 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
                 size="sm"
                 onClick={() => setLanguage(language === "en" ? "kn" : "en")}
                 className="h-8 gap-1.5 border-[#E5D7C4] text-xs font-semibold text-[#354024] hover:bg-[#E5D7C4]/30"
-                title="Switch interface language (English / Kannada)"
+                title={t("Switch interface language (English / Kannada)")}
               >
                 <Languages className="h-3.5 w-3.5 text-[#6B8E23]" />
-                <span>{language === "en" ? "EN / ಕನ್ನಡ" : "ಕನ್ನಡ / EN"}</span>
+                <span>{language === "en" ? t("EN / ಕನ್ನಡ") : t("ಕನ್ನಡ / EN")}</span>
               </Button>
 
               {/* Notification Center Bell */}
@@ -432,7 +428,7 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
                   size="sm"
                   onClick={() => setNotifOpen((prev) => !prev)}
                   className="relative h-8 w-8 p-0 border-[#E5D7C4] text-[#354024] hover:bg-[#E5D7C4]/30"
-                  aria-label="Notifications"
+                  aria-label={t("Notifications")}
                 >
                   <Bell className="h-4 w-4" />
                   {unreadCount > 0 && (
@@ -447,9 +443,8 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
                     <div className="flex items-center justify-between border-b border-border px-4 py-3 bg-[#E5D7C4]/25">
                       <div>
                         <p className="text-xs font-bold text-[#354024] dark:text-foreground">
-                          Notifications ({unreadCount} unread)
-                        </p>
-                        <p className="text-[11px] text-muted-foreground">Live order & stock alerts</p>
+                          {t("Notifications (")}{unreadCount} {t("unread)")} </p>
+                        <p className="text-[11px] text-muted-foreground">{t("Live order & stock alerts")}</p>
                       </div>
                       {unreadCount > 0 && (
                         <button
@@ -459,16 +454,14 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
                           className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B8E23] hover:underline disabled:opacity-50"
                         >
                           <CheckCheck className="h-3.5 w-3.5" />
-                          Mark all read
-                        </button>
+                          {t("Mark all read")} </button>
                       )}
                     </div>
 
                     <div className="max-h-72 overflow-y-auto divide-y divide-border">
                       {notifications.length === 0 ? (
                         <div className="px-4 py-8 text-center text-xs text-muted-foreground">
-                          No notifications yet. Order and low-stock alerts appear here.
-                        </div>
+                          {t("No notifications yet. Order and low-stock alerts appear here.")} </div>
                       ) : (
                         notifications.slice(0, 8).map((n) => (
                           <div
@@ -490,7 +483,7 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
                                 <p className="font-semibold text-foreground">{n.title}</p>
                                 <p className="mt-0.5 text-muted-foreground line-clamp-2">{n.message}</p>
                                 <p className="mt-1 text-[10px] text-muted-foreground">
-                                  {new Date(n.createdAt).toLocaleString("en-IN")}
+                                  {new Date(n.createdAt).toLocaleString(locale)}
                                 </p>
                               </Link>
                               {!n.isRead && (
@@ -499,8 +492,7 @@ export function FarmerShell({ children }: { children: React.ReactNode }) {
                                   onClick={() => handleMarkNotificationRead(n.id)}
                                   className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#6B8E23] hover:bg-[#6B8E23]/15"
                                 >
-                                  Read
-                                </button>
+                                   {t("Read")} </button>
                               )}
                             </div>
                           </div>

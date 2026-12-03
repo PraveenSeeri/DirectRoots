@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
 
@@ -69,6 +70,7 @@ const STAGE_COLORS: Record<string, { bg: string; text: string; border: string }>
 }
 
 export default function SmartCropCalendarPage() {
+  const { t, locale } = useLanguage()
   const { data: session, status: authStatus } = useSession()
 
   const [viewMode, setViewMode] = useState<"LIST" | "CALENDAR">("LIST")
@@ -165,7 +167,7 @@ export default function SmartCropCalendarPage() {
   const handleRegisterCrop = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!cropName.trim()) {
-      toast.error("Please enter a crop name")
+      toast.error(t("Please enter a crop name"))
       return
     }
     setSubmitting(true)
@@ -204,7 +206,7 @@ export default function SmartCropCalendarPage() {
   const handleAddCustomActivity = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!targetCropId || !activityTitle.trim()) {
-      toast.error("Please select a crop and enter an activity title")
+      toast.error(t("Please select a crop and enter an activity title"))
       return
     }
     setSubmitting(true)
@@ -223,7 +225,7 @@ export default function SmartCropCalendarPage() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to create activity")
 
-      toast.success("Activity reminder added successfully!")
+      toast.success(t("Activity reminder added successfully!"))
       setIsAddActivityOpen(false)
       setActivityTitle("")
       setActivityDesc("")
@@ -265,7 +267,7 @@ export default function SmartCropCalendarPage() {
       const res = await fetch(`/api/farmer/crops/activities?id=${actId}`, { method: "DELETE" })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to delete")
-      toast.success("Activity deleted.")
+      toast.success(t("Activity deleted."))
       mutateActivities()
       mutateCrops()
     } catch (err: unknown) {
@@ -276,7 +278,7 @@ export default function SmartCropCalendarPage() {
   const renderActivityCard = (act: CropActivity) => {
     const style = STAGE_COLORS[act.stage] || STAGE_COLORS.CUSTOM
     const dueObj = new Date(act.dueDate)
-    const dateFormatted = dueObj.toLocaleDateString("en-IN", {
+    const dateFormatted = dueObj.toLocaleDateString(locale, {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -299,7 +301,7 @@ export default function SmartCropCalendarPage() {
                 ? "bg-emerald-600 border-emerald-600 text-white"
                 : "border-muted-foreground/40 hover:border-emerald-600"
             }`}
-            title="Mark as completed"
+            title={t("Mark as completed")}
           >
             {act.isCompleted && <CheckCircle2 className="h-4 w-4" />}
           </button>
@@ -344,7 +346,7 @@ export default function SmartCropCalendarPage() {
               size="icon"
               className="h-8 w-8 text-muted-foreground hover:text-destructive"
               onClick={() => handleDeleteActivity(act.id, act.title)}
-              title="Delete activity"
+              title={t("Delete activity")}
             >
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -358,7 +360,7 @@ export default function SmartCropCalendarPage() {
     return (
       <div className="container mx-auto px-4 py-16 flex flex-col items-center justify-center min-h-[60vh]">
         <RefreshCw className="h-8 w-8 text-emerald-600 animate-spin mb-4" />
-        <p className="text-muted-foreground text-sm">Loading Smart Crop Management Calendar...</p>
+        <p className="text-muted-foreground text-sm">{t("Loading Smart Crop Management Calendar...")}</p>
       </div>
     )
   }
@@ -367,12 +369,11 @@ export default function SmartCropCalendarPage() {
     return (
       <div className="container mx-auto px-4 py-16 max-w-md text-center">
         <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
-        <h2 className="text-xl font-bold mb-2">Access Denied</h2>
+        <h2 className="text-xl font-bold mb-2">{t("Access Denied")}</h2>
         <p className="text-muted-foreground text-sm mb-6">
-          The Smart Crop Calendar is dedicated to registered farmers and agricultural producers.
-        </p>
+          {t("The Smart Crop Calendar is dedicated to registered farmers and agricultural producers.")} </p>
         <Link href="/login">
-          <Button className="w-full bg-emerald-600 hover:bg-emerald-700">Sign In to DirectRoots</Button>
+          <Button className="w-full bg-emerald-600 hover:bg-emerald-700">{t("Sign In to DirectRoots")}</Button>
         </Link>
       </div>
     )
@@ -385,15 +386,12 @@ export default function SmartCropCalendarPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Link href="/farmer" className="text-muted-foreground hover:text-foreground text-sm flex items-center gap-1">
-              <ArrowLeft className="h-4 w-4" /> Farmer Dashboard
-            </Link>
+              <ArrowLeft className="h-4 w-4" /> {t("Farmer Dashboard")} </Link>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
-            Smart Crop Activity Calendar & Reminders
-          </h1>
+            {t("Smart Crop Activity Calendar & Reminders")} </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Plan agronomic stages, monitor upcoming field activities, and receive automated reminders.
-          </p>
+            {t("Plan agronomic stages, monitor upcoming field activities, and receive automated reminders.")} </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -407,8 +405,7 @@ export default function SmartCropCalendarPage() {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <List className="h-3.5 w-3.5" /> Agenda List
-            </button>
+              <List className="h-3.5 w-3.5" /> {t("Agenda List")} </button>
             <button
               onClick={() => setViewMode("CALENDAR")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
@@ -417,8 +414,7 @@ export default function SmartCropCalendarPage() {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <CalendarDays className="h-3.5 w-3.5" /> Month View
-            </button>
+              <CalendarDays className="h-3.5 w-3.5" /> {t("Month View")} </button>
           </div>
 
           <Button
@@ -428,16 +424,14 @@ export default function SmartCropCalendarPage() {
             variant="outline"
             className="gap-1.5"
           >
-            <Plus className="h-3.5 w-3.5" /> Add Activity
-          </Button>
+            <Plus className="h-3.5 w-3.5" /> {t("Add Activity")} </Button>
 
           <Button
             size="sm"
             onClick={() => setIsRegisterOpen(true)}
             className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
           >
-            <Sprout className="h-3.5 w-3.5" /> Register Crop
-          </Button>
+            <Sprout className="h-3.5 w-3.5" /> {t("Register Crop")} </Button>
         </div>
       </div>
 
@@ -446,13 +440,13 @@ export default function SmartCropCalendarPage() {
         <div className="flex flex-wrap items-center gap-3">
           {/* Crop Selector */}
           <div className="flex items-center gap-2">
-            <Label className="text-xs font-medium text-muted-foreground">Filter Crop:</Label>
+            <Label className="text-xs font-medium text-muted-foreground">{t("Filter Crop:")}</Label>
             <select
               value={selectedCropId}
               onChange={(e) => setSelectedCropId(e.target.value)}
               className="h-8 text-xs rounded-md border border-border bg-background px-2 font-medium"
             >
-              <option value="ALL">All Crops ({crops.length})</option>
+              <option value="ALL">{t("All Crops (")}{crops.length})</option>
               {crops.map((c) => (
                 <option key={c.id} value={String(c.id)}>
                   {c.name} {c.variety ? `(${c.variety})` : ""}
@@ -463,19 +457,19 @@ export default function SmartCropCalendarPage() {
 
           {/* Stage Selector */}
           <div className="flex items-center gap-2">
-            <Label className="text-xs font-medium text-muted-foreground">Stage:</Label>
+            <Label className="text-xs font-medium text-muted-foreground">{t("Stage:")}</Label>
             <select
               value={selectedStage}
               onChange={(e) => setSelectedStage(e.target.value)}
               className="h-8 text-xs rounded-md border border-border bg-background px-2 font-medium"
             >
-              <option value="ALL">All Stages</option>
-              <option value="SOWING">Sowing / Planting</option>
-              <option value="IRRIGATION">Irrigation</option>
-              <option value="FERTILIZATION">Fertilization</option>
-              <option value="WEEDING">Weeding / Thinning</option>
-              <option value="PEST_CONTROL">Pest Control</option>
-              <option value="HARVEST">Harvest</option>
+              <option value="ALL">{t("All Stages")}</option>
+              <option value="SOWING">{t("Sowing / Planting")}</option>
+              <option value="IRRIGATION">{t("Irrigation")}</option>
+              <option value="FERTILIZATION">{t("Fertilization")}</option>
+              <option value="WEEDING">{t("Weeding / Thinning")}</option>
+              <option value="PEST_CONTROL">{t("Pest Control")}</option>
+              <option value="HARVEST">{t("Harvest")}</option>
             </select>
           </div>
         </div>
@@ -483,16 +477,16 @@ export default function SmartCropCalendarPage() {
         {/* Quick Summary Counts */}
         <div className="flex items-center gap-4 text-xs font-medium">
           <span className="text-rose-600 dark:text-rose-400">
-            ● Overdue: {groupedActivities.overdue.length}
+            {t("● Overdue:")} {groupedActivities.overdue.length}
           </span>
           <span className="text-amber-600 dark:text-amber-400">
-            ● Today: {groupedActivities.dueToday.length}
+            {t("● Today:")} {groupedActivities.dueToday.length}
           </span>
           <span className="text-sky-600 dark:text-sky-400">
-            ● Upcoming: {groupedActivities.upcoming.length}
+            {t("● Upcoming:")} {groupedActivities.upcoming.length}
           </span>
           <span className="text-emerald-600 dark:text-emerald-400">
-            ● Completed: {groupedActivities.completed.length}
+            {t("● Completed:")} {groupedActivities.completed.length}
           </span>
         </div>
       </div>
@@ -502,16 +496,14 @@ export default function SmartCropCalendarPage() {
         <Card className="text-center py-16 border-dashed border-2">
           <CardContent className="space-y-4">
             <Sprout className="h-12 w-12 text-emerald-600 mx-auto opacity-70" />
-            <h3 className="text-lg font-semibold">No Crops Registered Yet</h3>
+            <h3 className="text-lg font-semibold">{t("No Crops Registered Yet")}</h3>
             <p className="text-sm text-muted-foreground max-w-md mx-auto">
-              Register your first crop (e.g., Ragi, Jowar, Tur, or Tomato) to automatically generate recommended ICAR package-of-practices schedules and automated reminders.
-            </p>
+              {t("Register your first crop (e.g., Ragi, Jowar, Tur, or Tomato) to automatically generate recommended ICAR package-of-practices schedules and automated reminders.")} </p>
             <Button
               onClick={() => setIsRegisterOpen(true)}
               className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
             >
-              <Plus className="h-4 w-4" /> Register Crop Now
-            </Button>
+              <Plus className="h-4 w-4" /> {t("Register Crop Now")} </Button>
           </CardContent>
         </Card>
       ) : viewMode === "LIST" ? (
@@ -523,7 +515,7 @@ export default function SmartCropCalendarPage() {
               <div className="flex items-center gap-2 mb-3">
                 <AlertCircle className="h-4 w-4 text-rose-600" />
                 <h3 className="text-sm font-bold uppercase tracking-wider text-rose-600">
-                  Overdue Activities ({groupedActivities.overdue.length})
+                  {t("Overdue Activities (")}{groupedActivities.overdue.length})
                 </h3>
               </div>
               <div className="space-y-2">
@@ -538,7 +530,7 @@ export default function SmartCropCalendarPage() {
               <div className="flex items-center gap-2 mb-3">
                 <Clock className="h-4 w-4 text-amber-500" />
                 <h3 className="text-sm font-bold uppercase tracking-wider text-amber-600">
-                  Due Today ({groupedActivities.dueToday.length})
+                  {t("Due Today (")}{groupedActivities.dueToday.length})
                 </h3>
               </div>
               <div className="space-y-2">
@@ -552,11 +544,11 @@ export default function SmartCropCalendarPage() {
             <div className="flex items-center gap-2 mb-3">
               <CalendarIcon className="h-4 w-4 text-emerald-600" />
               <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                Upcoming Activities ({groupedActivities.upcoming.length})
+                {t("Upcoming Activities (")}{groupedActivities.upcoming.length})
               </h3>
             </div>
             {groupedActivities.upcoming.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic py-2">No upcoming activities.</p>
+              <p className="text-xs text-muted-foreground italic py-2">{t("No upcoming activities.")}</p>
             ) : (
               <div className="space-y-2">
                 {groupedActivities.upcoming.map((act) => renderActivityCard(act))}
@@ -570,7 +562,7 @@ export default function SmartCropCalendarPage() {
               <div className="flex items-center gap-2 mb-3">
                 <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
                 <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                  Completed Activities ({groupedActivities.completed.length})
+                  {t("Completed Activities (")}{groupedActivities.completed.length})
                 </h3>
               </div>
               <div className="space-y-2 opacity-75">
@@ -606,8 +598,7 @@ export default function SmartCropCalendarPage() {
                 className="h-8 text-xs"
                 onClick={() => setCurrentMonthDate(new Date())}
               >
-                Today
-              </Button>
+                {t("Today")} </Button>
               <Button
                 variant="outline"
                 size="icon"
@@ -625,13 +616,13 @@ export default function SmartCropCalendarPage() {
           <CardContent>
             {/* Days of Week Header */}
             <div className="grid grid-cols-7 gap-px bg-muted/40 rounded-t-lg text-center text-xs font-semibold py-2">
-              <span>Sun</span>
-              <span>Mon</span>
-              <span>Tue</span>
-              <span>Wed</span>
-              <span>Thu</span>
-              <span>Fri</span>
-              <span>Sat</span>
+              <span>{t("Sun")}</span>
+              <span>{t("Mon")}</span>
+              <span>{t("Tue")}</span>
+              <span>{t("Wed")}</span>
+              <span>{t("Thu")}</span>
+              <span>{t("Fri")}</span>
+              <span>{t("Sat")}</span>
             </div>
 
             {/* Calendar Cells */}
@@ -685,8 +676,7 @@ export default function SmartCropCalendarPage() {
                       })}
                       {dayActs.length > 2 && (
                         <div className="text-[9px] text-muted-foreground font-semibold px-1">
-                          +{dayActs.length - 2} more
-                        </div>
+                          +{dayActs.length - 2}  {t("more")} </div>
                       )}
                     </div>
                   </div>
@@ -703,8 +693,7 @@ export default function SmartCropCalendarPage() {
           <div className="w-full max-w-lg bg-card border border-border rounded-xl shadow-xl overflow-hidden p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold flex items-center gap-2 text-foreground">
-                <Sprout className="h-5 w-5 text-emerald-600" /> Register Crop & Agronomic Schedule
-              </h3>
+                <Sprout className="h-5 w-5 text-emerald-600" /> {t("Register Crop & Agronomic Schedule")} </h3>
               <button
                 onClick={() => setIsRegisterOpen(false)}
                 className="text-muted-foreground hover:text-foreground text-sm font-bold"
@@ -715,10 +704,10 @@ export default function SmartCropCalendarPage() {
 
             <form onSubmit={handleRegisterCrop} className="space-y-3.5 text-xs">
               <div>
-                <Label className="text-xs font-semibold">Crop Name *</Label>
+                <Label className="text-xs font-semibold">{t("Crop Name *")}</Label>
                 <Input
                   required
-                  placeholder="e.g. Finger Millet (Ragi), Sorghum, Red Gram"
+                  placeholder={t("e.g. Finger Millet (Ragi), Sorghum, Red Gram")}
                   value={cropName}
                   onChange={(e) => setCropName(e.target.value)}
                   className="h-8 text-xs mt-1"
@@ -726,7 +715,7 @@ export default function SmartCropCalendarPage() {
               </div>
 
               <div>
-                <Label className="text-xs font-semibold">Predefined Regional Schedule Template</Label>
+                <Label className="text-xs font-semibold">{t("Predefined Regional Schedule Template")}</Label>
                 <select
                   value={templateKey}
                   onChange={(e) => {
@@ -738,29 +727,28 @@ export default function SmartCropCalendarPage() {
                   }}
                   className="w-full h-8 text-xs rounded-md border border-border bg-background px-2 mt-1"
                 >
-                  <option value="RAGI">Finger Millet (Ragi) - 7 Stages (UAS Karnataka)</option>
-                  <option value="JOWAR">Sorghum (Jowar / Rabi) - 6 Stages</option>
-                  <option value="TUR">Red Gram (Tur / Pigeon Pea) - 6 Stages</option>
-                  <option value="TOMATO">Organic Tomato - 6 Stages</option>
-                  <option value="CUSTOM">Custom Schedule (Blank Timeline)</option>
+                  <option value="RAGI">{t("Finger Millet (Ragi) - 7 Stages (UAS Karnataka)")}</option>
+                  <option value="JOWAR">{t("Sorghum (Jowar / Rabi) - 6 Stages")}</option>
+                  <option value="TUR">{t("Red Gram (Tur / Pigeon Pea) - 6 Stages")}</option>
+                  <option value="TOMATO">{t("Organic Tomato - 6 Stages")}</option>
+                  <option value="CUSTOM">{t("Custom Schedule (Blank Timeline)")}</option>
                 </select>
                 <p className="text-[10px] text-muted-foreground mt-0.5">
-                  Pre-populates recommended days-after-sowing (DAS) for irrigation, weeding, and pest management.
-                </p>
+                  {t("Pre-populates recommended days-after-sowing (DAS) for irrigation, weeding, and pest management.")} </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label className="text-xs font-semibold">Variety / Hybrid</Label>
+                  <Label className="text-xs font-semibold">{t("Variety / Hybrid")}</Label>
                   <Input
-                    placeholder="e.g. GPU-28, M-35-1"
+                    placeholder={t("e.g. GPU-28, M-35-1")}
                     value={variety}
                     onChange={(e) => setVariety(e.target.value)}
                     className="h-8 text-xs mt-1"
                   />
                 </div>
                 <div>
-                  <Label className="text-xs font-semibold">Sowing / Planting Date *</Label>
+                  <Label className="text-xs font-semibold">{t("Sowing / Planting Date *")}</Label>
                   <Input
                     type="date"
                     required
@@ -773,7 +761,7 @@ export default function SmartCropCalendarPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label className="text-xs font-semibold">Plot Area (Acres)</Label>
+                  <Label className="text-xs font-semibold">{t("Plot Area (Acres)")}</Label>
                   <Input
                     type="number"
                     step="0.1"
@@ -784,9 +772,9 @@ export default function SmartCropCalendarPage() {
                   />
                 </div>
                 <div>
-                  <Label className="text-xs font-semibold">Field / Farm Location</Label>
+                  <Label className="text-xs font-semibold">{t("Field / Farm Location")}</Label>
                   <Input
-                    placeholder="e.g. North Plot, Bidar"
+                    placeholder={t("e.g. North Plot, Bidar")}
                     value={farmLocation}
                     onChange={(e) => setFarmLocation(e.target.value)}
                     className="h-8 text-xs mt-1"
@@ -795,9 +783,9 @@ export default function SmartCropCalendarPage() {
               </div>
 
               <div>
-                <Label className="text-xs font-semibold">Agronomic Notes</Label>
+                <Label className="text-xs font-semibold">{t("Agronomic Notes")}</Label>
                 <Input
-                  placeholder="e.g. Intercropped with red gram; organic farmyard manure applied."
+                  placeholder={t("e.g. Intercropped with red gram; organic farmyard manure applied.")}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="h-8 text-xs mt-1"
@@ -806,10 +794,9 @@ export default function SmartCropCalendarPage() {
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                 <Button type="button" variant="outline" size="sm" onClick={() => setIsRegisterOpen(false)}>
-                  Cancel
-                </Button>
+                  {t("Cancel")} </Button>
                 <Button type="submit" size="sm" disabled={submitting} className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                  {submitting ? "Registering..." : "Register Crop & Generate Schedule"}
+                  {submitting ? t("Registering...") : t("Register Crop & Generate Schedule")}
                 </Button>
               </div>
             </form>
@@ -823,8 +810,7 @@ export default function SmartCropCalendarPage() {
           <div className="w-full max-w-md bg-card border border-border rounded-xl shadow-xl overflow-hidden p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold flex items-center gap-2 text-foreground">
-                <Plus className="h-5 w-5 text-emerald-600" /> Add Custom Activity Reminder
-              </h3>
+                <Plus className="h-5 w-5 text-emerald-600" /> {t("Add Custom Activity Reminder")} </h3>
               <button
                 onClick={() => setIsAddActivityOpen(false)}
                 className="text-muted-foreground hover:text-foreground text-sm font-bold"
@@ -835,14 +821,14 @@ export default function SmartCropCalendarPage() {
 
             <form onSubmit={handleAddCustomActivity} className="space-y-3.5 text-xs">
               <div>
-                <Label className="text-xs font-semibold">Select Crop *</Label>
+                <Label className="text-xs font-semibold">{t("Select Crop *")}</Label>
                 <select
                   required
                   value={targetCropId}
                   onChange={(e) => setTargetCropId(e.target.value)}
                   className="w-full h-8 text-xs rounded-md border border-border bg-background px-2 mt-1"
                 >
-                  <option value="">Select a registered crop</option>
+                  <option value="">{t("Select a registered crop")}</option>
                   {crops.map((c) => (
                     <option key={c.id} value={String(c.id)}>
                       {c.name} {c.variety ? `(${c.variety})` : ""}
@@ -852,10 +838,10 @@ export default function SmartCropCalendarPage() {
               </div>
 
               <div>
-                <Label className="text-xs font-semibold">Activity Title *</Label>
+                <Label className="text-xs font-semibold">{t("Activity Title *")}</Label>
                 <Input
                   required
-                  placeholder="e.g. Neem Oil Spraying, Second Weeding, Harvest Preparation"
+                  placeholder={t("e.g. Neem Oil Spraying, Second Weeding, Harvest Preparation")}
                   value={activityTitle}
                   onChange={(e) => setActivityTitle(e.target.value)}
                   className="h-8 text-xs mt-1"
@@ -864,23 +850,23 @@ export default function SmartCropCalendarPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label className="text-xs font-semibold">Stage Category</Label>
+                  <Label className="text-xs font-semibold">{t("Stage Category")}</Label>
                   <select
                     value={activityStage}
                     onChange={(e) => setActivityStage(e.target.value)}
                     className="w-full h-8 text-xs rounded-md border border-border bg-background px-2 mt-1"
                   >
-                    <option value="SOWING">Sowing / Planting</option>
-                    <option value="IRRIGATION">Irrigation</option>
-                    <option value="FERTILIZATION">Fertilization</option>
-                    <option value="WEEDING">Weeding / Hoeing</option>
-                    <option value="PEST_CONTROL">Pest Control</option>
-                    <option value="HARVEST">Harvest</option>
-                    <option value="CUSTOM">Custom</option>
+                    <option value="SOWING">{t("Sowing / Planting")}</option>
+                    <option value="IRRIGATION">{t("Irrigation")}</option>
+                    <option value="FERTILIZATION">{t("Fertilization")}</option>
+                    <option value="WEEDING">{t("Weeding / Hoeing")}</option>
+                    <option value="PEST_CONTROL">{t("Pest Control")}</option>
+                    <option value="HARVEST">{t("Harvest")}</option>
+                    <option value="CUSTOM">{t("Custom")}</option>
                   </select>
                 </div>
                 <div>
-                  <Label className="text-xs font-semibold">Due Date *</Label>
+                  <Label className="text-xs font-semibold">{t("Due Date *")}</Label>
                   <Input
                     type="date"
                     required
@@ -892,9 +878,9 @@ export default function SmartCropCalendarPage() {
               </div>
 
               <div>
-                <Label className="text-xs font-semibold">Activity Instructions / Notes</Label>
+                <Label className="text-xs font-semibold">{t("Activity Instructions / Notes")}</Label>
                 <Input
-                  placeholder="e.g. Use 5ml/L neem oil solution early morning."
+                  placeholder={t("e.g. Use 5ml/L neem oil solution early morning.")}
                   value={activityDesc}
                   onChange={(e) => setActivityDesc(e.target.value)}
                   className="h-8 text-xs mt-1"
@@ -903,10 +889,9 @@ export default function SmartCropCalendarPage() {
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                 <Button type="button" variant="outline" size="sm" onClick={() => setIsAddActivityOpen(false)}>
-                  Cancel
-                </Button>
+                  {t("Cancel")} </Button>
                 <Button type="submit" size="sm" disabled={submitting} className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                  {submitting ? "Saving..." : "Save Activity Reminder"}
+                  {submitting ? t("Saving...") : t("Save Activity Reminder")}
                 </Button>
               </div>
             </form>

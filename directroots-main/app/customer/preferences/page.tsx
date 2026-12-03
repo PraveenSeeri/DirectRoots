@@ -27,7 +27,7 @@ const fetcher = (url: string) =>
   })
 
 export default function CustomerPreferencesPage() {
-  const { setLanguage } = useLanguage()
+  const { setLanguage, t } = useLanguage()
   const { data, isLoading, mutate } = useSWR<{ preferences: CustomerPreferences }>(
     "/api/customer/preferences",
     fetcher
@@ -57,7 +57,7 @@ export default function CustomerPreferencesPage() {
       setLanguage(prefs.preferredLanguage)
       setDraftPrefs({})
       await mutate()
-      toast.success("Shopping & notification preferences saved.")
+      toast.success(t("Shopping & notification preferences saved."))
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save preferences.")
     } finally {
@@ -69,32 +69,29 @@ export default function CustomerPreferencesPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center gap-2 text-[#5e6b54]">
         <Loader2 className="h-5 w-5 animate-spin text-[#6B8E23]" />
-        Loading preferences...
-      </div>
+        {t("Loading preferences...")} </div>
     )
   }
 
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold text-[#1D2816]">Shopping &amp; Notification Preferences</h1>
+        <h1 className="text-2xl font-bold text-[#1D2816]">{t("Shopping & Notification Preferences")}</h1>
         <p className="text-sm text-[#5e6b54]">
-          Customize your marketplace language, alert preferences, and delivery style.
-        </p>
+          {t("Customize your marketplace language, alert preferences, and delivery style.")} </p>
       </div>
 
       <Card className="border-[#E5D7C4] bg-white">
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-[#6B8E23]" /> Personalization Controls
-          </CardTitle>
-          <CardDescription>Saved directly to your customer profile settings.</CardDescription>
+            <SlidersHorizontal className="h-4 w-4 text-[#6B8E23]" /> {t("Personalization Controls")} </CardTitle>
+          <CardDescription>{t("Saved directly to your customer profile settings.")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSave} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="pref-language">Marketplace Language</Label>
+                <Label htmlFor="pref-language">{t("Marketplace Language")}</Label>
                 <select
                   id="pref-language"
                   value={prefs.preferredLanguage}
@@ -103,13 +100,13 @@ export default function CustomerPreferencesPage() {
                   }
                   className="flex h-9 w-full rounded-md border border-[#E5D7C4] bg-white px-3 text-sm"
                 >
-                  <option value="en">English (EN)</option>
-                  <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                  <option value="en">{t("English (EN)")}</option>
+                  <option value="kn">{t("ಕನ್ನಡ (Kannada)")}</option>
                 </select>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="pref-delivery">Preferred Checkout Mode</Label>
+                <Label htmlFor="pref-delivery">{t("Preferred Checkout Mode")}</Label>
                 <select
                   id="pref-delivery"
                   value={prefs.defaultDeliveryMode}
@@ -122,29 +119,29 @@ export default function CustomerPreferencesPage() {
                   }
                   className="flex h-9 w-full rounded-md border border-[#E5D7C4] bg-white px-3 text-sm"
                 >
-                  <option value="HOME_DELIVERY">Home Delivery</option>
-                  <option value="PICKUP_POINT">Community Pickup Point (Free)</option>
+                  <option value="HOME_DELIVERY">{t("Home Delivery")}</option>
+                  <option value="PICKUP_POINT">{t("Community Pickup Point (Free)")}</option>
                 </select>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="pref-diet">Shopping Focus</Label>
+              <Label htmlFor="pref-diet">{t("Shopping Focus")}</Label>
               <select
                 id="pref-diet"
                 value={prefs.dietaryPreference}
                 onChange={(e) => setPrefs({ ...prefs, dietaryPreference: e.target.value })}
                 className="flex h-9 w-full rounded-md border border-[#E5D7C4] bg-white px-3 text-sm"
               >
-                <option value="All Fresh Produce">All Fresh Produce &amp; Crafts</option>
-                <option value="Organic Priority">Organic Produce Priority</option>
-                <option value="Budget Friendly Staples">Budget-Friendly Family Staples</option>
-                <option value="Artisan & Homemade">Artisan &amp; Homemade Crafts</option>
+                <option value="All Fresh Produce">{t("All Fresh Produce & Crafts")}</option>
+                <option value="Organic Priority">{t("Organic Produce Priority")}</option>
+                <option value="Budget Friendly Staples">{t("Budget-Friendly Family Staples")}</option>
+                <option value="Artisan & Homemade">{t("Artisan & Homemade Crafts")}</option>
               </select>
             </div>
 
             <div className="space-y-2.5 border-t border-[#F0EAE0] pt-4">
-              <p className="text-sm font-semibold text-[#1D2816]">In-App Notification Toggles</p>
+              <p className="text-sm font-semibold text-[#1D2816]">{t("In-App Notification Toggles")}</p>
               {[
                 { key: "notifyOrderUpdates" as const, label: "Order placement, dispatch & delivery updates" },
                 { key: "notifyPriceDrops" as const, label: "Wishlist price drop & target price alerts" },
@@ -163,8 +160,7 @@ export default function CustomerPreferencesPage() {
 
             <Button type="submit" disabled={saving} className="gap-2 bg-[#6B8E23] hover:bg-[#57751c] text-white">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              Save Preferences
-            </Button>
+              {t("Save Preferences")} </Button>
           </form>
         </CardContent>
       </Card>

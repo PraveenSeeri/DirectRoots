@@ -8,10 +8,11 @@ import { Plus, MapPin, Heart, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { useCart, type Product } from "@/lib/cart-context"
+import { useLanguage } from "@/lib/LanguageContext"
+import { savePendingShoppingAction, redirectToLoginForShopping } from "@/lib/auth-intent"
+import { resolveProductImage, getCategoryFallbackImage } from "@/lib/product-image-resolver"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
-
-const defaultFallback = "/placeholder.svg"
 
 interface ProductCardProps {
   product: Product
@@ -20,18 +21,31 @@ interface ProductCardProps {
 
 export function ProductCard({ product, isInitiallyWishlisted = false }: ProductCardProps) {
   const { addToCart } = useCart()
+  const { t } = useLanguage()
   const { data: session } = useSession()
   const [imgError, setImgError] = useState(false)
   const [isWishlisted, setIsWishlisted] = useState(isInitiallyWishlisted)
   const [isTogglingWishlist, setIsTogglingWishlist] = useState(false)
 
-  const currentImg = imgError || !product.image ? defaultFallback : product.image
+  const resolvedImg = resolveProductImage({
+    id: product.id,
+    name: product.name,
+    category: product.category,
+    imageUrl: product.imageUrl || product.image,
+  })
+  const currentImg = imgError ? getCategoryFallbackImage(product.category) : resolvedImg
 
   const handleToggleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (!session) {
-      toast.error("Please sign in to save items to your wishlist.")
+      const returnTo = typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : "/marketplace"
+      const pid = parseInt(String(product.id))
+      if (!isNaN(pid)) {
+        savePendingShoppingAction({ type: "WISHLIST", productId: pid, quantity: 1, returnTo })
+      }
+      toast.info(t("Please sign in or create an account to continue shopping."))
+      redirectToLoginForShopping(returnTo)
       return
     }
     if (isTogglingWishlist) return
@@ -81,7 +95,7 @@ export function ProductCard({ product, isInitiallyWishlisted = false }: ProductC
         {product.stock <= 0 && (
           <div className="absolute inset-0 bg-stone-900/35 backdrop-blur-[1px] flex items-center justify-center z-10 pointer-events-none">
             <span className="rounded-full bg-stone-900/90 border border-stone-600 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-200 shadow-md">
-              Out of Stock
+              {t("Out of Stock")}
             </span>
           </div>
         )}
@@ -89,7 +103,7 @@ export function ProductCard({ product, isInitiallyWishlisted = false }: ProductC
         {/* Wishlist Heart Button */}
         <button
           type="button"
-          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={isWishlisted ? t("Remove from wishlist") : t("Add to wishlist")}
           onClick={handleToggleWishlist}
           disabled={isTogglingWishlist}
           className={cn(
@@ -102,7 +116,7 @@ export function ProductCard({ product, isInitiallyWishlisted = false }: ProductC
 
         <div className="absolute right-2 top-2 z-10">
           <span className="rounded-full bg-[#6B8E23] px-2 py-1 text-xs font-medium text-[#E5D7C4]">
-            {product.category}
+            {t(product.category)}
           </span>
         </div>
       </Link>
@@ -111,7 +125,7 @@ export function ProductCard({ product, isInitiallyWishlisted = false }: ProductC
           <h3 className="font-semibold text-card-foreground line-clamp-1">{product.name}</h3>
           <span className="shrink-0 font-bold text-primary">
             ₹{product.price}
-            <span className="text-xs font-normal text-muted-foreground">/{product.unit}</span>
+            <span className="text-xs font-normal text-muted-foreground">/{t(product.unit)}</span>
           </span>
         </div>
         <div className="mb-2 flex items-center justify-between gap-1 text-xs text-muted-foreground">
@@ -130,7 +144,7 @@ export function ProductCard({ product, isInitiallyWishlisted = false }: ProductC
               <span className="truncate max-w-[130px]">
                 {typeof product.farmer === "string"
                   ? product.farmer
-                  : (product.farmer?.farmName ?? product.farmer?.name ?? product.farmer_name ?? "Local Farm")}
+                  : (product.farmer?.farmName ?? product.farmer?.name ?? product.farmer_name ?? t("Local Farm"))}
               </span>
             )}
           </div>
@@ -142,9 +156,9 @@ export function ProductCard({ product, isInitiallyWishlisted = false }: ProductC
                   ? "text-emerald-800 bg-emerald-50 border border-emerald-200"
                   : "text-blue-800 bg-blue-50 border border-blue-200"
               )}
-              title={product.distanceKm <= 50 ? "Within local 50 km hub delivery radius" : "Regional delivery across Karnataka"}
+              title={product.distanceKm <= 50 ? t("Within local 50 km hub delivery radius") : t("Regional delivery across Karnataka")}
             >
-              {product.distanceKm} km {product.distanceKm <= 50 ? "• Local" : "• Regional"}
+              {product.distanceKm} {t("km")} {product.distanceKm <= 50 ? `• ${t("Local")}` : `• ${t("Regional")}`}
             </span>
           )}
         </div>
@@ -158,7 +172,7 @@ export function ProductCard({ product, isInitiallyWishlisted = false }: ProductC
             </div>
             {product.reviewCount != null && product.reviewCount > 0 && (
               <span className="text-[11px] text-stone-400">
-                ({product.reviewCount} {product.reviewCount === 1 ? "review" : "reviews"})
+                ({product.reviewCount} {product.reviewCount === 1 ? t("review") : t("reviews")})
               </span>
             )}
           </div>
@@ -168,13 +182,13 @@ export function ProductCard({ product, isInitiallyWishlisted = false }: ProductC
         {typeof product.farmer === "object" && product.farmer?.availability === "TEMPORARILY_AWAY" && (
           <div className="mb-2 flex items-center gap-1 text-[11px] font-medium text-amber-700 bg-amber-50/80 border border-amber-200/70 rounded-md px-2 py-0.5">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
-            <span>Producer away (orders open; delivery may delay)</span>
+            <span>{t("Producer away (orders open; delivery may delay)")}</span>
           </div>
         )}
         {typeof product.farmer === "object" && product.farmer?.availability === "NOT_ACCEPTING_ORDERS" && (
           <div className="mb-2 flex items-center gap-1 text-[11px] font-medium text-rose-700 bg-rose-50/80 border border-rose-200/70 rounded-md px-2 py-0.5">
             <span className="h-1.5 w-1.5 rounded-full bg-rose-500 shrink-0" />
-            <span>Producer not accepting new orders</span>
+            <span>{t("Producer not accepting new orders")}</span>
           </div>
         )}
 
@@ -201,13 +215,13 @@ export function ProductCard({ product, isInitiallyWishlisted = false }: ProductC
               variant={isPurchaseDisabled ? "outline" : "default"}
             >
               {isOrdersPaused ? (
-                <span className="font-semibold text-xs">Orders Paused</span>
+                <span className="font-semibold text-xs">{t("Orders Paused")}</span>
               ) : isOutOfStock ? (
-                <span className="font-semibold text-xs">Out of Stock</span>
+                <span className="font-semibold text-xs">{t("Out of Stock")}</span>
               ) : (
                 <>
                   <Plus className="h-4 w-4" />
-                  Add to Cart
+                  {t("Add to Cart")}
                 </>
               )}
             </Button>

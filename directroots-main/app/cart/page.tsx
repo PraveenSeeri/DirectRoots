@@ -24,18 +24,24 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { useCart } from "@/lib/cart-context"
 import { useLanguage } from "@/lib/LanguageContext"
+import { resolveProductImage, getCategoryFallbackImage } from "@/lib/product-image-resolver"
 import { calculateOrderPricing } from "@/lib/pricing"
 import { useState } from "react"
 import useSWR from "swr"
 import dynamic from "next/dynamic"
 
+function MapLoadingFallback() {
+  const { t } = useLanguage()
+  return (
+    <div className="h-[250px] w-full rounded-lg bg-muted flex items-center justify-center text-sm text-muted-foreground">
+      {t("Loading delivery map...")}
+    </div>
+  )
+}
+
 const LocationPicker = dynamic(() => import("@/components/location-picker"), {
   ssr: false,
-  loading: () => (
-    <div className="h-[250px] w-full rounded-lg bg-muted flex items-center justify-center text-sm text-muted-foreground">
-      Loading delivery map...
-    </div>
-  ),
+  loading: () => <MapLoadingFallback />,
 })
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
@@ -203,6 +209,28 @@ export default function CartPage() {
     }
   }
 
+  if (!session?.user) {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 py-16 text-center">
+        <div className="mb-6 rounded-full bg-emerald-50 p-6">
+          <ShoppingBag className="h-12 w-12 text-emerald-700" />
+        </div>
+        <h1 className="text-2xl font-bold max-w-md">{t("Please sign in or create an account to continue shopping.")}</h1>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/login?reason=shopping&callbackUrl=%2Fcart">
+            <Button className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white">
+              {t("Sign in")}
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+          <Link href="/register?reason=shopping&callbackUrl=%2Fcart">
+            <Button variant="outline">{t("Create account")}</Button>
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   if (items.length === 0) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 py-16">
@@ -246,14 +274,15 @@ export default function CartPage() {
                     <div className="flex gap-4">
                       <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
                         <Image
-                          src={item.imageUrl || "/placeholder.svg"}
+                          src={resolveProductImage(item)}
                           alt={item.name}
                           fill
                           unoptimized
                           onError={(e) => {
                             const img = e.currentTarget as HTMLImageElement
-                            if (!img.src.endsWith("/placeholder.svg")) {
-                              img.src = "/placeholder.svg"
+                            const fb = getCategoryFallbackImage(item.category)
+                            if (!img.src.endsWith(fb)) {
+                              img.src = fb
                             }
                           }}
                           sizes="96px"
@@ -276,19 +305,17 @@ export default function CartPage() {
                               {typeof item.farmer === "object" && item.farmer?.availability === "TEMPORARILY_AWAY" && (
                                 <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
                                   <Clock className="h-3 w-3 shrink-0 text-amber-600" />
-                                  Producer temporarily away — order accepted, delivery may be delayed (no guaranteed dispatch time).
-                                </p>
+                                   {t("Producer temporarily away — order accepted, delivery may be delayed (no guaranteed dispatch time).")} </p>
                               )}
                               {typeof item.farmer === "object" && item.farmer?.availability === "NOT_ACCEPTING_ORDERS" && (
                                 <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-800">
                                   <AlertTriangle className="h-3 w-3 shrink-0 text-rose-600" />
-                                  Producer is not accepting orders right now — remove to checkout.
-                                </p>
+                                   {t("Producer is not accepting orders right now — remove to checkout.")} </p>
                               )}
                               {(item.stock <= 0 || item.stock < item.quantity) && (
                                 <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-800">
                                   <AlertTriangle className="h-3 w-3 shrink-0 text-rose-600" />
-                                  {item.stock <= 0 ? "Currently out of stock — remove to checkout." : `Only ${item.stock} available in stock.`}
+                                  {item.stock <= 0 ? t("Currently out of stock — remove to checkout.") : `Only ${item.stock} available in stock.`}
                                 </p>
                               )}
                             </div>
@@ -356,8 +383,7 @@ export default function CartPage() {
                 {/* Delivery Mode Toggle (Home Delivery vs Community Pickup Point) */}
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Delivery Method
-                  </Label>
+                    {t("Delivery Method")} </Label>
                   <div className="grid grid-cols-2 gap-2 p-1 bg-muted/50 rounded-lg border border-border text-xs font-semibold">
                     <button
                       type="button"
@@ -372,7 +398,7 @@ export default function CartPage() {
                       }`}
                     >
                       <Truck className="h-4 w-4 text-emerald-600" />
-                      <span>Home Delivery</span>
+                      <span>{t("Home Delivery")}</span>
                     </button>
 
                     <button
@@ -388,7 +414,7 @@ export default function CartPage() {
                       }`}
                     >
                       <Building className="h-4 w-4 text-emerald-600" />
-                      <span>Smart Pickup Point</span>
+                      <span>{t("Smart Pickup Point")}</span>
                     </button>
                   </div>
                 </div>
@@ -406,8 +432,7 @@ export default function CartPage() {
                     <span className="text-muted-foreground">{t("Delivery Charge")}</span>
                     {deliveryMode === "PICKUP" ? (
                       <span className="font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded text-xs">
-                        FREE (Smart Pickup)
-                      </span>
+                        {t("FREE (Smart Pickup)")} </span>
                     ) : deliveryCharge === 0 ? (
                       <span className="font-medium text-emerald-600">{t("FREE")}</span>
                     ) : (
@@ -436,7 +461,7 @@ export default function CartPage() {
                   <span className="text-base shrink-0">🌱</span>
                   <span>
                     {deliveryMode === "PICKUP"
-                      ? "Zero Emission Pickup — Picking up at a community hub eliminates individual dispatch trips."
+                      ? t("Zero Emission Pickup — Picking up at a community hub eliminates individual dispatch trips.")
                       : t("Eco Delivery — grouped local delivery reduces fuel consumption and carbon emissions.")}
                   </span>
                 </div>
@@ -446,8 +471,7 @@ export default function CartPage() {
                   <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-900 flex items-start gap-2">
                     <Clock className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
                     <span>
-                      Note: A producer in your cart is temporarily away. Your order will still be placed, but fulfillment and delivery may be delayed with no guaranteed dispatch time.
-                    </span>
+                      {t("Note: A producer in your cart is temporarily away. Your order will still be placed, but fulfillment and delivery may be delayed with no guaranteed dispatch time.")} </span>
                   </div>
                 )}
 
@@ -471,8 +495,7 @@ export default function CartPage() {
                   <div className="space-y-3 border-t border-border pt-3">
                     <div>
                       <Label className="text-xs font-semibold flex items-center gap-1.5 mb-1 text-foreground">
-                        <Building className="h-3.5 w-3.5 text-emerald-600" /> Select Community Collection Hub:
-                      </Label>
+                        <Building className="h-3.5 w-3.5 text-emerald-600" /> {t("Select Community Collection Hub:")} </Label>
                       <select
                         value={selectedPointId || activeSelectedPoint?.id || ""}
                         onChange={(e) => {
@@ -499,15 +522,14 @@ export default function CartPage() {
                         </div>
                         <div className="text-muted-foreground flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          <span>Hours: {activeSelectedPoint.operatingHours}</span>
+                          <span>{t("Hours:")} {activeSelectedPoint.operatingHours}</span>
                         </div>
                       </div>
                     )}
 
                     <div>
                       <Label className="text-xs font-semibold flex items-center gap-1.5 mb-1 text-foreground">
-                        <Clock className="h-3.5 w-3.5 text-emerald-600" /> Select Collection Time Window:
-                      </Label>
+                        <Clock className="h-3.5 w-3.5 text-emerald-600" /> {t("Select Collection Time Window:")} </Label>
                       <select
                         value={selectedSlotId || selectedPointSlots[0]?.id || ""}
                         onChange={(e) => setSelectedSlotId(parseInt(e.target.value))}
@@ -515,7 +537,7 @@ export default function CartPage() {
                       >
                         {selectedPointSlots.map((slot) => (
                           <option key={slot.id} value={slot.id} disabled={slot.isFull}>
-                            {slot.startTime} - {slot.endTime} ({slot.remainingCapacity} of {slot.capacity} spots left) {slot.isFull ? " [FULL]" : ""}
+                            {slot.startTime} - {slot.endTime} ({slot.remainingCapacity}  {t("of")} {slot.capacity}  {t("spots left)")} {slot.isFull ? t("[FULL]") : ""}
                           </option>
                         ))}
                       </select>
@@ -526,7 +548,7 @@ export default function CartPage() {
                       disabled={isSubmitting || selectedPointSlots.length === 0 || Boolean(checkoutBlockedReason)}
                       className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-5 text-sm gap-2"
                     >
-                      {isSubmitting ? "Placing Pickup Order..." : "Confirm Community Pickup & Place Order"}
+                      {isSubmitting ? t("Placing Pickup Order...") : t("Confirm Community Pickup & Place Order")}
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </div>
@@ -537,11 +559,9 @@ export default function CartPage() {
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <Label htmlFor="saved-checkout-addr" className="text-xs font-semibold text-foreground">
-                            Saved Delivery Address
-                          </Label>
+                            {t("Saved Delivery Address")} </Label>
                           <Link href="/customer/addresses" className="text-[11px] font-semibold text-emerald-700 hover:underline">
-                            Manage
-                          </Link>
+                            {t("Manage")} </Link>
                         </div>
                         <select
                           id="saved-checkout-addr"
@@ -574,12 +594,11 @@ export default function CartPage() {
                                 }
                                 className="mt-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2"
                               >
-                                {isSubmitting ? t("Placing Order...") : "Deliver to This Address & Place Order"}
+                                {isSubmitting ? t("Placing Order...") : t("Deliver to This Address & Place Order")}
                               </Button>
                             ) : (
                               <p className="text-[11px] text-amber-700 pt-1">
-                                Pin delivery coordinates on the map below to complete checkout.
-                              </p>
+                                {t("Pin delivery coordinates on the map below to complete checkout.")} </p>
                             )}
                           </div>
                         )}
@@ -592,7 +611,7 @@ export default function CartPage() {
                         className="w-full bg-emerald-600 hover:bg-emerald-700 text-white gap-2 text-sm py-5 font-bold"
                         onClick={() => setShowLocationPicker(true)}
                       >
-                        {savedAddresses.length > 0 ? "Or Pin Different Delivery Location" : t("Proceed to Home Delivery Checkout")}
+                        {savedAddresses.length > 0 ? t("Or Pin Different Delivery Location") : t("Proceed to Home Delivery Checkout")}
                         <ArrowRight className="h-4 w-4" />
                       </Button>
                     ) : (

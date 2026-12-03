@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { signOut } from "next-auth/react"
+import { useLanguage } from "@/lib/LanguageContext"
 
 const navLinks = [
   { href: "/admin",          label: "Overview",  icon: LayoutDashboard },
@@ -23,6 +24,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { data: session, status } = useSession()
   const router = useRouter()
   const pathname = usePathname()
+  const { t } = useLanguage()
 
   useEffect(() => {
     if (status === "unauthenticated") { router.replace("/login"); return }
@@ -36,24 +38,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="flex min-h-screen items-center justify-center bg-[#1a1a1a]">
         <div className="flex flex-col items-center gap-3">
           <Leaf className="h-8 w-8 text-[#6B8E23] animate-pulse" />
-          <p className="text-white/60 text-sm">Loading admin panel...</p>
+          <p className="text-white/60 text-sm">{t("Loading admin panel...")}</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="flex min-h-screen bg-[#f5f5f0]">
-      {/* ── Sidebar ── */}
-      <aside className="fixed inset-y-0 left-0 z-50 w-64 bg-[#1c2a0e] flex flex-col shadow-2xl">
+    <div className="min-h-screen bg-[#f5f5f0] lg:flex">
+      {/* ── Desktop Sticky Sidebar ── */}
+      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-[#1c2a0e] flex-col shadow-2xl z-40">
         {/* Logo */}
         <div className="flex items-center gap-3 px-6 py-5 border-b border-white/10">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6B8E23]">
             <Leaf className="h-5 w-5 text-white" />
           </div>
           <div>
-            <p className="font-bold text-white text-sm leading-tight">DirectRoots</p>
-            <p className="text-xs text-white/50">Admin Panel</p>
+            <p className="font-bold text-white text-sm leading-tight">{t("DirectRoots")}</p>
+            <p className="text-xs text-white/50">{t("Admin Panel")}</p>
           </div>
         </div>
 
@@ -73,7 +75,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                {label}
+                {t(label)}
                 {active && <ChevronRight className="ml-auto h-4 w-4" />}
               </Link>
             )
@@ -96,13 +98,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-white/50 hover:bg-white/5 hover:text-red-400 transition-colors"
           >
             <LogOut className="h-3.5 w-3.5" />
-            Sign Out
-          </button>
+            {t("Sign Out")} </button>
         </div>
       </aside>
 
       {/* ── Main Content ── */}
-      <main className="ml-64 flex-1 min-h-screen">
+      <main className="flex-1 min-w-0 min-h-screen">
+        {/* Mobile Admin Nav */}
+        <div className="flex flex-wrap items-center gap-1.5 bg-[#1c2a0e] px-3 py-2.5 text-white lg:hidden">
+          {navLinks.map(({ href, label, icon: Icon }) => {
+            const active = pathname === href
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={cn(
+                  "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium",
+                  active ? "bg-[#6B8E23] text-white" : "text-white/75 hover:bg-white/10"
+                )}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {t(label)}
+              </Link>
+            )
+          })}
+        </div>
         {children}
       </main>
     </div>

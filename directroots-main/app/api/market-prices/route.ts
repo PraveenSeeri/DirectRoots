@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { fetchAgmarknetPrices } from "@/lib/agmarknet"
 import { getPriceGuidance } from "@/lib/price-intelligence"
-import { checkRateLimit } from "@/lib/rate-limit"
+import { checkRateLimitDistributed } from "@/lib/rate-limit"
 
 export const runtime = "nodejs"
 
@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   const district = q.get("district")?.trim().slice(0, 80) || ""
   const requestedRefresh = q.get("refresh") === "true" || q.get("forceRefresh") === "true"
   const forceRefresh = requestedRefresh
-    ? checkRateLimit(req, "agmarknet-refresh", 6, 60).allowed
+    ? (await checkRateLimitDistributed(req, "agmarknet-refresh", 6, 60)).allowed
     : false
 
   const benchmarkFallback = commodity ? getPriceGuidance(commodity) : null

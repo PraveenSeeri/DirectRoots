@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, Noto_Sans_Kannada } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { Header } from '@/components/header'
@@ -10,6 +10,7 @@ import { AppChromeGuard } from '@/components/app-chrome-guard'
 
 const geist = Geist({ subsets: ["latin"] })
 const geistMono = Geist_Mono({ subsets: ["latin"] })
+const notoKannada = Noto_Sans_Kannada({ subsets: ["kannada"], weight: ["400", "500", "600", "700"], variable: "--font-kannada" })
 
 export const metadata: Metadata = {
   title: 'DirectRoots 2.1 — Direct-from-Farm & Artisan Marketplace',
@@ -32,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="bg-background">
-      <body className={`${geist.className} ${geistMono.className} font-sans antialiased`}>
+      <body className={`${geist.className} ${geistMono.className} ${notoKannada.variable} font-sans antialiased`} style={{ fontFamily: 'var(--font-sans, sans-serif), var(--font-kannada), sans-serif' }}>
         <Providers>
           <AppChromeGuard header={<Header />} footer={<Footer />}>
             {children}

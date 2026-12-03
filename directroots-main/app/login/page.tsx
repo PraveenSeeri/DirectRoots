@@ -1,21 +1,39 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { signIn, getSession } from "next-auth/react"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Eye, EyeOff } from "lucide-react"
+import { Eye, EyeOff, ShoppingBag } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useLanguage } from "@/lib/LanguageContext"
+import { sanitizeCallbackUrl } from "@/lib/auth-intent"
 
 export default function LoginPage() {
-  const router = useRouter()
+  const { t } = useLanguage()
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [callbackUrl, setCallbackUrl] = useState<string | null>(null)
+  const [isShoppingPrompt, setIsShoppingPrompt] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const sp = new URLSearchParams(window.location.search)
+      const cb = sp.get("callbackUrl")
+      const reason = sp.get("reason")
+      if (cb) setCallbackUrl(sanitizeCallbackUrl(cb, "/marketplace"))
+      if (reason === "shopping" || cb) setIsShoppingPrompt(true)
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [])
+
+  const registerHref = callbackUrl
+    ? `/register?reason=shopping&callbackUrl=${encodeURIComponent(callbackUrl)}`
+    : "/register"
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -31,37 +49,45 @@ export default function LoginPage() {
     })
 
     if (result?.error) {
-      setError("Invalid email or password")
+      setError(t("Invalid email or password"))
       setLoading(false)
       return
     }
 
     const session = await getSession()
 
-    router.refresh()
+    let target = "/marketplace"
     if (session?.user?.role === "ADMIN") {
-      router.push("/admin")
+      target = "/admin"
     } else if (session?.user?.role === "FARMER" || session?.user?.role === "ARTISAN") {
-      router.push("/farmer")
+      target = "/farmer"
+    } else if (callbackUrl) {
+      target = callbackUrl
     } else if (session?.user?.role === "CUSTOMER") {
-      router.push("/customer/dashboard")
-    } else {
-      router.push("/customer/dashboard")
+      target = "/customer/dashboard"
     }
+    window.location.assign(target)
   }
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true)
-    await signIn("google", { callbackUrl: "/customer/dashboard" })
+    await signIn("google", { callbackUrl: callbackUrl || "/customer/dashboard" })
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <div className="flex min-h-screen items-center justify-center px-4 py-8">
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader>
-          <CardTitle className="text-2xl text-center">Sign in to Direct-Roots</CardTitle>
+          <CardTitle className="text-2xl text-center">{t("Sign in to DirectRoots")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          {isShoppingPrompt && (
+            <div className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-900">
+              <ShoppingBag className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+              <span>{t("Please sign in or create an account to continue shopping.")}</span>
+            </div>
+          )}
+
           <Button
             type="button"
             variant="outline"
@@ -87,7 +113,7 @@ export default function LoginPage() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
               />
             </svg>
-            {googleLoading ? "Connecting to Google..." : "Continue with Google"}
+            {googleLoading ? t("Connecting to Google...") : t("Continue with Google")}
           </Button>
 
           <div className="relative my-4">
@@ -95,17 +121,17 @@ export default function LoginPage() {
               <span className="w-full border-t border-slate-200" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-2 text-muted-foreground font-medium">Or with email</span>
+              <span className="bg-white px-2 text-muted-foreground font-medium">{t("Or with email")}</span>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("Email")}</Label>
               <Input id="email" name="email" type="email" required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("Password")}</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -118,7 +144,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? t("Hide password") : t("Show password")}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -126,12 +152,12 @@ export default function LoginPage() {
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in..." : "Sign in with Email"}
+              {loading ? t("Signing in...") : t("Sign in with Email")}
             </Button>
             <p className="text-center text-sm text-muted-foreground">
-              No account?{" "}
-              <Link href="/register" className="text-primary hover:underline">
-                Register here
+              {t("No account?")}{" "}
+              <Link href={registerHref} className="text-primary hover:underline font-medium">
+                {t("Register here")}
               </Link>
             </p>
           </form>

@@ -169,7 +169,7 @@ function getPaymentDisplay(order: CustomerOrder) {
   }
 }
 export default function OrdersPage() {
-  const { t } = useLanguage()
+  const { t, locale } = useLanguage()
   const { data: session } = useSession()
   const { data, error, isLoading, mutate } = useSWR("/api/orders", fetcher, {
     revalidateOnFocus: true,
@@ -301,7 +301,7 @@ export default function OrdersPage() {
                         ORD-{String(order.id).padStart(3, "0")}
                       </CardTitle>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {t("Placed on")} {new Date(order.createdAt).toLocaleDateString("en-IN", {
+                        {t("Placed on")} {new Date(order.createdAt).toLocaleDateString(locale, {
                           weekday: "long", year: "numeric", month: "long", day: "numeric",
                         })}
                       </p>
@@ -315,14 +315,14 @@ export default function OrdersPage() {
                           <div className="flex items-center gap-1.5 rounded-md bg-emerald-600/10 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 border border-emerald-600/20">
                             <Building className="h-3.5 w-3.5" />
                             <span>
-                              Pickup: {order.pickupPoint.name}
+                               {t("Pickup:")} {order.pickupPoint.name}
                               {order.pickupSlot ? ` (${order.pickupSlot.startTime} - ${order.pickupSlot.endTime})` : ""}
                             </span>
                           </div>
                         ) : (
                           <div className="flex items-center gap-1.5 rounded-md bg-sky-600/10 px-3 py-1.5 text-xs font-semibold text-sky-800 dark:text-sky-300 border border-sky-600/20">
                             <Truck className="h-3.5 w-3.5" />
-                            <span>Direct Home Delivery</span>
+                            <span>{t("Direct Home Delivery")}</span>
                           </div>
                         )}
                       </div>
@@ -405,8 +405,8 @@ export default function OrdersPage() {
                         </p>
                         {order.status !== "CANCELLED" && !order.payments?.some((p: OrderPayment) => p.status === "CAPTURED" || p.status === "COD_PENDING" || p.status === "AUTHORIZED") && order.status !== "DELIVERED" && (
                           <div className="mt-2 flex flex-col gap-2">
-                            <button onClick={() => payOnline(order.id)} className="rounded-lg bg-white px-3 py-2 text-xs font-bold text-[#204632]">Pay online</button>
-                            <button onClick={() => chooseCod(order.id)} className="rounded-lg border border-white/60 px-3 py-2 text-xs font-bold text-white">Cash on Delivery</button>
+                            <button onClick={() => payOnline(order.id)} className="rounded-lg bg-white px-3 py-2 text-xs font-bold text-[#204632]">{t("Pay online")}</button>
+                            <button onClick={() => chooseCod(order.id)} className="rounded-lg border border-white/60 px-3 py-2 text-xs font-bold text-white">{t("Cash on Delivery")}</button>
                           </div>
                         )}
                       </div>
@@ -561,7 +561,7 @@ export default function OrdersPage() {
                     <XCircle className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">{t("Cancel Order")} #ORD-{String(cancellingOrder.id).padStart(3, "0")}</h3>
+                    <h3 className="text-lg font-bold text-gray-900">{t("Cancel Order")}  {t("#ORD-")}{String(cancellingOrder.id).padStart(3, "0")}</h3>
                     <p className="text-xs text-muted-foreground">{t("This action will cancel your pending order.")}</p>
                   </div>
                 </div>

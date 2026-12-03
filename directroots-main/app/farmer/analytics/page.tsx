@@ -28,6 +28,7 @@ import {
   Tooltip,
 } from "recharts"
 import type { FarmerDashboardPayload } from "@/lib/farmer-analytics"
+import { useLanguage } from "@/lib/LanguageContext"
 
 type InsightsSummaryPayload = {
   metrics: {
@@ -63,6 +64,7 @@ const fetcher = (url: string) =>
   })
 
 export default function FarmerSalesAnalyticsPage() {
+  const { t, locale } = useLanguage()
   const { data: dashboard, isLoading: loadingDash } = useSWR<FarmerDashboardPayload>(
     "/api/farmer/dashboard",
     fetcher
@@ -91,17 +93,14 @@ export default function FarmerSalesAnalyticsPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#354024] dark:text-foreground flex items-center gap-2">
             <BarChart3 className="h-6 w-6 text-[#6B8E23]" />
-            Sales Analytics &amp; Product Performance
-          </h1>
+            {t("Sales Analytics & Product Performance")} </h1>
           <p className="text-sm text-muted-foreground">
-            Empirical sales trends, category breakdown, and best-selling vs slow-moving products computed from live orders.
-          </p>
+            {t("Empirical sales trends, category breakdown, and best-selling vs slow-moving products computed from live orders.")} </p>
         </div>
         <Link href="/farmer/insights">
           <Button className="bg-[#6B8E23] hover:bg-[#58761c] text-white gap-2">
             <Sparkles className="h-4 w-4" />
-            AI Recommendations
-          </Button>
+            {t("AI Recommendations")} </Button>
         </Link>
       </div>
 
@@ -110,8 +109,7 @@ export default function FarmerSalesAnalyticsPage() {
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase text-muted-foreground">
-              30-Day Growth vs Prior
-            </CardTitle>
+              {t("30-Day Growth vs Prior")} </CardTitle>
             {growth >= 0 ? (
               <TrendingUp className="h-4 w-4 text-emerald-600" />
             ) : (
@@ -123,15 +121,14 @@ export default function FarmerSalesAnalyticsPage() {
               {growth >= 0 ? "+" : ""}
               {growth.toFixed(1)}%
             </div>
-            <p className="text-xs text-muted-foreground mt-1">Compared with previous 30-day cycle</p>
+            <p className="text-xs text-muted-foreground mt-1">{t("Compared with previous 30-day cycle")}</p>
           </CardContent>
         </Card>
 
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase text-muted-foreground">
-              Average Order Value
-            </CardTitle>
+              {t("Average Order Value")} </CardTitle>
             <IndianRupee className="h-4 w-4 text-[#6B8E23]" />
           </CardHeader>
           <CardContent>
@@ -139,40 +136,36 @@ export default function FarmerSalesAnalyticsPage() {
               ₹{(kpis?.averageOrderValue ?? 0).toFixed(2)}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              {insights?.metrics?.totalUnitsSold ?? 0} total units sold
-            </p>
+              {insights?.metrics?.totalUnitsSold ?? 0} {t("total units sold")} </p>
           </CardContent>
         </Card>
 
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase text-muted-foreground">
-              Peak Ordering Day
-            </CardTitle>
+              {t("Peak Ordering Day")} </CardTitle>
             <Calendar className="h-4 w-4 text-[#6B8E23]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-[#354024]">
-              {insights?.metrics?.peakOrderingDay || "N/A"}
+              {t(insights?.metrics?.peakOrderingDay || "N/A")}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">Plan harvest quantities ahead of demand</p>
+            <p className="text-xs text-muted-foreground mt-1">{t("Plan harvest quantities ahead of demand")}</p>
           </CardContent>
         </Card>
 
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase text-muted-foreground">
-              Store Rating
-            </CardTitle>
+              {t("Store Rating")} </CardTitle>
             <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-[#354024]">
-              {kpis?.totalReviewsCount ? `${kpis.averageRating.toFixed(2)} ★` : "No ratings yet"}
+              {kpis?.totalReviewsCount ? `${kpis.averageRating.toFixed(2)} ★` : t("No ratings yet")}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              Across {kpis?.totalReviewsCount ?? 0} verified buyer review(s)
-            </p>
+              {t("Across")} {kpis?.totalReviewsCount ?? 0} {t("verified buyer review(s)")} </p>
           </CardContent>
         </Card>
       </div>
@@ -181,17 +174,15 @@ export default function FarmerSalesAnalyticsPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader>
-            <CardTitle className="text-base font-bold text-[#354024]">Revenue Trajectory</CardTitle>
+            <CardTitle className="text-base font-bold text-[#354024]">{t("Revenue Trajectory")}</CardTitle>
             <CardDescription className="text-xs">
-              Daily gross sales vs confirmed settled earnings
-            </CardDescription>
+              {t("Daily gross sales vs confirmed settled earnings")} </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-64 w-full">
               {timeSeries.length === 0 ? (
                 <div className="h-full flex items-center justify-center text-xs text-muted-foreground">
-                  No sales trajectory recorded yet.
-                </div>
+                  {t("No sales trajectory recorded yet.")} </div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={timeSeries}>
@@ -224,17 +215,15 @@ export default function FarmerSalesAnalyticsPage() {
 
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader>
-            <CardTitle className="text-base font-bold text-[#354024]">Revenue by Category</CardTitle>
+            <CardTitle className="text-base font-bold text-[#354024]">{t("Revenue by Category")}</CardTitle>
             <CardDescription className="text-xs">
-              Which produce or craft categories generate the highest turnover
-            </CardDescription>
+              {t("Which produce or craft categories generate the highest turnover")} </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-64 w-full">
               {categoryBreakdown.length === 0 ? (
                 <div className="h-full flex items-center justify-center text-xs text-muted-foreground">
-                  Add products and fulfill orders to view category breakdown.
-                </div>
+                  {t("Add products and fulfill orders to view category breakdown.")} </div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={categoryBreakdown}>
@@ -256,14 +245,12 @@ export default function FarmerSalesAnalyticsPage() {
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader>
             <CardTitle className="text-base font-bold text-[#354024] flex items-center gap-2">
-              <Award className="h-4 w-4 text-[#6B8E23]" /> Top Performing Products
-            </CardTitle>
+              <Award className="h-4 w-4 text-[#6B8E23]" /> {t("Top Performing Products")} </CardTitle>
           </CardHeader>
           <CardContent>
             {!insights?.bestSellingProducts || insights.bestSellingProducts.length === 0 ? (
               <div className="py-8 text-center text-xs text-muted-foreground">
-                No product sales recorded yet.
-              </div>
+                {t("No product sales recorded yet.")} </div>
             ) : (
               <div className="space-y-2.5">
                 {insights.bestSellingProducts.map((p, idx) => (
@@ -278,12 +265,11 @@ export default function FarmerSalesAnalyticsPage() {
                       <div className="min-w-0">
                         <p className="font-semibold text-[#354024] truncate">{p.name}</p>
                         <p className="text-[11px] text-muted-foreground">
-                          {p.category} • {p.unitsSold} {p.unit} sold
-                        </p>
+                          {p.category} • {p.unitsSold} {p.unit}  {t("sold")} </p>
                       </div>
                     </div>
                     <span className="font-bold text-emerald-700 shrink-0">
-                      ₹{p.revenue.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                      ₹{p.revenue.toLocaleString(locale, { minimumFractionDigits: 2 })}
                     </span>
                   </div>
                 ))}
@@ -295,14 +281,12 @@ export default function FarmerSalesAnalyticsPage() {
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader>
             <CardTitle className="text-base font-bold text-[#354024] flex items-center gap-2">
-              <Package className="h-4 w-4 text-amber-600" /> Slow-Moving / Zero-Sales Products
-            </CardTitle>
+              <Package className="h-4 w-4 text-amber-600" /> {t("Slow-Moving / Zero-Sales Products")} </CardTitle>
           </CardHeader>
           <CardContent>
             {!insights?.lowPerformingProducts || insights.lowPerformingProducts.length === 0 ? (
               <div className="py-8 text-center text-xs text-muted-foreground">
-                Every active product has healthy customer demand.
-              </div>
+                {t("Every active product has healthy customer demand.")} </div>
             ) : (
               <div className="space-y-2.5">
                 {insights.lowPerformingProducts.map((p) => (
@@ -313,14 +297,13 @@ export default function FarmerSalesAnalyticsPage() {
                     <div className="min-w-0">
                       <p className="font-semibold text-[#354024] truncate">{p.name}</p>
                       <p className="text-[11px] text-muted-foreground">
-                        {p.stock} {p.unit} sitting in stock • ₹{p.price}/{p.unit}
+                        {p.stock} {p.unit}  {t("sitting in stock • ₹")}{p.price}/{p.unit}
                       </p>
                     </div>
                     <div className="flex gap-1.5 shrink-0">
                       <Link href="/farmer/pricing">
                         <Button size="sm" variant="outline" className="h-7 text-[11px] border-[#6B8E23] text-[#354024]">
-                          Review Price
-                        </Button>
+                           {t("Review Price")} </Button>
                       </Link>
                     </div>
                   </div>

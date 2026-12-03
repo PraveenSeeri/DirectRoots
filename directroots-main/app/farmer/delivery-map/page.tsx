@@ -7,14 +7,19 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Navigation, Leaf, ArrowLeft, Clock, IndianRupee, ShieldCheck } from "lucide-react"
 
+function MapLoadingFallback() {
+  const { t } = useLanguage()
+  return (
+    <div className="flex h-96 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+      {t("Loading delivery map...")}
+    </div>
+  )
+}
+
 // Dynamic import to avoid SSR issues with Leaflet
 const MapComponent = dynamic(() => import("@/components/delivery-map"), {
   ssr: false,
-  loading: () => (
-    <div className="flex h-96 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-      Loading delivery map...
-    </div>
-  ),
+  loading: () => <MapLoadingFallback />,
 })
 
 import { useLanguage } from "@/lib/LanguageContext"
@@ -92,8 +97,7 @@ export default function DeliveryMapPage() {
         className="absolute top-6 left-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground border border-[#6B8E23] rounded-lg px-3 py-1.5 bg-background shadow-xs"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to Dashboard
-      </Link>
+        {t("Back to Dashboard")} </Link>
       <div className="rounded-full bg-muted p-6">
         <Navigation className="h-10 w-10 text-muted-foreground" />
       </div>
@@ -115,8 +119,7 @@ export default function DeliveryMapPage() {
         <Link href="/farmer">
           <Button variant="outline" className="gap-2">
             <ArrowLeft className="h-4 w-4" />
-            Back to Dashboard
-          </Button>
+            {t("Back to Dashboard")} </Button>
         </Link>
       </div>
     </div>
@@ -159,7 +162,7 @@ export default function DeliveryMapPage() {
               <div>
                 <p className="text-xs font-medium text-muted-foreground">{t("Road Distance")}</p>
                 <p className="text-xl font-bold">{routeData?.totalDistance ?? "0"} {t("km")}</p>
-                <p className="text-xs text-muted-foreground">vs {routeData?.baselineDistance ?? "0"} {t("km")} baseline</p>
+                <p className="text-xs text-muted-foreground">{t("vs")} {routeData?.baselineDistance ?? "0"} {t("km")} {t("baseline")}</p>
               </div>
             </CardContent>
           </Card>
@@ -180,8 +183,8 @@ export default function DeliveryMapPage() {
               <IndianRupee className="h-8 w-8 text-emerald-600 shrink-0" />
               <div>
                 <p className="text-xs font-medium text-muted-foreground">{t("Delivery Cost")}</p>
-                <p className="text-xl font-bold">â‚¹{routeData?.totalCost ?? 0}</p>
-                <p className="text-xs text-emerald-600 font-semibold">{t("Saved")} â‚¹{routeData?.costSaved ?? 0}</p>
+                <p className="text-xl font-bold">₹{routeData?.totalCost ?? 0}</p>
+                <p className="text-xs text-emerald-600 font-semibold">{t("Saved")} ₹{routeData?.costSaved ?? 0}</p>
               </div>
             </CardContent>
           </Card>
@@ -190,9 +193,9 @@ export default function DeliveryMapPage() {
             <CardContent className="p-4 flex items-center gap-3">
               <Leaf className="h-8 w-8 text-emerald-600 shrink-0" />
               <div>
-                <p className="text-xs font-medium text-muted-foreground">{t("COâ‚‚ Emissions")}</p>
+                <p className="text-xs font-medium text-muted-foreground">{t("CO₂ Emissions")}</p>
                 <p className="text-xl font-bold">{routeData?.totalCo2 ?? "0"} {t("kg")}</p>
-                <p className="text-xs text-emerald-600 font-semibold">{t("Saved")} {routeData?.co2Saved ?? "0"} {t("kg")} COâ‚‚</p>
+                <p className="text-xs text-emerald-600 font-semibold">{t("Saved")} {routeData?.co2Saved ?? "0"} {t("kg")} {t("CO₂")}</p>
               </div>
             </CardContent>
           </Card>
@@ -210,10 +213,10 @@ export default function DeliveryMapPage() {
           <span className="font-semibold text-foreground flex items-center gap-1">
             <ShieldCheck className="h-4 w-4 text-primary" /> {t("Model Metrics & Assumptions:")}
           </span>
-          <span>â€¢ {t("Cost:")} {routeData?.costPerKmAssumption ?? "â‚¹12/km"}</span>
-          <span>â€¢ {t("Emissions:")} {routeData?.co2FactorAssumption ?? "0.15 kg COâ‚‚/km"}</span>
-          <span>â€¢ {t("Per-Order Distance:")} {routeData?.perOrderDistance ? `${routeData.perOrderDistance} km` : "N/A"}</span>
-          <span>â€¢ {t("Per-Kg COâ‚‚:")} {routeData?.perKgCo2 ? `${routeData.perKgCo2} kg` : "N/A"}</span>
+          <span>• {t("Cost:")} {routeData?.costPerKmAssumption ?? "₹12/km"}</span>
+          <span>• {t("Emissions:")} {routeData?.co2FactorAssumption ?? "0.15 kg CO₂/km"}</span>
+          <span>• {t("Per-Order Distance:")} {routeData?.perOrderDistance ? `${routeData.perOrderDistance} km` : t("N/A")}</span>
+          <span>• {t("Per-Kg CO₂:")} {routeData?.perKgCo2 ? `${routeData.perKgCo2} kg` : t("N/A")}</span>
         </div>
 
         {/* Map Card */}

@@ -32,6 +32,7 @@ const fetcher = (url: string) =>
   })
 
 export default function FarmerSettingsPage() {
+  const { t } = useLanguage()
   const { data: session } = useSession()
   const { language, setLanguage } = useLanguage()
 
@@ -91,11 +92,9 @@ export default function FarmerSettingsPage() {
       <div>
         <h1 className="text-2xl font-bold text-[#354024] dark:text-foreground flex items-center gap-2">
           <Settings className="h-6 w-6 text-[#6B8E23]" />
-          Farmer Dashboard Settings
-        </h1>
+          {t("Farmer Dashboard Settings")} </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Configure language preferences, manage storefront availability, and verify your GPS discovery readiness.
-        </p>
+          {t("Configure language preferences, manage storefront availability, and verify your GPS discovery readiness.")} </p>
       </div>
 
       {/* Storefront Availability & Order Status */}
@@ -104,19 +103,17 @@ export default function FarmerSettingsPage() {
           <div className="flex items-center justify-between">
             <CardTitle className="text-base font-bold text-[#354024] flex items-center gap-2">
               <Radio className="h-5 w-5 text-[#6B8E23]" />
-              Storefront Availability &amp; Order Status
-            </CardTitle>
+              {t("Storefront Availability & Order Status")} </CardTitle>
             <span
               className={`text-xs px-2.5 py-1 rounded-full border font-semibold ${
                 AVAILABILITY_LABELS[currentAvailability].badgeClass
               }`}
             >
-              {AVAILABILITY_LABELS[currentAvailability].label}
+              {t(AVAILABILITY_LABELS[currentAvailability].label)}
             </span>
           </div>
           <CardDescription className="text-xs">
-            Control order acceptance and customer visibility without affecting your product inventory, stock levels, or active listings.
-          </CardDescription>
+            {t("Control order acceptance and customer visibility without affecting your product inventory, stock levels, or active listings.")} </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-3">
@@ -161,16 +158,15 @@ export default function FarmerSettingsPage() {
                 >
                   <div className="flex items-center gap-2 mb-1.5">
                     <Icon className="h-4 w-4 shrink-0" />
-                    <span className="font-bold text-xs">{item.title}</span>
+                    <span className="font-bold text-xs">{t(item.title)}</span>
                   </div>
-                  <p className="text-[11px] text-stone-500 leading-snug">{item.desc}</p>
+                  <p className="text-[11px] text-stone-500 leading-snug">{t(item.desc)}</p>
                 </button>
               )
             })}
           </div>
           <p className="text-[11px] text-stone-500 italic pt-1">
-            Changing availability updates your public storefront status in real time. Your products and inventory counts are never modified or deleted.
-          </p>
+            {t("Changing availability updates your public storefront status in real time. Your products and inventory counts are never modified or deleted.")} </p>
         </CardContent>
       </Card>
 
@@ -179,11 +175,9 @@ export default function FarmerSettingsPage() {
         <CardHeader>
           <CardTitle className="text-base font-bold text-[#354024] flex items-center gap-2">
             <Languages className="h-5 w-5 text-[#6B8E23]" />
-            Interface &amp; Voice Language
-          </CardTitle>
+            {t("Interface & Voice Language")} </CardTitle>
           <CardDescription className="text-xs">
-            Choose between English and Kannada (ಕನ್ನಡ) across labels and farmer workflows.
-          </CardDescription>
+            {t("Choose between English and Kannada (ಕನ್ನಡ) across labels and farmer workflows.")} </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
           <Button
@@ -196,8 +190,7 @@ export default function FarmerSettingsPage() {
                 : "border-[#E5D7C4] text-[#354024]"
             }
           >
-            English (EN)
-          </Button>
+            {t("English (EN)")} </Button>
           <Button
             type="button"
             variant={language === "kn" ? "default" : "outline"}
@@ -208,8 +201,7 @@ export default function FarmerSettingsPage() {
                 : "border-[#E5D7C4] text-[#354024]"
             }
           >
-            ಕನ್ನಡ (Kannada)
-          </Button>
+            {t("ಕನ್ನಡ (Kannada)")} </Button>
         </CardContent>
       </Card>
 
@@ -218,11 +210,9 @@ export default function FarmerSettingsPage() {
         <CardHeader>
           <CardTitle className="text-base font-bold text-[#354024] flex items-center gap-2">
             <MapPin className="h-5 w-5 text-[#6B8E23]" />
-            Farm Discovery &amp; Route Readiness
-          </CardTitle>
+            {t("Farm Discovery & Route Readiness")} </CardTitle>
           <CardDescription className="text-xs">
-            Your coordinates power 50 km hyperlocal marketplace discovery and road-network delivery optimization.
-          </CardDescription>
+            {t("Your coordinates power 50 km hyperlocal marketplace discovery and road-network delivery optimization.")} </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-xs">
           <div
@@ -239,12 +229,12 @@ export default function FarmerSettingsPage() {
             )}
             <div className="space-y-1">
               <p className="font-bold text-sm">
-                {confirmedLocation ? "Farm GPS Coordinates Verified" : "Farm Location Not Yet Confirmed"}
+                {confirmedLocation ? t("Farm GPS Coordinates Verified") : t("Farm Location Not Yet Confirmed")}
               </p>
               <p>
                 {confirmedLocation
-                  ? `Saved coordinates: ${profile?.lat?.toFixed(5)}, ${profile?.lng?.toFixed(5)} • Customers only see anonymized general district/area (${profile?.address || "Set in profile"}).`
-                  : "Please confirm your exact farm location on your profile map so customers can discover your produce within 50 km and delivery routing works accurately."}
+                  ? `${t("Saved coordinates:")} ${profile?.lat?.toFixed(5)}, ${profile?.lng?.toFixed(5)} • ${t("Customers only see anonymized general district/area")} (${profile?.address || t("Set in profile")}).`
+                  : t("Please confirm your exact farm location on your profile map so customers can discover your produce within 50 km and delivery routing works accurately.")}
               </p>
             </div>
           </div>
@@ -253,14 +243,12 @@ export default function FarmerSettingsPage() {
             <Link href="/profile">
               <Button className="bg-[#6B8E23] hover:bg-[#58761c] text-white gap-2 text-xs">
                 <UserCog className="h-4 w-4" />
-                Edit Farm Profile &amp; Map Pin
-              </Button>
+                {t("Edit Farm Profile & Map Pin")} </Button>
             </Link>
             <Link href={storefrontUrl}>
               <Button variant="outline" className="border-[#6B8E23] text-[#354024] gap-2 text-xs">
                 <Store className="h-4 w-4" />
-                View Public Storefront
-                <ExternalLink className="h-3.5 w-3.5" />
+                {t("View Public Storefront")} <ExternalLink className="h-3.5 w-3.5" />
               </Button>
             </Link>
           </div>
@@ -272,20 +260,18 @@ export default function FarmerSettingsPage() {
         <CardHeader>
           <CardTitle className="text-base font-bold text-[#354024] flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-[#6B8E23]" />
-            Seller Account &amp; Data Protection
-          </CardTitle>
+            {t("Seller Account & Data Protection")} </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-xs text-muted-foreground">
           <p>
-            <strong className="text-[#354024]">Account Role:</strong> {profile?.role || session?.user?.role}
+            <strong className="text-[#354024]">{t("Account Role:")}</strong> {t(profile?.role || session?.user?.role || "FARMER")}
           </p>
           <p>
-            <strong className="text-[#354024]">Registered Farm / Studio:</strong>{" "}
-            {profile?.farmName || "Not set — configure in Profile"}
+            <strong className="text-[#354024]">{t("Registered Farm / Studio:")}</strong>{" "}
+            {profile?.farmName || t("Not set — configure in Profile")}
           </p>
           <p>
-            <strong className="text-[#354024]">Privacy Guard:</strong> Public buyers see only your anonymized regional area, final unit selling prices, and verified producer storefront details — exact coordinates and APMC pricing guidance never leave seller endpoints.
-          </p>
+            <strong className="text-[#354024]">{t("Privacy Guard:")}</strong> {t("Public buyers see only your anonymized regional area, final unit selling prices, and verified producer storefront details — exact coordinates and APMC pricing guidance never leave seller endpoints.")} </p>
         </CardContent>
       </Card>
     </div>

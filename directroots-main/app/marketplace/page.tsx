@@ -275,7 +275,8 @@ export default function MarketplacePage() {
             <div className="flex items-center gap-2">
               <Compass className="h-4 w-4 text-amber-600 shrink-0" />
               <span>
-                <strong>Showing products near Bidar Regional Hub (Default).</strong> Set your delivery location to see produce and crafts closest to you.
+                <strong>{t("Showing all available produce & crafts across Karnataka.")}</strong>{" "}
+                {t("Set your delivery location to see produce and crafts closest to you.")}
               </span>
             </div>
             <Button
@@ -286,7 +287,7 @@ export default function MarketplacePage() {
               className="shrink-0 bg-white border-amber-300 text-amber-900 hover:bg-amber-100 text-xs gap-1.5"
             >
               {isLocating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MapPin className="h-3.5 w-3.5" />}
-              {isLocating ? "Detecting Location..." : "Use My Location"}
+              {isLocating ? t("Detecting Location...") : t("Use My Location")}
             </Button>
           </div>
         )}
@@ -295,7 +296,7 @@ export default function MarketplacePage() {
           <div className="mb-6 flex items-center justify-between gap-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
             <div className="flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-              <span>Browsing produce within 50 km of your detected browser location.</span>
+              <span>{t("Using your detected browser location for distance calculation.")}</span>
             </div>
             <button
               onClick={() => {
@@ -304,7 +305,7 @@ export default function MarketplacePage() {
               }}
               className="font-semibold text-emerald-700 hover:underline cursor-pointer"
             >
-              Reset to Hub
+              {t("Reset to Hub")}
             </button>
           </div>
         )}
@@ -334,7 +335,7 @@ export default function MarketplacePage() {
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1.5 text-xs text-stone-600 bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 shadow-2xs">
               <ArrowUpDown className="h-3.5 w-3.5 text-stone-500" />
-              <label htmlFor="sort-select" className="font-medium shrink-0">Sort:</label>
+              <label htmlFor="sort-select" className="font-medium shrink-0">{t("Sort:")}</label>
               <select
                 id="sort-select"
                 value={sortBy}
@@ -344,11 +345,11 @@ export default function MarketplacePage() {
                 }}
                 className="bg-transparent text-xs font-semibold text-stone-800 focus:outline-none cursor-pointer"
               >
-                <option value="nearest">Nearest to Me</option>
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
-                <option value="rating_desc">Highest Rated</option>
-                <option value="newest">Newest Arrivals</option>
+                <option value="nearest">{t("Nearest to Me")}</option>
+                <option value="price_asc">{t("Price: Low to High")}</option>
+                <option value="price_desc">{t("Price: High to Low")}</option>
+                <option value="rating_desc">{t("Highest Rated")}</option>
+                <option value="newest">{t("Newest Arrivals")}</option>
               </select>
             </div>
 
@@ -368,46 +369,42 @@ export default function MarketplacePage() {
         {/* ─── Active Filter Pills ─────────────────────────────────────────── */}
         {hasActiveFilters && (
           <div className="mb-6 flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-stone-500 font-medium mr-1">Active filters:</span>
+            <span className="text-stone-500 font-medium mr-1">{t("Active filters:")}</span>
 
             {selectedCategory !== "All" && (
               <Badge variant="secondary" className="gap-1 bg-white border border-stone-200 text-stone-800">
-                Category: {selectedCategory}
+                {t("Category:")} {selectedCategory}
                 <X className="h-3 w-3 cursor-pointer" onClick={() => setSelectedCategory("All")} />
               </Badge>
             )}
 
             {typeof maxDistanceKm === "number" && (
               <Badge variant="secondary" className="gap-1 bg-white border border-stone-200 text-stone-800">
-                Within {maxDistanceKm} km
-                <X className="h-3 w-3 cursor-pointer" onClick={() => setMaxDistanceKm("ALL")} />
+                {t("Within")} {maxDistanceKm} {t("km")} <X className="h-3 w-3 cursor-pointer" onClick={() => setMaxDistanceKm("ALL")} />
               </Badge>
             )}
 
             {minRating > 0 && (
               <Badge variant="secondary" className="gap-1 bg-white border border-stone-200 text-stone-800">
-                {minRating}★ & above
-                <X className="h-3 w-3 cursor-pointer" onClick={() => setMinRating(0)} />
+                {minRating}{t("★ & above")} <X className="h-3 w-3 cursor-pointer" onClick={() => setMinRating(0)} />
               </Badge>
             )}
 
             {isOrganicOnly && (
               <Badge variant="secondary" className="gap-1 bg-white border border-stone-200 text-stone-800">
-                Organic Certified
-                <X className="h-3 w-3 cursor-pointer" onClick={() => setIsOrganicOnly(false)} />
+                {t("Organic Certified")} <X className="h-3 w-3 cursor-pointer" onClick={() => setIsOrganicOnly(false)} />
               </Badge>
             )}
 
             {isHandmadeOnly && (
               <Badge variant="secondary" className="gap-1 bg-white border border-stone-200 text-stone-800">
-                Handmade Crafts
-                <X className="h-3 w-3 cursor-pointer" onClick={() => setIsHandmadeOnly(false)} />
+                {t("Handmade Crafts")} <X className="h-3 w-3 cursor-pointer" onClick={() => setIsHandmadeOnly(false)} />
               </Badge>
             )}
 
             {(minPrice !== "" || maxPrice !== "") && (
               <Badge variant="secondary" className="gap-1 bg-white border border-stone-200 text-stone-800">
-                Price: ₹{minPrice || "0"} - ₹{maxPrice || "Any"}
+                {t("Price: ₹")}{minPrice || "0"} - ₹{maxPrice || "Any"}
                 <X
                   className="h-3 w-3 cursor-pointer"
                   onClick={() => {
@@ -422,8 +419,7 @@ export default function MarketplacePage() {
               onClick={handleResetFilters}
               className="text-stone-500 hover:text-stone-800 font-semibold underline text-xs ml-2 flex items-center gap-1 cursor-pointer"
             >
-              <RotateCcw className="h-3 w-3" /> Clear all
-            </button>
+              <RotateCcw className="h-3 w-3" /> {t("Clear all")} </button>
           </div>
         )}
 
@@ -436,8 +432,7 @@ export default function MarketplacePage() {
                 <h3 className="font-bold text-stone-900 text-sm">{t("Filters")}</h3>
                 {hasActiveFilters && (
                   <button onClick={handleResetFilters} className="text-xs text-primary font-semibold hover:underline">
-                    Reset
-                  </button>
+                    {t("Reset")} </button>
                 )}
               </div>
 
@@ -461,7 +456,7 @@ export default function MarketplacePage() {
                           : "text-stone-600 hover:bg-stone-50 hover:text-stone-900"
                       )}
                     >
-                      {cat}
+                      {t(cat)}
                     </button>
                   ))}
                 </div>
@@ -470,8 +465,7 @@ export default function MarketplacePage() {
               {/* Discovery & Distance Filter */}
               <div className="pt-4 border-t border-stone-100">
                 <h4 className="font-semibold text-xs text-stone-700 uppercase tracking-wider mb-2.5">
-                  Discovery & Distance
-                </h4>
+                  {t("Discovery & Distance")} </h4>
                 <div className="grid grid-cols-2 gap-1.5">
                   {[
                     { label: "All Karnataka", val: "ALL" as const },
@@ -492,20 +486,18 @@ export default function MarketplacePage() {
                           : "bg-white text-stone-600 border-stone-200 hover:bg-stone-50"
                       )}
                     >
-                      {dist.label}
+                      {t(dist.label)}
                     </button>
                   ))}
                 </div>
                 <p className="text-[11px] text-stone-500 mt-1.5">
-                  Browse producers statewide or filter to local hyperlocal hubs.
-                </p>
+                  {t("Browse producers statewide or filter to local hyperlocal hubs.")} </p>
               </div>
 
               {/* Minimum Customer Rating */}
               <div className="pt-4 border-t border-stone-100">
                 <h4 className="font-semibold text-xs text-stone-700 uppercase tracking-wider mb-2.5">
-                  Customer Rating
-                </h4>
+                  {t("Customer Rating")} </h4>
                 <div className="space-y-1.5">
                   {[
                     { label: "All Ratings", val: 0 },
@@ -523,7 +515,7 @@ export default function MarketplacePage() {
                         }}
                         className="text-primary focus:ring-primary"
                       />
-                      <span>{item.label}</span>
+                      <span>{t(item.label)}</span>
                     </label>
                   ))}
                 </div>
@@ -532,11 +524,10 @@ export default function MarketplacePage() {
               {/* Price Range Filter */}
               <div className="pt-4 border-t border-stone-100">
                 <h4 className="font-semibold text-xs text-stone-700 uppercase tracking-wider mb-2.5">
-                  Price Range (₹)
-                </h4>
+                  {t("Price Range (₹)")} </h4>
                 <div className="flex items-center gap-2">
                   <Input
-                    placeholder="Min"
+                    placeholder={t("Min")}
                     type="number"
                     value={minPrice}
                     onChange={(e) => setMinPrice(e.target.value)}
@@ -544,7 +535,7 @@ export default function MarketplacePage() {
                   />
                   <span className="text-stone-400">-</span>
                   <Input
-                    placeholder="Max"
+                    placeholder={t("Max")}
                     type="number"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(e.target.value)}
@@ -565,7 +556,7 @@ export default function MarketplacePage() {
                     }}
                     className="rounded-xs text-primary focus:ring-primary"
                   />
-                  <span>Organic Certified Only</span>
+                  <span>{t("Organic Certified Only")}</span>
                 </label>
                 <label className="flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
                   <input
@@ -577,7 +568,7 @@ export default function MarketplacePage() {
                     }}
                     className="rounded-xs text-primary focus:ring-primary"
                   />
-                  <span>Handmade Crafts Only</span>
+                  <span>{t("Handmade Crafts Only")}</span>
                 </label>
               </div>
             </div>
@@ -587,17 +578,16 @@ export default function MarketplacePage() {
           {showMobileFilters && (
             <div className="rounded-2xl border border-stone-200 bg-white p-5 space-y-5 lg:hidden">
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-stone-900 text-sm">Filter Products</h3>
+                <h3 className="font-bold text-stone-900 text-sm">{t("Filter Products")}</h3>
                 <button
                   onClick={() => setShowMobileFilters(false)}
                   className="text-xs text-stone-500 font-semibold"
                 >
-                  Done
-                </button>
+                  {t("Done")} </button>
               </div>
 
               <div>
-                <h4 className="text-xs font-semibold text-stone-700 mb-2">Category</h4>
+                <h4 className="text-xs font-semibold text-stone-700 mb-2">{t("Category")}</h4>
                 <div className="flex flex-wrap gap-1.5">
                   {categories.map((cat) => (
                     <button
@@ -613,14 +603,14 @@ export default function MarketplacePage() {
                           : "bg-stone-100 text-stone-700"
                       )}
                     >
-                      {cat}
+                      {t(cat)}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <h4 className="text-xs font-semibold text-stone-700 mb-2">Distance</h4>
+                <h4 className="text-xs font-semibold text-stone-700 mb-2">{t("Distance")}</h4>
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { label: "All Karnataka", val: "ALL" as const },
@@ -641,7 +631,7 @@ export default function MarketplacePage() {
                           : "bg-stone-50 border-stone-200 text-stone-700"
                       )}
                     >
-                      {dist.label}
+                      {t(dist.label)}
                     </button>
                   ))}
                 </div>
@@ -649,11 +639,9 @@ export default function MarketplacePage() {
 
               <div className="flex justify-between gap-3 pt-2">
                 <Button variant="outline" size="sm" onClick={handleResetFilters} className="flex-1 text-xs">
-                  Clear All
-                </Button>
+                  {t("Clear All")} </Button>
                 <Button size="sm" onClick={() => setShowMobileFilters(false)} className="flex-1 text-xs">
-                  Apply Filters
-                </Button>
+                  {t("Apply Filters")} </Button>
               </div>
             </div>
           )}
@@ -662,11 +650,10 @@ export default function MarketplacePage() {
           <div className="flex-1">
             <div className="mb-4 flex items-center justify-between text-xs text-stone-600">
               <p>
-                Showing <strong>{products.length}</strong> of <strong>{pagination.total}</strong> products
-              </p>
+                {t("Showing")} <strong>{products.length}</strong> {t("of")} <strong>{pagination.total}</strong> {t("products")} </p>
               {pagination.totalPages > 1 && (
                 <p>
-                  Page {pagination.page} of {pagination.totalPages}
+                  {t("Page")} {pagination.page} {t("of")} {pagination.totalPages}
                 </p>
               )}
             </div>
@@ -680,8 +667,7 @@ export default function MarketplacePage() {
               <div className="py-16 text-center rounded-2xl border border-destructive/20 bg-destructive/5 p-8">
                 <p className="text-sm text-destructive font-semibold">{fetchError}</p>
                 <Button variant="outline" size="sm" className="mt-4" onClick={() => loadProducts()}>
-                  Try Again
-                </Button>
+                  {t("Try Again")} </Button>
               </div>
             ) : products.length === 0 ? (
               <div className="py-20 text-center rounded-2xl border border-dashed border-stone-300 bg-white p-8">
@@ -690,11 +676,9 @@ export default function MarketplacePage() {
                 </div>
                 <h3 className="font-bold text-stone-900 text-base">{t("No products found")}</h3>
                 <p className="text-xs text-stone-500 mt-1 max-w-sm mx-auto">
-                  No produce or crafts match your current filters. Try expanding your distance or clearing filters.
-                </p>
+                  {t("No produce or crafts match your current filters. Try expanding your distance or clearing filters.")} </p>
                 <Button variant="outline" size="sm" className="mt-5 text-xs" onClick={handleResetFilters}>
-                  Clear Filters
-                </Button>
+                  {t("Clear Filters")} </Button>
               </div>
             ) : (
               <div>
@@ -726,7 +710,7 @@ export default function MarketplacePage() {
 
                 {/* ─── Pagination Controls ─────────────────────────────────────── */}
                 {pagination.totalPages > 1 && (
-                  <div className="mt-10 flex items-center justify-center gap-2 border-t border-stone-200 pt-6">
+                  <div className="mt-10 flex flex-wrap items-center justify-center gap-2 border-t border-stone-200 pt-6">
                     <Button
                       variant="outline"
                       size="sm"
@@ -734,10 +718,9 @@ export default function MarketplacePage() {
                       disabled={pagination.page <= 1}
                       className="text-xs gap-1"
                     >
-                      <ChevronLeft className="h-3.5 w-3.5" /> Previous
-                    </Button>
+                      <ChevronLeft className="h-3.5 w-3.5" /> {t("Previous")} </Button>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center justify-center gap-1">
                       {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((pageNum) => (
                         <button
                           key={pageNum}
@@ -761,7 +744,7 @@ export default function MarketplacePage() {
                       disabled={pagination.page >= pagination.totalPages}
                       className="text-xs gap-1"
                     >
-                      Next <ChevronRight className="h-3.5 w-3.5" />
+                      {t("Next")} <ChevronRight className="h-3.5 w-3.5" />
                     </Button>
                   </div>
                 )}

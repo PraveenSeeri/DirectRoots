@@ -6,6 +6,7 @@ import { CreditCard, RotateCcw, CheckCircle2, Clock, AlertCircle, Loader2, Arrow
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/lib/LanguageContext"
 
 interface PaymentsResponse {
   summary: {
@@ -55,14 +56,14 @@ const PAYMENT_BADGE: Record<string, string> = {
 }
 
 export default function CustomerPaymentsPage() {
+  const { t, locale } = useLanguage()
   const { data, error, isLoading, mutate } = useSWR<PaymentsResponse>("/api/customer/payments", fetcher)
 
   if (isLoading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center gap-2 text-[#5e6b54]">
         <Loader2 className="h-5 w-5 animate-spin text-[#6B8E23]" />
-        Loading payment &amp; refund records...
-      </div>
+        {t("Loading payment & refund records...")} </div>
     )
   }
 
@@ -71,8 +72,8 @@ export default function CustomerPaymentsPage() {
       <Card className="border-rose-200 bg-white">
         <CardContent className="p-8 text-center space-y-3">
           <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
-          <p className="font-semibold text-[#1D2816]">Failed to load payment history</p>
-          <Button onClick={() => mutate()} variant="outline">Retry</Button>
+          <p className="font-semibold text-[#1D2816]">{t("Failed to load payment history")}</p>
+          <Button onClick={() => mutate()} variant="outline">{t("Retry")}</Button>
         </CardContent>
       </Card>
     )
@@ -83,10 +84,9 @@ export default function CustomerPaymentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#1D2816]">Payments &amp; Refunds</h1>
+        <h1 className="text-2xl font-bold text-[#1D2816]">{t("Payments & Refunds")}</h1>
         <p className="text-sm text-[#5e6b54]">
-          Verified Razorpay and Cash on Delivery transaction ledger scoped to your account.
-        </p>
+          {t("Verified Razorpay and Cash on Delivery transaction ledger scoped to your account.")} </p>
       </div>
 
       {/* Summary Cards */}
@@ -94,7 +94,7 @@ export default function CustomerPaymentsPage() {
         <Card className="border-[#E5D7C4] bg-white">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase text-[#5e6b54]">Total Paid Online</p>
+              <p className="text-xs font-semibold uppercase text-[#5e6b54]">{t("Total Paid Online")}</p>
               <p className="mt-1 text-2xl font-bold text-[#354024]">₹{summary.capturedTotal.toFixed(2)}</p>
             </div>
             <CheckCircle2 className="h-7 w-7 text-[#6B8E23]" />
@@ -103,7 +103,7 @@ export default function CustomerPaymentsPage() {
         <Card className="border-[#E5D7C4] bg-white">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase text-[#5e6b54]">Total Refunded</p>
+              <p className="text-xs font-semibold uppercase text-[#5e6b54]">{t("Total Refunded")}</p>
               <p className="mt-1 text-2xl font-bold text-[#1D2816]">₹{summary.refundedTotal.toFixed(2)}</p>
             </div>
             <RotateCcw className="h-7 w-7 text-[#354024]" />
@@ -112,7 +112,7 @@ export default function CustomerPaymentsPage() {
         <Card className="border-[#E5D7C4] bg-white">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase text-[#5e6b54]">Active Refund Queue</p>
+              <p className="text-xs font-semibold uppercase text-[#5e6b54]">{t("Active Refund Queue")}</p>
               <p className="mt-1 text-2xl font-bold text-amber-700">{summary.pendingRefundsCount}</p>
             </div>
             <Clock className="h-7 w-7 text-amber-600" />
@@ -124,12 +124,11 @@ export default function CustomerPaymentsPage() {
         <Card className="border-dashed border-[#d7c6b0] bg-white">
           <CardContent className="p-10 text-center space-y-3">
             <CreditCard className="mx-auto h-10 w-10 text-[#6B8E23]" />
-            <h2 className="text-lg font-bold text-[#1D2816]">No payment records yet</h2>
+            <h2 className="text-lg font-bold text-[#1D2816]">{t("No payment records yet")}</h2>
             <p className="text-sm text-[#5e6b54]">
-              When you checkout with Razorpay or Cash on Delivery, transaction and refund details appear here.
-            </p>
+              {t("When you checkout with Razorpay or Cash on Delivery, transaction and refund details appear here.")} </p>
             <Link href="/marketplace">
-              <Button className="bg-[#6B8E23] hover:bg-[#57751c] text-white mt-2">Browse Marketplace</Button>
+              <Button className="bg-[#6B8E23] hover:bg-[#57751c] text-white mt-2">{t("Browse Marketplace")}</Button>
             </Link>
           </CardContent>
         </Card>
@@ -141,7 +140,7 @@ export default function CustomerPaymentsPage() {
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-[#1D2816]">
-                      Order #{p.orderId} · {p.provider}
+                       {t("Order #")}{p.orderId} · {p.provider}
                     </span>
                     <span
                       className={cn(
@@ -153,16 +152,16 @@ export default function CustomerPaymentsPage() {
                     </span>
                   </div>
                   <p className="text-xs text-[#5e6b54]">
-                    {new Date(p.createdAt).toLocaleString("en-IN")} ·{" "}
+                    {new Date(p.createdAt).toLocaleString(locale)} ·{" "}
                     {p.order.items.map((i) => `${i.product?.name || "Item"} × ${i.quantity}`).join(", ")}
                   </p>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#5e6b54] pt-0.5">
-                    {p.providerPaymentId && <span>Payment Ref: {p.providerPaymentId}</span>}
-                    {p.providerOrderId && <span>Gateway Order: {p.providerOrderId}</span>}
+                    {p.providerPaymentId && <span>{t("Payment Ref:")} {p.providerPaymentId}</span>}
+                    {p.providerOrderId && <span>{t("Gateway Order:")} {p.providerOrderId}</span>}
                     {p.refundReference && (
                       <span className="font-semibold text-[#354024]">
-                        Refund Ref: {p.refundReference}
-                        {p.refundedAt ? ` (${new Date(p.refundedAt).toLocaleDateString("en-IN")})` : ""}
+                         {t("Refund Ref:")} {p.refundReference}
+                        {p.refundedAt ? ` (${new Date(p.refundedAt).toLocaleDateString(locale)})` : ""}
                       </span>
                     )}
                   </div>
@@ -175,7 +174,7 @@ export default function CustomerPaymentsPage() {
                   </div>
                   <Link href={`/customer/orders/${p.orderId}/track`}>
                     <Button size="sm" variant="outline" className="gap-1 border-[#E5D7C4]">
-                      Order <ArrowRight className="h-3.5 w-3.5" />
+                       {t("Order")} <ArrowRight className="h-3.5 w-3.5" />
                     </Button>
                   </Link>
                 </div>

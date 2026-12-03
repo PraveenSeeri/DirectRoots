@@ -25,6 +25,7 @@ import {
   CalendarDays,
 } from "lucide-react"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 type InnovationRecordRow = {
   id: number
@@ -54,6 +55,7 @@ const fetcher = (url: string) =>
   })
 
 export default function FarmerTraceabilityPage() {
+  const { t } = useLanguage()
   const { data: products } = useSWR<FarmerProductOpt[]>(
     "/api/farmer/products?includeInactive=true",
     fetcher
@@ -99,7 +101,7 @@ export default function FarmerTraceabilityPage() {
     e.preventDefault()
     const cleanCode = batchCode.trim().toUpperCase()
     if (!cleanCode || Number(quantity) <= 0) {
-      toast.error("Provide a valid batch code and positive harvest quantity.")
+      toast.error(t("Provide a valid batch code and positive harvest quantity."))
       return
     }
     setSavingBatch(true)
@@ -129,7 +131,7 @@ export default function FarmerTraceabilityPage() {
       setBatchCode(`DR-${Math.floor(1000 + Math.random() * 9000)}`)
       mutate()
     } catch {
-      toast.error("Failed to create batch record")
+      toast.error(t("Failed to create batch record"))
     } finally {
       setSavingBatch(false)
     }
@@ -138,7 +140,7 @@ export default function FarmerTraceabilityPage() {
   const handleAddEvent = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!activeBatchCode) {
-      toast.error("Select or publish a batch code first.")
+      toast.error(t("Select or publish a batch code first."))
       return
     }
     setSavingEvent(true)
@@ -161,7 +163,7 @@ export default function FarmerTraceabilityPage() {
       toast.success(`Event recorded on public passport ${activeBatchCode}`)
       setEventNote("")
     } catch {
-      toast.error("Failed to record traceability event")
+      toast.error(t("Failed to record traceability event"))
     } finally {
       setSavingEvent(false)
     }
@@ -179,27 +181,24 @@ export default function FarmerTraceabilityPage() {
       <div>
         <h1 className="text-2xl font-bold text-[#354024] dark:text-foreground flex items-center gap-2">
           <QrCode className="h-6 w-6 text-[#6B8E23]" />
-          QR Farm-to-Home Traceability
-        </h1>
+          {t("QR Farm-to-Home Traceability")} </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Publish harvest batch passports, print scannable QR codes linking to `/trace/[batchCode]`, and log verified handling milestones.
-        </p>
+          {t("Publish harvest batch passports, print scannable QR codes linking to `/trace/[batchCode]`, and log verified handling milestones.")} </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Publish Batch Form */}
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader>
-            <CardTitle className="text-base font-bold text-[#354024]">Publish New Harvest Batch</CardTitle>
+            <CardTitle className="text-base font-bold text-[#354024]">{t("Publish New Harvest Batch")}</CardTitle>
             <CardDescription className="text-xs">
-              Note: Enter general area (village/taluk) only so private farm address remains protected.
-            </CardDescription>
+              {t("Note: Enter general area (village/taluk) only so private farm address remains protected.")} </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handlePublishBatch} className="space-y-4">
               {Array.isArray(products) && products.length > 0 && (
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">Pick From Your Catalog</Label>
+                  <Label className="text-xs font-semibold">{t("Pick From Your Catalog")}</Label>
                   <Select
                     value={selectedProductId}
                     onValueChange={(idVal) => {
@@ -209,7 +208,7 @@ export default function FarmerTraceabilityPage() {
                     }}
                   >
                     <SelectTrigger className="text-xs">
-                      <SelectValue placeholder="Optional: select an active product" />
+                      <SelectValue placeholder={t("Optional: select an active product")} />
                     </SelectTrigger>
                     <SelectContent>
                       {products.map((p) => {
@@ -227,7 +226,7 @@ export default function FarmerTraceabilityPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="tb-prod" className="text-xs font-semibold">Product Name</Label>
+                  <Label htmlFor="tb-prod" className="text-xs font-semibold">{t("Product Name")}</Label>
                   <Input
                     id="tb-prod"
                     value={productName}
@@ -236,7 +235,7 @@ export default function FarmerTraceabilityPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="tb-code" className="text-xs font-semibold">Batch Code</Label>
+                  <Label htmlFor="tb-code" className="text-xs font-semibold">{t("Batch Code")}</Label>
                   <Input
                     id="tb-code"
                     value={batchCode}
@@ -248,7 +247,7 @@ export default function FarmerTraceabilityPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="tb-date" className="text-xs font-semibold">Harvest Date</Label>
+                  <Label htmlFor="tb-date" className="text-xs font-semibold">{t("Harvest Date")}</Label>
                   <Input
                     id="tb-date"
                     type="date"
@@ -257,7 +256,7 @@ export default function FarmerTraceabilityPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="tb-qty" className="text-xs font-semibold">Batch Quantity (kg/units)</Label>
+                  <Label htmlFor="tb-qty" className="text-xs font-semibold">{t("Batch Quantity (kg/units)")}</Label>
                   <Input
                     id="tb-qty"
                     type="number"
@@ -270,10 +269,10 @@ export default function FarmerTraceabilityPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="tb-loc" className="text-xs font-semibold">Origin Area (Village / Taluk)</Label>
+                <Label htmlFor="tb-loc" className="text-xs font-semibold">{t("Origin Area (Village / Taluk)")}</Label>
                 <Input
                   id="tb-loc"
-                  placeholder="e.g., Aurad Taluk, Bidar District"
+                  placeholder={t("e.g., Aurad Taluk, Bidar District")}
                   value={locationArea}
                   onChange={(e) => setLocationArea(e.target.value)}
                 />
@@ -285,7 +284,7 @@ export default function FarmerTraceabilityPage() {
                 className="w-full bg-[#6B8E23] hover:bg-[#58761c] text-white gap-2"
               >
                 <Plus className="h-4 w-4" />
-                {savingBatch ? "Publishing Batch..." : "Publish Batch & Generate QR"}
+                {savingBatch ? t("Publishing Batch...") : t("Publish Batch & Generate QR")}
               </Button>
             </form>
           </CardContent>
@@ -294,16 +293,15 @@ export default function FarmerTraceabilityPage() {
         {/* Log Batch Event + Live Preview */}
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader>
-            <CardTitle className="text-base font-bold text-[#354024]">Add Batch Journey Event</CardTitle>
+            <CardTitle className="text-base font-bold text-[#354024]">{t("Add Batch Journey Event")}</CardTitle>
             <CardDescription className="text-xs">
-              Append dated handling steps displayed on the public customer QR scan page.
-            </CardDescription>
+              {t("Append dated handling steps displayed on the public customer QR scan page.")} </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <form onSubmit={handleAddEvent} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">Target Batch Code</Label>
+                  <Label className="text-xs font-semibold">{t("Target Batch Code")}</Label>
                   <Input
                     value={eventBatchCode || activeBatchCode}
                     onChange={(e) => setEventBatchCode(e.target.value.toUpperCase())}
@@ -311,37 +309,37 @@ export default function FarmerTraceabilityPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">Event Stage</Label>
+                  <Label className="text-xs font-semibold">{t("Event Stage")}</Label>
                   <Select value={eventType} onValueChange={setEventType}>
                     <SelectTrigger className="text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="HARVESTED">HARVESTED</SelectItem>
-                      <SelectItem value="QUALITY_CHECK">QUALITY CHECK</SelectItem>
-                      <SelectItem value="PACKED">PACKED</SelectItem>
-                      <SelectItem value="DISPATCHED">DISPATCHED</SelectItem>
-                      <SelectItem value="RECEIVED">RECEIVED AT HUB</SelectItem>
+                      <SelectItem value="HARVESTED">{t("HARVESTED")}</SelectItem>
+                      <SelectItem value="QUALITY_CHECK">{t("QUALITY CHECK")}</SelectItem>
+                      <SelectItem value="PACKED">{t("PACKED")}</SelectItem>
+                      <SelectItem value="DISPATCHED">{t("DISPATCHED")}</SelectItem>
+                      <SelectItem value="RECEIVED">{t("RECEIVED AT HUB")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Handling Location</Label>
+                <Label className="text-xs font-semibold">{t("Handling Location")}</Label>
                 <Input
                   value={eventLocation}
                   onChange={(e) => setEventLocation(e.target.value)}
-                  placeholder="e.g., Farm Grading Shed, Bidar"
+                  placeholder={t("e.g., Farm Grading Shed, Bidar")}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Producer Note</Label>
+                <Label className="text-xs font-semibold">{t("Producer Note")}</Label>
                 <Input
                   value={eventNote}
                   onChange={(e) => setEventNote(e.target.value)}
-                  placeholder="e.g., Hand-sorted, cooled, packed in ventilated crates"
+                  placeholder={t("e.g., Hand-sorted, cooled, packed in ventilated crates")}
                 />
               </div>
 
@@ -352,7 +350,7 @@ export default function FarmerTraceabilityPage() {
                 className="w-full border-[#6B8E23] text-[#354024] hover:bg-[#6B8E23]/10 gap-2"
               >
                 <CheckCircle2 className="h-4 w-4 text-[#6B8E23]" />
-                {savingEvent ? "Recording Event..." : "Record Journey Event"}
+                {savingEvent ? t("Recording Event...") : t("Record Journey Event")}
               </Button>
             </form>
           </CardContent>
@@ -363,7 +361,7 @@ export default function FarmerTraceabilityPage() {
       <Card className="border-[#E5D7C4] shadow-xs">
         <CardHeader>
           <CardTitle className="text-base font-bold text-[#354024]">
-            Published Batch Passports ({batches.length})
+            {t("Published Batch Passports (")}{batches.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -373,8 +371,7 @@ export default function FarmerTraceabilityPage() {
             </div>
           ) : batches.length === 0 ? (
             <div className="py-10 text-center text-xs text-muted-foreground">
-              No traceability batches recorded yet. Publish your first harvest batch above.
-            </div>
+              {t("No traceability batches recorded yet. Publish your first harvest batch above.")} </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {batches.map((b) => {
@@ -421,15 +418,14 @@ export default function FarmerTraceabilityPage() {
                         onClick={() => copyTraceLink(code)}
                         className="h-7 text-xs gap-1 text-[#354024]"
                       >
-                        <Copy className="h-3 w-3" /> Copy Link
-                      </Button>
+                        <Copy className="h-3 w-3" />  {t("Copy Link")} </Button>
                       <Link href={`/trace/${encodeURIComponent(code)}`} target="_blank">
                         <Button
                           size="sm"
                           variant="outline"
                           className="h-7 text-xs gap-1 border-[#6B8E23] text-[#354024]"
                         >
-                          Open Passport <ExternalLink className="h-3 w-3" />
+                           {t("Open Passport")} <ExternalLink className="h-3 w-3" />
                         </Button>
                       </Link>
                     </div>

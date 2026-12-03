@@ -47,7 +47,7 @@ const STATUS_BADGE: Record<string, string> = {
 
 export default function FarmerDashboardPage() {
   const { data: session, status } = useSession()
-  const { t } = useLanguage()
+  const { t, locale } = useLanguage()
 
   const role = session?.user?.role
   const isSeller = role === "FARMER" || role === "ARTISAN" || role === "ADMIN"
@@ -73,7 +73,7 @@ export default function FarmerDashboardPage() {
         mutate()
       }
     } catch {
-      toast.error("Could not update notification")
+      toast.error(t("Could not update notification"))
     }
   }
 
@@ -95,22 +95,18 @@ export default function FarmerDashboardPage() {
               <Store className="h-7 w-7" />
             </div>
             <CardTitle className="text-2xl font-bold text-[#354024]">
-              Sell Directly on DirectRoots 2.1
-            </CardTitle>
+              {t("Sell Directly on DirectRoots 2.1")} </CardTitle>
             <CardDescription className="max-w-xl mx-auto">
-              Join Karnataka&apos;s direct-to-consumer farm &amp; artisan marketplace. Zero middlemen, 100% transparent pricing control, and route-optimized deliveries.
-            </CardDescription>
+              {t("Join Karnataka's direct-to-consumer farm & artisan marketplace. Zero middlemen, 100% transparent pricing control, and route-optimized deliveries.")} </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col sm:flex-row justify-center gap-3 pb-8">
             <Link href="/login">
               <Button className="w-full sm:w-auto bg-[#6B8E23] hover:bg-[#58761c] text-white px-6">
-                Sign In to Your Account
-              </Button>
+                {t("Sign In to Your Account")} </Button>
             </Link>
             <Link href="/register">
               <Button variant="outline" className="w-full sm:w-auto border-[#6B8E23] text-[#354024]">
-                Create Farmer / Artisan Account
-              </Button>
+                {t("Create Farmer / Artisan Account")} </Button>
             </Link>
           </CardContent>
         </Card>
@@ -134,7 +130,7 @@ export default function FarmerDashboardPage() {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center px-4">
         <Loader2 className="h-9 w-9 animate-spin text-[#6B8E23] mb-3" />
-        <p className="text-sm text-muted-foreground">Loading verified business metrics...</p>
+        <p className="text-sm text-muted-foreground">{t("Loading verified business metrics...")}</p>
       </div>
     )
   }
@@ -143,11 +139,10 @@ export default function FarmerDashboardPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-center">
         <AlertTriangle className="mx-auto h-10 w-10 text-amber-500 mb-3" />
-        <h2 className="text-lg font-bold text-[#354024]">Unable to load dashboard metrics</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Please refresh to reconnect to the database.</p>
+        <h2 className="text-lg font-bold text-[#354024]">{t("Unable to load dashboard metrics")}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t("Please refresh to reconnect to the database.")}</p>
         <Button onClick={() => mutate()} className="mt-4 bg-[#6B8E23] hover:bg-[#58761c] text-white">
-          Retry
-        </Button>
+          {t("Retry")} </Button>
       </div>
     )
   }
@@ -176,28 +171,24 @@ export default function FarmerDashboardPage() {
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[#E5D7C4]/80">
-              {t("Welcome back")} • {profile.role} BUSINESS OVERVIEW
-            </p>
+              {t("Welcome back")} • {t(profile.role)} {t("BUSINESS OVERVIEW")} </p>
             <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white tracking-tight">
               {profile.farmName}
             </h1>
             <p className="mt-1 text-sm text-[#E5D7C4]/90">
-              Zero platform commission • 100% farmer price control • Real-time PostgreSQL order &amp; inventory tracking
-            </p>
+              {t("Zero platform commission • 100% farmer price control • Real-time PostgreSQL order & inventory tracking")} </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Link href={`/producers/${profile.id}`}>
               <Button size="sm" className="bg-[#E5D7C4] hover:bg-white text-[#354024] font-semibold gap-1.5">
                 <Store className="h-4 w-4" />
-                View Storefront
-              </Button>
+                {t("View Storefront")} </Button>
             </Link>
             <Link href="/farmer/insights">
               <Button size="sm" className="bg-[#6B8E23] hover:bg-[#58761c] text-white gap-1.5">
                 <Sparkles className="h-4 w-4" />
-                AI Business Insights
-              </Button>
+                {t("AI Business Insights")} </Button>
             </Link>
           </div>
         </div>
@@ -208,12 +199,10 @@ export default function FarmerDashboardPage() {
             <div className="flex items-center gap-2">
               <MapPin className="h-4 w-4 shrink-0 text-amber-200" />
               <span>
-                Your exact farm GPS coordinates are not yet confirmed. Customers within 50 km find you accurately once set on your profile map.
-              </span>
+                {t("Your exact farm GPS coordinates are not yet confirmed. Customers within 50 km find you accurately once set on your profile map.")} </span>
             </div>
             <Link href="/profile" className="shrink-0 font-semibold text-white underline underline-offset-2">
-              Confirm Location
-            </Link>
+              {t("Confirm Location")} </Link>
           </div>
         )}
       </div>
@@ -223,16 +212,15 @@ export default function FarmerDashboardPage() {
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Total Sales (Active)
-            </CardTitle>
+              {t("Total Sales (Active)")} </CardTitle>
             <IndianRupee className="h-4 w-4 text-[#6B8E23]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-[#354024] dark:text-foreground">
-              ₹{kpis.totalSales.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+              ₹{kpis.totalSales.toLocaleString(locale, { minimumFractionDigits: 2 })}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Settled: <span className="font-semibold text-emerald-700">₹{kpis.settledEarnings.toLocaleString("en-IN")}</span> • Pending: ₹{kpis.pendingSettlement.toLocaleString("en-IN")}
+              {t("Settled:")} <span className="font-semibold text-emerald-700">₹{kpis.settledEarnings.toLocaleString(locale)}</span> {t("• Pending: ₹")}{kpis.pendingSettlement.toLocaleString(locale)}
             </p>
           </CardContent>
         </Card>
@@ -240,17 +228,16 @@ export default function FarmerDashboardPage() {
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Today&apos;s &amp; Monthly Earnings
-            </CardTitle>
+              {t("Today's & Monthly Earnings")} </CardTitle>
             <TrendingUp className="h-4 w-4 text-[#6B8E23]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-[#354024] dark:text-foreground">
-              ₹{kpis.monthlyEarnings.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-              <span className="ml-1.5 text-xs font-normal text-muted-foreground">/ mo</span>
+              ₹{kpis.monthlyEarnings.toLocaleString(locale, { minimumFractionDigits: 2 })}
+              <span className="ml-1.5 text-xs font-normal text-muted-foreground">{t("/ mo")}</span>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Today: <span className="font-semibold text-[#354024]">₹{kpis.todayEarnings.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</span> • 7d: ₹{kpis.weeklyEarnings.toLocaleString("en-IN")}
+              {t("Today:")} <span className="font-semibold text-[#354024]">₹{kpis.todayEarnings.toLocaleString(locale, { minimumFractionDigits: 2 })}</span> • {t("7d:")} ₹{kpis.weeklyEarnings.toLocaleString(locale)}
             </p>
           </CardContent>
         </Card>
@@ -258,22 +245,21 @@ export default function FarmerDashboardPage() {
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Catalog &amp; Stock Health
-            </CardTitle>
+              {t("Catalog & Stock Health")} </CardTitle>
             <Package className="h-4 w-4 text-[#6B8E23]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-[#354024] dark:text-foreground">
-              {kpis.activeProducts} <span className="text-sm font-normal text-muted-foreground">/ {kpis.totalProducts} Active</span>
+              {kpis.activeProducts} <span className="text-sm font-normal text-muted-foreground">/ {kpis.totalProducts} {t("Active")}</span>
             </div>
             <p className="mt-1 text-xs">
               {kpis.lowStockProducts > 0 ? (
-                <span className="font-semibold text-amber-700">{kpis.lowStockProducts} low-stock (&le;5 units)</span>
+                <span className="font-semibold text-amber-700">{kpis.lowStockProducts} {t("low-stock (≤5 units)")}</span>
               ) : (
-                <span className="text-emerald-700 font-medium">All active stock levels healthy</span>
+                <span className="text-emerald-700 font-medium">{t("All active stock levels healthy")}</span>
               )}
               {kpis.inactiveProducts > 0 && (
-                <span className="text-muted-foreground"> • {kpis.inactiveProducts} inactive</span>
+                <span className="text-muted-foreground"> • {kpis.inactiveProducts} {t("inactive")}</span>
               )}
             </p>
           </CardContent>
@@ -282,17 +268,15 @@ export default function FarmerDashboardPage() {
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Orders Pipeline
-            </CardTitle>
+              {t("Orders Pipeline")} </CardTitle>
             <ShoppingBag className="h-4 w-4 text-[#6B8E23]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-[#354024] dark:text-foreground">
-              {kpis.pendingOrders} <span className="text-sm font-normal text-muted-foreground">Pending</span>
+              {kpis.pendingOrders} <span className="text-sm font-normal text-muted-foreground">{t("Pending")}</span>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              <span className="font-semibold text-emerald-700">{kpis.completedOrders} Completed</span> • {kpis.preparingOrders + kpis.outForDeliveryOrders} In Progress
-            </p>
+              <span className="font-semibold text-emerald-700">{kpis.completedOrders} {t("Completed")}</span> • {kpis.preparingOrders + kpis.outForDeliveryOrders} {t("In Progress")} </p>
           </CardContent>
         </Card>
       </div>
@@ -300,7 +284,7 @@ export default function FarmerDashboardPage() {
       {/* Quick Actions Strip */}
       <Card className="border-[#E5D7C4] shadow-xs">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-bold text-[#354024]">Quick Business Actions</CardTitle>
+          <CardTitle className="text-sm font-bold text-[#354024]">{t("Quick Business Actions")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8">
@@ -313,7 +297,7 @@ export default function FarmerDashboardPage() {
                   className={`flex flex-col items-center justify-center gap-1.5 rounded-xl px-3 py-3 text-center text-xs font-semibold transition-colors ${act.tone}`}
                 >
                   <Icon className="h-4 w-4" />
-                  <span className="leading-tight">{act.label}</span>
+                  <span className="leading-tight">{t(act.label)}</span>
                 </Link>
               )
             })}
@@ -327,12 +311,12 @@ export default function FarmerDashboardPage() {
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <div>
-              <CardTitle className="text-base font-bold text-[#354024]">Recent Customer Orders</CardTitle>
-              <CardDescription className="text-xs">Live orders requiring preparation or delivery</CardDescription>
+              <CardTitle className="text-base font-bold text-[#354024]">{t("Recent Customer Orders")}</CardTitle>
+              <CardDescription className="text-xs">{t("Live orders requiring preparation or delivery")}</CardDescription>
             </div>
             <Link href="/farmer/orders">
               <Button variant="ghost" size="sm" className="text-xs text-[#6B8E23] hover:text-[#354024] gap-1">
-                All Orders <ArrowRight className="h-3.5 w-3.5" />
+                {t("All Orders")} <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </Link>
           </CardHeader>
@@ -340,10 +324,9 @@ export default function FarmerDashboardPage() {
             {recentOrders.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#E5D7C4] py-10 text-center">
                 <ShoppingBag className="mx-auto h-8 w-8 text-muted-foreground/50 mb-2" />
-                <p className="text-sm font-medium text-muted-foreground">No customer orders yet</p>
+                <p className="text-sm font-medium text-muted-foreground">{t("No customer orders yet")}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  List fresh produce or artisan crafts so local customers can order.
-                </p>
+                  {t("List fresh produce or artisan crafts so local customers can order.")} </p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -354,7 +337,7 @@ export default function FarmerDashboardPage() {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-[#354024]">Order #{ord.orderId}</span>
+                        <span className="text-sm font-bold text-[#354024]">{t("Order #")}{ord.orderId}</span>
                         <span
                           className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                             STATUS_BADGE[ord.status] || "bg-muted text-muted-foreground"
@@ -367,7 +350,7 @@ export default function FarmerDashboardPage() {
                         {ord.customerName} • {ord.items.map((it) => `${it.productName} × ${it.quantity}`).join(", ")}
                       </p>
                       <p className="text-[11px] text-muted-foreground">
-                        {new Date(ord.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })} • {ord.deliveryType === "PICKUP_POINT" ? `Pickup (${ord.pickupPointName || "Hub"})` : "Home Delivery"}
+                        {new Date(ord.createdAt).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" })} • {ord.deliveryType === "PICKUP_POINT" ? `Pickup (${ord.pickupPointName || "Hub"})` : t("Home Delivery")}
                       </p>
                     </div>
                     <div className="text-left sm:text-right shrink-0">
@@ -387,12 +370,12 @@ export default function FarmerDashboardPage() {
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <div>
-              <CardTitle className="text-base font-bold text-[#354024]">Recent Sales &amp; Settlements</CardTitle>
-              <CardDescription className="text-xs">Verified direct-to-farm revenue ledger</CardDescription>
+              <CardTitle className="text-base font-bold text-[#354024]">{t("Recent Sales & Settlements")}</CardTitle>
+              <CardDescription className="text-xs">{t("Verified direct-to-farm revenue ledger")}</CardDescription>
             </div>
             <Link href="/farmer/earnings">
               <Button variant="ghost" size="sm" className="text-xs text-[#6B8E23] hover:text-[#354024] gap-1">
-                Full Ledger <ArrowRight className="h-3.5 w-3.5" />
+                {t("Full Ledger")} <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </Link>
           </CardHeader>
@@ -400,10 +383,9 @@ export default function FarmerDashboardPage() {
             {recentSales.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#E5D7C4] py-10 text-center">
                 <IndianRupee className="mx-auto h-8 w-8 text-muted-foreground/50 mb-2" />
-                <p className="text-sm font-medium text-muted-foreground">No completed or active sales yet</p>
+                <p className="text-sm font-medium text-muted-foreground">{t("No completed or active sales yet")}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Sales settlements appear here automatically when customers check out.
-                </p>
+                  {t("Sales settlements appear here automatically when customers check out.")} </p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -418,19 +400,16 @@ export default function FarmerDashboardPage() {
                         {sale.items.length > 1 ? ` +${sale.items.length - 1} more` : ""}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {sale.itemCount} unit(s) • Net 100% yours (₹0 platform fee)
-                      </p>
+                        {sale.itemCount}  {t("unit(s) • Net 100% yours (₹0 platform fee)")} </p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-sm font-bold text-[#354024]">₹{sale.farmerSubtotal.toFixed(2)}</p>
                       {sale.settlementStatus === "SETTLED" ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-                          <CheckCircle2 className="h-3 w-3" /> Settled
-                        </span>
+                          <CheckCircle2 className="h-3 w-3" />  {t("Settled")} </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700">
-                          <Clock className="h-3 w-3" /> Pending Settlement
-                        </span>
+                          <Clock className="h-3 w-3" />  {t("Pending Settlement")} </span>
                       )}
                     </div>
                   </div>
@@ -448,19 +427,16 @@ export default function FarmerDashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <CardTitle className="text-sm font-bold text-[#354024] flex items-center gap-2">
               <Bell className="h-4 w-4 text-[#6B8E23]" />
-              Important Notifications
-            </CardTitle>
+              {t("Important Notifications")} </CardTitle>
             {kpis.unreadNotificationsCount > 0 && (
               <span className="rounded-full bg-[#6B8E23] px-2 py-0.5 text-[10px] font-bold text-white">
-                {kpis.unreadNotificationsCount} Unread
-              </span>
+                {kpis.unreadNotificationsCount} {t("Unread")} </span>
             )}
           </CardHeader>
           <CardContent>
             {recentNotifications.length === 0 ? (
               <p className="py-6 text-center text-xs text-muted-foreground">
-                No notifications at this time.
-              </p>
+                {t("No notifications at this time.")} </p>
             ) : (
               <div className="space-y-2.5">
                 {recentNotifications.slice(0, 4).map((n) => (
@@ -478,8 +454,7 @@ export default function FarmerDashboardPage() {
                           onClick={() => handleMarkNotificationRead(n.id)}
                           className="text-[10px] font-semibold text-[#6B8E23] hover:underline shrink-0"
                         >
-                          Mark read
-                        </button>
+                           {t("Mark read")} </button>
                       )}
                     </div>
                     <p className="mt-1 text-muted-foreground line-clamp-2">{n.message}</p>
@@ -495,18 +470,15 @@ export default function FarmerDashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <CardTitle className="text-sm font-bold text-[#354024] flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-600" />
-              Low-Stock Alerts
-            </CardTitle>
+              {t("Low-Stock Alerts")} </CardTitle>
             <Link href="/farmer/inventory" className="text-xs font-semibold text-[#6B8E23] hover:underline">
-              Manage Inventory
-            </Link>
+              {t("Manage Inventory")} </Link>
           </CardHeader>
           <CardContent>
             {lowStockList.length === 0 ? (
               <div className="py-6 text-center text-xs text-muted-foreground">
                 <CheckCircle2 className="mx-auto h-6 w-6 text-emerald-600 mb-1.5" />
-                No products are critically low (&le;5 units).
-              </div>
+                {t("No products are critically low (≤5 units).")} </div>
             ) : (
               <div className="space-y-2.5">
                 {lowStockList.slice(0, 5).map((item) => (
@@ -520,8 +492,7 @@ export default function FarmerDashboardPage() {
                     </div>
                     <div className="text-right shrink-0">
                       <span className="font-bold text-amber-800">
-                        {item.stock} {item.unit} left
-                      </span>
+                        {item.stock} {item.unit}  {t("left")} </span>
                     </div>
                   </div>
                 ))}
@@ -535,17 +506,14 @@ export default function FarmerDashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <CardTitle className="text-sm font-bold text-[#354024] flex items-center gap-2">
               <CalendarDays className="h-4 w-4 text-[#6B8E23]" />
-              Crop Schedule Tasks
-            </CardTitle>
+              {t("Crop Schedule Tasks")} </CardTitle>
             <Link href="/farmer/crop-calendar" className="text-xs font-semibold text-[#6B8E23] hover:underline">
-              Open Calendar
-            </Link>
+              {t("Open Calendar")} </Link>
           </CardHeader>
           <CardContent>
             {upcomingCropTasks.length === 0 ? (
               <div className="py-6 text-center text-xs text-muted-foreground">
-                No upcoming crop activities scheduled. Add your active crops in Crop Calendar.
-              </div>
+                {t("No upcoming crop activities scheduled. Add your active crops in Crop Calendar.")} </div>
             ) : (
               <div className="space-y-2.5">
                 {upcomingCropTasks.map((task) => (
@@ -567,8 +535,8 @@ export default function FarmerDashboardPage() {
                         }`}
                       >
                         {task.isOverdue
-                          ? "Overdue"
-                          : new Date(task.dueDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
+                          ? t("Overdue")
+                          : new Date(task.dueDate).toLocaleDateString(locale, { day: "2-digit", month: "short" })}
                       </span>
                     </div>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">

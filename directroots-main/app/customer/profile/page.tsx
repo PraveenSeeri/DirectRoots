@@ -33,6 +33,7 @@ const fetcher = (url: string) =>
   })
 
 export default function CustomerProfilePage() {
+  const { t } = useLanguage()
   const { update: updateSession } = useSession()
   const { setLanguage } = useLanguage()
   const { data, isLoading, mutate } = useSWR<ProfileResponse>("/api/customer/profile", fetcher)
@@ -71,7 +72,7 @@ export default function CustomerProfilePage() {
       const payload = await res.json()
       if (!res.ok) throw new Error(payload.error || "Upload failed")
       setProfileImage(payload.url)
-      toast.success("Profile picture uploaded.")
+      toast.success(t("Profile picture uploaded."))
       await mutate()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not upload image.")
@@ -95,7 +96,7 @@ export default function CustomerProfilePage() {
       setDraft({})
       await updateSession({ name: payload.profile.name, email: payload.profile.email })
       await mutate()
-      toast.success("Profile updated successfully.")
+      toast.success(t("Profile updated successfully."))
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Update failed.")
     } finally {
@@ -107,27 +108,24 @@ export default function CustomerProfilePage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center gap-2 text-[#5e6b54]">
         <Loader2 className="h-5 w-5 animate-spin text-[#6B8E23]" />
-        Loading profile...
-      </div>
+        {t("Loading profile...")} </div>
     )
   }
 
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-2xl font-bold text-[#1D2816]">My Profile</h1>
+        <h1 className="text-2xl font-bold text-[#1D2816]">{t("My Profile")}</h1>
         <p className="text-sm text-[#5e6b54]">
-          Manage your personal identity, contact number, avatar, and default language.
-        </p>
+          {t("Manage your personal identity, contact number, avatar, and default language.")} </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="border-[#E5D7C4] bg-white lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <User className="h-4 w-4 text-[#6B8E23]" /> Personal Information
-            </CardTitle>
-            <CardDescription>Updated details apply across orders, notifications, and checkout.</CardDescription>
+              <User className="h-4 w-4 text-[#6B8E23]" /> {t("Personal Information")} </CardTitle>
+            <CardDescription>{t("Updated details apply across orders, notifications, and checkout.")}</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -147,8 +145,7 @@ export default function CustomerProfilePage() {
                 )}
                 <div className="space-y-1.5 flex-1 min-w-[200px]">
                   <Label htmlFor="profile-image-url" className="text-xs font-semibold">
-                    Profile Picture URL (HTTPS)
-                  </Label>
+                    {t("Profile Picture URL (HTTPS)")} </Label>
                   <div className="flex gap-2">
                     <Input
                       id="profile-image-url"
@@ -162,8 +159,7 @@ export default function CustomerProfilePage() {
                     {data?.avatarUploadConfigured && (
                       <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E5D7C4] bg-[#F8F5F0] px-3 text-xs font-semibold text-[#354024] hover:bg-[#eaf3e9]">
                         {uploadingAvatar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
-                        Upload
-                        <input
+                        {t("Upload")} <input
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
                           onChange={handleAvatarUpload}
@@ -177,7 +173,7 @@ export default function CustomerProfilePage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="cust-name">Full Name</Label>
+                  <Label htmlFor="cust-name">{t("Full Name")}</Label>
                   <Input
                     id="cust-name"
                     name="name"
@@ -189,7 +185,7 @@ export default function CustomerProfilePage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="cust-email">Email Address</Label>
+                  <Label htmlFor="cust-email">{t("Email Address")}</Label>
                   <Input
                     id="cust-email"
                     name="email"
@@ -205,7 +201,7 @@ export default function CustomerProfilePage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="cust-phone">Mobile Number (10 digits)</Label>
+                  <Label htmlFor="cust-phone">{t("Mobile Number (10 digits)")}</Label>
                   <Input
                     id="cust-phone"
                     name="phone"
@@ -220,7 +216,7 @@ export default function CustomerProfilePage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="cust-lang">Preferred Language</Label>
+                  <Label htmlFor="cust-lang">{t("Preferred Language")}</Label>
                   <select
                     id="cust-lang"
                     name="preferredLanguage"
@@ -228,8 +224,8 @@ export default function CustomerProfilePage() {
                     onChange={(e) => setPreferredLanguage(e.target.value === "kn" ? "kn" : "en")}
                     className="flex h-9 w-full rounded-md border border-[#E5D7C4] bg-white px-3 py-1 text-sm"
                   >
-                    <option value="en">English (EN)</option>
-                    <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                    <option value="en">{t("English (EN)")}</option>
+                    <option value="kn">{t("ಕನ್ನಡ (Kannada)")}</option>
                   </select>
                 </div>
               </div>
@@ -241,8 +237,7 @@ export default function CustomerProfilePage() {
                   className="gap-2 bg-[#6B8E23] hover:bg-[#57751c] text-white"
                 >
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                  Save Profile
-                </Button>
+                  {t("Save Profile")} </Button>
               </div>
             </form>
           </CardContent>
@@ -252,22 +247,19 @@ export default function CustomerProfilePage() {
         <div className="space-y-4">
           <Card className="border-[#E5D7C4] bg-white">
             <CardContent className="p-4 space-y-3 text-sm">
-              <p className="font-bold text-[#354024]">Account Shortcuts</p>
+              <p className="font-bold text-[#354024]">{t("Account Shortcuts")}</p>
               <Link href="/customer/addresses" className="flex items-center gap-2 text-[#5e6b54] hover:text-[#6B8E23]">
-                <MapPin className="h-4 w-4 text-[#6B8E23]" /> Saved Delivery Addresses
-              </Link>
+                <MapPin className="h-4 w-4 text-[#6B8E23]" /> {t("Saved Delivery Addresses")} </Link>
               <Link href="/customer/security" className="flex items-center gap-2 text-[#5e6b54] hover:text-[#6B8E23]">
-                <ShieldCheck className="h-4 w-4 text-[#6B8E23]" /> Password &amp; Security
-              </Link>
+                <ShieldCheck className="h-4 w-4 text-[#6B8E23]" /> {t("Password & Security")} </Link>
               <Link href="/customer/preferences" className="flex items-center gap-2 text-[#5e6b54] hover:text-[#6B8E23]">
-                <SlidersHorizontal className="h-4 w-4 text-[#6B8E23]" /> Shopping &amp; Alert Preferences
-              </Link>
+                <SlidersHorizontal className="h-4 w-4 text-[#6B8E23]" /> {t("Shopping & Alert Preferences")} </Link>
             </CardContent>
           </Card>
 
           <Card className="border-[#E5D7C4] bg-[#FDFBF7]">
             <CardContent className="p-4 space-y-1 text-xs text-[#5e6b54]">
-              <p className="font-semibold text-[#354024]">Active Location Summary</p>
+              <p className="font-semibold text-[#354024]">{t("Active Location Summary")}</p>
               <p>{data?.profile.address || "No default delivery address configured yet."}</p>
             </CardContent>
           </Card>

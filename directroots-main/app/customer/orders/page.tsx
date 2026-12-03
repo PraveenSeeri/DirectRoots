@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/lib/LanguageContext"
 
 interface OrderPayment {
   id: number
@@ -150,6 +151,7 @@ function getPaymentStatusLabel(order: OrderListItem) {
 }
 
 function CustomerOrdersContent() {
+  const { t, locale } = useLanguage()
   const searchParams = useSearchParams()
   const router = useRouter()
   const { data: session } = useSession()
@@ -221,7 +223,7 @@ function CustomerOrdersContent() {
       })
       const payload = await res.json()
       if (!res.ok) throw new Error(payload.error || "Could not select COD.")
-      toast.success("Cash on Delivery selected.")
+      toast.success(t("Cash on Delivery selected."))
       await mutate()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Action failed.")
@@ -285,8 +287,7 @@ function CustomerOrdersContent() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center gap-2 text-[#5e6b54]">
         <Loader2 className="h-5 w-5 animate-spin text-[#6B8E23]" />
-        Loading your order history...
-      </div>
+        {t("Loading your order history...")} </div>
     )
   }
 
@@ -295,8 +296,8 @@ function CustomerOrdersContent() {
       <Card className="border-rose-200 bg-white">
         <CardContent className="p-8 text-center space-y-3">
           <AlertTriangle className="mx-auto h-8 w-8 text-rose-500" />
-          <p className="font-semibold text-[#1D2816]">Failed to load orders</p>
-          <Button onClick={() => mutate()} variant="outline">Retry</Button>
+          <p className="font-semibold text-[#1D2816]">{t("Failed to load orders")}</p>
+          <Button onClick={() => mutate()} variant="outline">{t("Retry")}</Button>
         </CardContent>
       </Card>
     )
@@ -306,14 +307,13 @@ function CustomerOrdersContent() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#1D2816]">My Orders & Delivery Tracking</h1>
+          <h1 className="text-2xl font-bold text-[#1D2816]">{t("My Orders & Delivery Tracking")}</h1>
           <p className="text-sm text-[#5e6b54]">
-            Manage placed orders, download invoices, reorder staples, or cancel eligible pending orders.
-          </p>
+            {t("Manage placed orders, download invoices, reorder staples, or cancel eligible pending orders.")} </p>
         </div>
         <Link href="/marketplace">
           <Button className="gap-2 bg-[#6B8E23] hover:bg-[#57751c] text-white">
-            Continue Shopping <ArrowRight className="h-4 w-4" />
+            {t("Continue Shopping")} <ArrowRight className="h-4 w-4" />
           </Button>
         </Link>
       </div>
@@ -342,14 +342,14 @@ function CustomerOrdersContent() {
         <Card className="border-dashed border-[#d7c6b0] bg-white">
           <CardContent className="p-10 text-center space-y-3">
             <ShoppingBag className="mx-auto h-10 w-10 text-[#6B8E23]" />
-            <h2 className="text-lg font-bold text-[#1D2816]">No orders match this filter</h2>
+            <h2 className="text-lg font-bold text-[#1D2816]">{t("No orders match this filter")}</h2>
             <p className="text-sm text-[#5e6b54]">
               {orders.length === 0
-                ? "You haven't placed any farm orders yet."
-                : "Switch tabs above to view other order statuses."}
+                ? t("You haven't placed any farm orders yet.")
+                : t("Switch tabs above to view other order statuses.")}
             </p>
             <Link href="/marketplace">
-              <Button className="bg-[#6B8E23] hover:bg-[#57751c] text-white mt-2">Browse Products</Button>
+              <Button className="bg-[#6B8E23] hover:bg-[#57751c] text-white mt-2">{t("Browse Products")}</Button>
             </Link>
           </CardContent>
         </Card>
@@ -367,7 +367,7 @@ function CustomerOrdersContent() {
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F0EAE0] pb-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-[#1D2816] text-base">Order #{order.id}</span>
+                        <span className="font-bold text-[#1D2816] text-base">{t("Order #")}{order.id}</span>
                         <span
                           className={cn(
                             "rounded-full px-2.5 py-0.5 text-xs font-semibold",
@@ -381,15 +381,15 @@ function CustomerOrdersContent() {
                         </span>
                       </div>
                       <p className="text-xs text-[#5e6b54]">
-                        Placed {new Date(order.createdAt).toLocaleString("en-IN")} ·{" "}
+                         {t("Placed")} {new Date(order.createdAt).toLocaleString(locale)} ·{" "}
                         {order.deliveryType === "PICKUP_POINT"
                           ? `Smart Pickup: ${order.pickupPoint?.name || "Community Hub"}`
-                          : "Home Delivery"}
+                          : t("Home Delivery")}
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="text-lg font-bold text-[#354024]">₹{order.total.toFixed(2)}</p>
-                      <p className="text-[11px] text-[#5e6b54]">{order.items.length} line item(s)</p>
+                      <p className="text-[11px] text-[#5e6b54]">{order.items.length}  {t("line item(s)")}</p>
                     </div>
                   </div>
 
@@ -427,13 +427,11 @@ function CustomerOrdersContent() {
                           setSelectedOrderId(order.id)
                         }}
                       >
-                        <Eye className="h-3.5 w-3.5" /> Details
-                      </Button>
+                        <Eye className="h-3.5 w-3.5" />  {t("Details")} </Button>
 
                       <Link href={`/customer/orders/${order.id}/track`}>
                         <Button size="sm" variant="outline" className="gap-1.5 border-[#6B8E23] text-[#354024]">
-                          <Truck className="h-3.5 w-3.5" /> Track
-                        </Button>
+                          <Truck className="h-3.5 w-3.5" />  {t("Track")} </Button>
                       </Link>
 
                       <Button
@@ -445,8 +443,7 @@ function CustomerOrdersContent() {
                           setSelectedOrderId(order.id)
                         }}
                       >
-                        <FileText className="h-3.5 w-3.5" /> Invoice
-                      </Button>
+                        <FileText className="h-3.5 w-3.5" />  {t("Invoice")} </Button>
 
                       <Button
                         size="sm"
@@ -460,14 +457,12 @@ function CustomerOrdersContent() {
                         ) : (
                           <RotateCcw className="h-3.5 w-3.5" />
                         )}
-                        Reorder
-                      </Button>
+                         {t("Reorder")} </Button>
 
                       {order.status === "DELIVERED" && (
                         <Link href="/customer/reviews">
                           <Button size="sm" className="gap-1.5 bg-[#6B8E23] hover:bg-[#57751c] text-white">
-                            <Star className="h-3.5 w-3.5" /> Write Review
-                          </Button>
+                            <Star className="h-3.5 w-3.5" />  {t("Write Review")} </Button>
                         </Link>
                       )}
                     </div>
@@ -481,8 +476,7 @@ function CustomerOrdersContent() {
                             onClick={() => handlePayOnline(order.id)}
                             className="gap-1.5 bg-[#354024] hover:bg-[#273019] text-white"
                           >
-                            <CreditCard className="h-3.5 w-3.5" /> Pay Online
-                          </Button>
+                            <CreditCard className="h-3.5 w-3.5" />  {t("Pay Online")} </Button>
                           <Button
                             size="sm"
                             variant="outline"
@@ -490,8 +484,7 @@ function CustomerOrdersContent() {
                             onClick={() => handleChooseCod(order.id)}
                             className="gap-1.5 border-[#E5D7C4]"
                           >
-                            <Banknote className="h-3.5 w-3.5" /> Cash on Delivery
-                          </Button>
+                            <Banknote className="h-3.5 w-3.5" />  {t("Cash on Delivery")} </Button>
                         </>
                       )}
 
@@ -502,8 +495,7 @@ function CustomerOrdersContent() {
                           onClick={() => setCancelTarget(order)}
                           className="gap-1.5 border-rose-200 text-rose-700 hover:bg-rose-50"
                         >
-                          <XCircle className="h-3.5 w-3.5" /> Cancel Order
-                        </Button>
+                          <XCircle className="h-3.5 w-3.5" />  {t("Cancel Order")} </Button>
                       )}
                     </div>
                   </div>
@@ -518,15 +510,13 @@ function CustomerOrdersContent() {
       <Dialog open={Boolean(cancelTarget)} onOpenChange={(open) => !open && setCancelTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Cancel Order #{cancelTarget?.id}?</DialogTitle>
+            <DialogTitle>{t("Cancel Order #")}{cancelTarget?.id}?</DialogTitle>
             <DialogDescription>
-              Pending orders can be cancelled immediately. Reserved inventory will be returned to the farm, and any captured online payment will enter the refund queue.
-            </DialogDescription>
+              {t("Pending orders can be cancelled immediately. Reserved inventory will be returned to the farm, and any captured online payment will enter the refund queue.")} </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCancelTarget(null)} disabled={isCancelling}>
-              Keep Order
-            </Button>
+              {t("Keep Order")} </Button>
             <Button
               variant="destructive"
               onClick={handleCancelOrder}
@@ -534,8 +524,7 @@ function CustomerOrdersContent() {
               className="gap-2"
             >
               {isCancelling && <Loader2 className="h-4 w-4 animate-spin" />}
-              Confirm Cancellation
-            </Button>
+              {t("Confirm Cancellation")} </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -549,27 +538,25 @@ function CustomerOrdersContent() {
               {invoiceMode ? `Invoice — Order #${selectedOrderId}` : `Order #${selectedOrderId} Details`}
             </DialogTitle>
             <DialogDescription>
-              Historical purchase prices and delivery snapshots are preserved exactly as recorded at checkout.
-            </DialogDescription>
+              {t("Historical purchase prices and delivery snapshots are preserved exactly as recorded at checkout.")} </DialogDescription>
           </DialogHeader>
 
           {detailLoading || !detailData ? (
             <div className="flex items-center justify-center py-10 gap-2 text-sm text-[#5e6b54]">
               <Loader2 className="h-4 w-4 animate-spin text-[#6B8E23]" />
-              Loading order snapshot...
-            </div>
+              {t("Loading order snapshot...")} </div>
           ) : (
             <div className="space-y-4 text-sm">
               <div className="grid gap-3 rounded-xl bg-[#F8F5F0] p-4 sm:grid-cols-2">
                 <div>
-                  <p className="text-xs font-semibold text-[#5e6b54] uppercase">Order Status</p>
+                  <p className="text-xs font-semibold text-[#5e6b54] uppercase">{t("Order Status")}</p>
                   <p className="font-bold text-[#1D2816]">{detailData.order.status.replace(/_/g, " ")}</p>
                   <p className="text-xs text-[#5e6b54] mt-1">
-                    Placed {new Date(detailData.order.createdAt).toLocaleString("en-IN")}
+                    {t("Placed")} {new Date(detailData.order.createdAt).toLocaleString(locale)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-[#5e6b54] uppercase">Delivery Snapshot</p>
+                  <p className="text-xs font-semibold text-[#5e6b54] uppercase">{t("Delivery Snapshot")}</p>
                   <p className="font-medium text-[#1D2816]">
                     {detailData.order.deliveryType === "PICKUP_POINT"
                       ? `${detailData.order.pickupPoint?.name} — ${detailData.order.pickupPoint?.address}`
@@ -582,11 +569,11 @@ function CustomerOrdersContent() {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-[#F8F5F0] text-[#354024]">
                     <tr>
-                      <th className="p-3">Item</th>
-                      <th className="p-3">Producer</th>
-                      <th className="p-3 text-right">Qty</th>
-                      <th className="p-3 text-right">Price</th>
-                      <th className="p-3 text-right">Total</th>
+                      <th className="p-3">{t("Item")}</th>
+                      <th className="p-3">{t("Producer")}</th>
+                      <th className="p-3 text-right">{t("Qty")}</th>
+                      <th className="p-3 text-right">{t("Price")}</th>
+                      <th className="p-3 text-right">{t("Total")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -611,26 +598,26 @@ function CustomerOrdersContent() {
 
               <div className="space-y-1.5 border-t border-[#E5D7C4] pt-3 text-sm">
                 <div className="flex justify-between text-[#5e6b54]">
-                  <span>Items Subtotal</span>
+                  <span>{t("Items Subtotal")}</span>
                   <span>₹{detailData.order.itemsSubtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-[#5e6b54]">
-                  <span>Delivery Charges</span>
+                  <span>{t("Delivery Charges")}</span>
                   <span>
                     {detailData.order.deliveryFee === 0
-                      ? "FREE"
+                      ? t("FREE")
                       : `₹${detailData.order.deliveryFee.toFixed(2)}`}
                   </span>
                 </div>
                 <div className="flex justify-between font-bold text-base text-[#354024] pt-1 border-t border-[#F0EAE0]">
-                  <span>Total Amount</span>
+                  <span>{t("Total Amount")}</span>
                   <span>₹{detailData.order.total.toFixed(2)}</span>
                 </div>
               </div>
 
               {detailData.order.payments.length > 0 && (
                 <div className="rounded-xl border border-[#E5D7C4] p-3 text-xs space-y-1">
-                  <p className="font-semibold text-[#354024]">Payment & Refund Status</p>
+                  <p className="font-semibold text-[#354024]">{t("Payment & Refund Status")}</p>
                   {detailData.order.payments.map((p) => (
                     <div key={p.id} className="flex flex-wrap justify-between gap-2 text-[#5e6b54]">
                       <span>
@@ -648,12 +635,10 @@ function CustomerOrdersContent() {
           <DialogFooter className="gap-2">
             {invoiceMode && (
               <Button variant="outline" onClick={() => window.print()} className="gap-2">
-                <Printer className="h-4 w-4" /> Print / Save PDF
-              </Button>
+                <Printer className="h-4 w-4" /> {t("Print / Save PDF")} </Button>
             )}
             <Button onClick={() => setSelectedOrderId(null)} className="bg-[#354024] text-white">
-              Close
-            </Button>
+              {t("Close")} </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -662,8 +647,9 @@ function CustomerOrdersContent() {
 }
 
 export default function CustomerOrdersPage() {
+  const { t } = useLanguage()
   return (
-    <Suspense fallback={<div className="py-12 text-center text-sm text-[#5e6b54]">Loading orders...</div>}>
+    <Suspense fallback={<div className="py-12 text-center text-sm text-[#5e6b54]">{t("Loading orders...")}</div>}>
       <CustomerOrdersContent />
     </Suspense>
   )

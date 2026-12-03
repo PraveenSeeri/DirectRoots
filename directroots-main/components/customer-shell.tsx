@@ -84,13 +84,14 @@ const jsonFetcher = (url: string) =>
   fetch(url).then((res) => (res.ok ? res.json() : null))
 
 function AccessDeniedBanner() {
+  const { t } = useLanguage()
   const searchParams = useSearchParams()
   const hasDenied = searchParams?.get("denied") === "farmer-access-restricted"
 
   useEffect(() => {
     if (hasDenied) {
       toast.error(
-        "Access Denied: Farmer Business Suite is restricted to registered producer accounts. You have been redirected to your Customer Dashboard.",
+        t("Access Denied: Farmer Business Suite is restricted to registered producer accounts. You have been redirected to your Customer Dashboard."),
         { id: "farmer-access-denied", duration: 6000 }
       )
     }
@@ -102,12 +103,11 @@ function AccessDeniedBanner() {
     <div className="mb-5 rounded-xl border border-rose-300 bg-rose-50 p-4 text-xs text-rose-800 flex items-start gap-3 shadow-xs">
       <ShieldAlert className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
       <div className="space-y-1">
-        <p className="font-bold text-sm text-rose-900">Access Restricted — Producer Accounts Only</p>
+        <p className="font-bold text-sm text-rose-900">{t("Access Restricted — Producer Accounts Only")}</p>
         <p>
-          The Farmer Business Dashboard and seller management tools are strictly restricted to verified farmers and artisans. You have been safely redirected to your Customer Dashboard. If you are an agricultural grower or rural artisan, apply anytime via{" "}
+          {t("The Farmer Business Dashboard and seller management tools are strictly restricted to verified farmers and artisans. You have been safely redirected to your Customer Dashboard. If you are an agricultural grower or rural artisan, apply anytime via")}{" "}
           <Link href="/customer/become-farmer" className="font-semibold underline text-rose-900 hover:text-rose-950">
-            Become a Farmer
-          </Link>.
+            {t("Become a Farmer")} </Link>.
         </p>
       </div>
     </div>
@@ -119,7 +119,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const { data: session, status } = useSession()
   const { items } = useCart()
-  const { language, setLanguage } = useLanguage()
+  const { language, setLanguage, t } = useLanguage()
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
@@ -210,7 +210,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#354024] text-[#E5D7C4] animate-pulse">
             <Leaf className="h-6 w-6" />
           </div>
-          <p className="text-sm font-medium text-[#354024]">Loading DirectRoots Customer Hub...</p>
+          <p className="text-sm font-medium text-[#354024]">{t("Loading DirectRoots Customer Hub...")}</p>
         </div>
       </div>
     )
@@ -220,7 +220,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
     <div className="space-y-1">
       {!compact && (
         <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-[#E5D7C4]/60">
-          {title}
+          {t(title)}
         </p>
       )}
       {navItems.map((item) => {
@@ -238,7 +238,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
             key={item.href + item.label}
             href={item.href}
             onClick={() => setMobileDrawerOpen(false)}
-            title={compact ? item.label : undefined}
+            title={compact ? t(item.label) : undefined}
             className={cn(
               "group flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition-colors",
               active
@@ -248,7 +248,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
           >
             <span className={cn("flex items-center gap-3 min-w-0", compact && "justify-center w-full")}>
               <Icon className="h-4 w-4 shrink-0" />
-              {!compact && <span className="truncate">{item.label}</span>}
+              {!compact && <span className="truncate">{t(item.label)}</span>}
             </span>
             {!compact && badgeValue > 0 && (
               <span
@@ -270,7 +270,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen w-full max-w-full overflow-x-clip bg-[#F8F5F0] text-[#1D2816]">
       {/* Desktop Collapsible Sidebar */}
       <aside
-        aria-label="Customer account navigation"
+        aria-label={t("Customer account navigation")}
         className={cn(
           "hidden lg:flex lg:flex-col lg:shrink-0 bg-[#354024] text-[#E5D7C4] border-r border-[#273019] transition-all duration-200 sticky top-0 h-screen",
           sidebarCollapsed ? "lg:w-20" : "lg:w-68"
@@ -284,15 +284,15 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
             </div>
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <p className="text-base font-bold tracking-tight text-white truncate">DirectRoots</p>
-                <p className="text-[11px] text-[#E5D7C4]/70 truncate">Customer Hub 2.1</p>
+                <p className="text-base font-bold tracking-tight text-white truncate">{t("DirectRoots")}</p>
+                <p className="text-[11px] text-[#E5D7C4]/70 truncate">{t("Customer Hub 2.1")}</p>
               </div>
             )}
           </Link>
           <button
             type="button"
             onClick={() => setSidebarCollapsed((c) => !c)}
-            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={sidebarCollapsed ? t("Expand sidebar") : t("Collapse sidebar")}
             className="rounded-lg p-1.5 text-[#E5D7C4]/80 hover:bg-white/10 hover:text-white"
           >
             {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
@@ -318,7 +318,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
             )}
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            {!sidebarCollapsed && <span>Logout</span>}
+            {!sidebarCollapsed && <span>{t("Logout")}</span>}
           </button>
         </div>
       </aside>
@@ -328,7 +328,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <button
             type="button"
-            aria-label="Close navigation menu"
+            aria-label={t("Close navigation menu")}
             onClick={() => setMobileDrawerOpen(false)}
             className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
           />
@@ -336,7 +336,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
             id="customer-mobile-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="Customer navigation menu"
+            aria-label={t("Customer navigation menu")}
             className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-[#354024] text-[#E5D7C4] h-full shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
@@ -345,15 +345,15 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
                   <Leaf className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-bold text-white">DirectRoots</p>
-                  <p className="text-[11px] text-[#E5D7C4]/70">Customer Account</p>
+                  <p className="font-bold text-white">{t("DirectRoots")}</p>
+                  <p className="text-[11px] text-[#E5D7C4]/70">{t("Customer Account")}</p>
                 </div>
               </div>
               <button
                 ref={closeDrawerBtnRef}
                 type="button"
                 onClick={() => setMobileDrawerOpen(false)}
-                aria-label="Close menu"
+                aria-label={t("Close menu")}
                 className="rounded-lg p-1.5 text-[#E5D7C4] hover:bg-white/10"
               >
                 <X className="h-5 w-5" />
@@ -374,7 +374,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-[#E5D7C4] hover:bg-rose-500/20"
               >
                 <LogOut className="h-4 w-4" />
-                <span>Logout</span>
+                <span>{t("Logout")}</span>
               </button>
             </div>
           </aside>
@@ -393,7 +393,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
                 size="icon"
                 aria-expanded={mobileDrawerOpen}
                 aria-controls="customer-mobile-drawer"
-                aria-label="Open customer navigation menu"
+                aria-label={t("Open customer navigation menu")}
                 onClick={() => setMobileDrawerOpen(true)}
                 className="lg:hidden border-[#E5D7C4] text-[#354024]"
               >
@@ -416,23 +416,21 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
               <div className="relative min-w-0">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <label htmlFor="customer-header-search" className="sr-only">
-                  Search farm products
-                </label>
+                  {t("Search farm products")} </label>
                 <Input
                   id="customer-header-search"
                   name="q"
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search tomatoes, millets, organic honey, dairy..."
+                  placeholder={t("Search tomatoes, millets, organic honey, dairy...")}
                   className="h-9 w-full min-w-0 bg-[#F8F5F0] pl-9 pr-20 border-[#E5D7C4] focus-visible:ring-[#6B8E23]"
                 />
                 <button
                   type="submit"
                   className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md bg-[#6B8E23] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#55731b]"
                 >
-                  Search
-                </button>
+                  {t("Search")} </button>
               </div>
             </form>
 
@@ -447,8 +445,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
                     language === "en" ? "bg-[#354024] text-white" : "text-[#354024] hover:bg-[#F8F5F0]"
                   )}
                 >
-                  EN
-                </button>
+                  EN </button>
                 <button
                   type="button"
                   onClick={() => setLanguage("kn")}
@@ -463,7 +460,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
 
               <Link
                 href="/customer/notifications"
-                aria-label="Notifications"
+                aria-label={t("Notifications")}
                 className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5D7C4] text-[#354024] hover:bg-[#F8F5F0]"
               >
                 <Bell className="h-4 w-4" />
@@ -476,7 +473,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
 
               <Link
                 href="/cart"
-                aria-label="Shopping cart"
+                aria-label={t("Shopping cart")}
                 className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5D7C4] text-[#354024] hover:bg-[#F8F5F0]"
               >
                 <ShoppingCart className="h-4 w-4" />
@@ -521,7 +518,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
 
         {/* Mobile Bottom Quick Nav */}
         <nav
-          aria-label="Quick customer mobile navigation"
+          aria-label={t("Quick customer mobile navigation")}
           className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#E5D7C4] bg-white py-2 shadow-lg md:hidden"
         >
           <Link
@@ -532,7 +529,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
             )}
           >
             <LayoutDashboard className="h-5 w-5" />
-            <span>Home</span>
+            <span>{t("Home")}</span>
           </Link>
           <Link
             href="/marketplace"
@@ -542,7 +539,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
             )}
           >
             <Store className="h-5 w-5" />
-            <span>Shop</span>
+            <span>{t("Shop")}</span>
           </Link>
           <Link
             href="/customer/orders"
@@ -552,7 +549,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
             )}
           >
             <ShoppingBag className="h-5 w-5" />
-            <span>Orders</span>
+            <span>{t("Orders")}</span>
           </Link>
           <Link
             href="/customer/ai-assistant"
@@ -562,7 +559,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
             )}
           >
             <Sparkles className="h-5 w-5" />
-            <span>AI Help</span>
+            <span>{t("AI Help")}</span>
           </Link>
           <Link
             href="/customer/profile"
@@ -572,7 +569,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
             )}
           >
             <User className="h-5 w-5" />
-            <span>Profile</span>
+            <span>{t("Profile")}</span>
           </Link>
         </nav>
       </div>

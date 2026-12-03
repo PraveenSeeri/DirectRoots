@@ -23,7 +23,9 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
+import { resolveProductImage } from "@/lib/product-image-resolver"
 import { useCart } from "@/lib/cart-context"
+import { useLanguage } from "@/lib/LanguageContext"
 import { toast } from "sonner"
 
 interface WishlistProductFarmer {
@@ -73,6 +75,7 @@ const defaultFallback = "https://images.unsplash.com/photo-1542838132-92c5330049
 export default function SmartWishlistPriceWatchPage() {
   const { data: session, status } = useSession()
   const { addToCart } = useCart()
+  const { t } = useLanguage()
 
   const { data: rawItems, isLoading, mutate } = useSWR<SmartWishlistItemData[]>(
     status === "authenticated" ? "/api/wishlist" : null,
@@ -112,7 +115,7 @@ export default function SmartWishlistPriceWatchPage() {
   const handleMoveAllToCart = async () => {
     const inStock = items.filter((i) => i.isAvailable)
     if (inStock.length === 0) {
-      toast.error("None of the items in your wishlist are currently in stock.")
+      toast.error(t("None of the items in your wishlist are currently in stock."))
       return
     }
     setMovingAll(true)
@@ -151,7 +154,7 @@ export default function SmartWishlistPriceWatchPage() {
   const handleSaveTargetPrice = async (productId: number) => {
     const val = tempTargetPrice.trim() === "" ? null : parseFloat(tempTargetPrice)
     if (val !== null && (isNaN(val) || val <= 0)) {
-      toast.error("Please enter a valid positive target price.")
+      toast.error(t("Please enter a valid positive target price."))
       return
     }
 
@@ -163,7 +166,7 @@ export default function SmartWishlistPriceWatchPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to update target price")
-      toast.success("Target price updated!")
+      toast.success(t("Target price updated!"))
       setEditingTargetId(null)
       mutate()
     } catch (err: unknown) {
@@ -180,7 +183,7 @@ export default function SmartWishlistPriceWatchPage() {
       if (data.alertsGenerated > 0) {
         toast.success(`Found ${data.alertsGenerated} new price watch alerts!`)
       } else {
-        toast.info("No new price drops or restock events found. Your watch is active.")
+        toast.info(t("No new price drops or restock events found. Your watch is active."))
       }
       mutate()
     } catch (err: unknown) {
@@ -194,7 +197,7 @@ export default function SmartWishlistPriceWatchPage() {
     return (
       <div className="container mx-auto px-4 py-16 flex flex-col items-center justify-center min-h-[60vh]">
         <Loader2 className="h-8 w-8 text-emerald-600 animate-spin mb-4" />
-        <p className="text-muted-foreground text-sm">Loading Smart Wishlist & Price Watch...</p>
+        <p className="text-muted-foreground text-sm">{t("Loading Smart Wishlist & Price Watch...")}</p>
       </div>
     )
   }
@@ -203,13 +206,18 @@ export default function SmartWishlistPriceWatchPage() {
     return (
       <div className="container mx-auto px-4 py-16 max-w-md text-center">
         <Heart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-        <h2 className="text-2xl font-bold mb-2">Sign in to track products</h2>
+        <h2 className="text-2xl font-bold mb-2">{t("Please sign in or create an account to continue shopping.")}</h2>
         <p className="text-muted-foreground text-sm mb-6">
-          Save your favorite fresh harvests, track price drops, and get restock notifications.
+          {t("Save your favorite fresh harvests, track price drops, and get restock notifications.")}
         </p>
-        <Link href="/login">
-          <Button className="w-full bg-emerald-600 hover:bg-emerald-700">Sign In</Button>
-        </Link>
+        <div className="flex flex-col gap-2.5">
+          <Link href="/login?reason=shopping&callbackUrl=%2Fwishlist">
+            <Button className="w-full bg-emerald-600 hover:bg-emerald-700">{t("Sign in")}</Button>
+          </Link>
+          <Link href="/register?reason=shopping&callbackUrl=%2Fwishlist">
+            <Button variant="outline" className="w-full">{t("Create account")}</Button>
+          </Link>
+        </div>
       </div>
     )
   }
@@ -224,11 +232,10 @@ export default function SmartWishlistPriceWatchPage() {
         <div>
           <div className="flex items-center gap-2">
             <Heart className="h-6 w-6 text-rose-500 fill-rose-500" />
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Smart Wishlist & Price Watch</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{t("Smart Wishlist & Price Watch")}</h1>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            Real-time price drop detection, target price monitoring, and restock alerts.
-          </p>
+            {t("Real-time price drop detection, target price monitoring, and restock alerts.")} </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -240,8 +247,7 @@ export default function SmartWishlistPriceWatchPage() {
             className="gap-2"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${checkingAlerts ? "animate-spin" : ""}`} />
-            Scan Price Drops
-          </Button>
+            {t("Scan Price Drops")} </Button>
           {items.length > 0 && availableCount > 0 && (
             <Button
               size="sm"
@@ -250,7 +256,7 @@ export default function SmartWishlistPriceWatchPage() {
               className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
-              Add All Available ({availableCount})
+              {t("Add All Available (")}{availableCount})
             </Button>
           )}
         </div>
@@ -261,24 +267,24 @@ export default function SmartWishlistPriceWatchPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           <div className="p-4 rounded-xl border border-border bg-card flex items-center justify-between">
             <div>
-              <div className="text-xs font-medium text-muted-foreground uppercase">Saved Products</div>
-              <div className="text-xl font-bold mt-0.5">{items.length} Items</div>
+              <div className="text-xs font-medium text-muted-foreground uppercase">{t("Saved Products")}</div>
+              <div className="text-xl font-bold mt-0.5">{items.length} {t("Items")}</div>
             </div>
             <Heart className="h-6 w-6 text-rose-500/70" />
           </div>
 
           <div className="p-4 rounded-xl border border-border bg-card flex items-center justify-between">
             <div>
-              <div className="text-xs font-medium text-muted-foreground uppercase">Active Price Drops</div>
-              <div className="text-xl font-bold text-emerald-600 mt-0.5">{priceDropCount} Deals</div>
+              <div className="text-xs font-medium text-muted-foreground uppercase">{t("Active Price Drops")}</div>
+              <div className="text-xl font-bold text-emerald-600 mt-0.5">{priceDropCount} {t("Deals")}</div>
             </div>
             <TrendingDown className="h-6 w-6 text-emerald-600" />
           </div>
 
           <div className="p-4 rounded-xl border border-border bg-card flex items-center justify-between">
             <div>
-              <div className="text-xs font-medium text-muted-foreground uppercase">In-Stock Now</div>
-              <div className="text-xl font-bold text-foreground mt-0.5">{availableCount} Available</div>
+              <div className="text-xs font-medium text-muted-foreground uppercase">{t("In-Stock Now")}</div>
+              <div className="text-xl font-bold text-foreground mt-0.5">{availableCount} {t("Available")}</div>
             </div>
             <CheckCircle2 className="h-6 w-6 text-emerald-500" />
           </div>
@@ -290,13 +296,12 @@ export default function SmartWishlistPriceWatchPage() {
         <Card className="text-center py-16 border-dashed border-2">
           <CardContent className="space-y-4">
             <Heart className="h-12 w-12 text-muted-foreground/40 mx-auto" />
-            <h3 className="text-lg font-semibold">Your Wishlist & Price Watch is Empty</h3>
+            <h3 className="text-lg font-semibold">{t("Your Wishlist & Price Watch is Empty")}</h3>
             <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-              Explore local farm produce and handmade artisan crafts, click the heart icon on any product to start tracking price changes.
-            </p>
+              {t("Explore local farm produce and handmade artisan crafts, click the heart icon on any product to start tracking price changes.")} </p>
             <Link href="/marketplace">
               <Button className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2">
-                Browse Marketplace <ArrowRight className="h-4 w-4" />
+                {t("Browse Marketplace")} <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
           </CardContent>
@@ -312,7 +317,7 @@ export default function SmartWishlistPriceWatchPage() {
                   {/* Image & Price Drop Badge */}
                   <div className="relative aspect-[16/10] w-full bg-muted overflow-hidden">
                     <Image
-                      src={product.imageUrl || defaultFallback}
+                      src={resolveProductImage(product)}
                       alt={product.name}
                       fill
                       className="object-cover"
@@ -323,24 +328,21 @@ export default function SmartWishlistPriceWatchPage() {
                     {hasPriceDropped && (
                       <div className="absolute top-2 left-2 z-10 flex items-center gap-1 bg-emerald-600 text-white px-2 py-0.5 rounded text-xs font-bold shadow-md">
                         <TrendingDown className="h-3 w-3" />
-                        Save ₹{Math.abs(priceChange).toFixed(0)} ({priceDropPercent}% OFF)
-                      </div>
+                         {t("Save ₹")}{Math.abs(priceChange).toFixed(0)} ({priceDropPercent}{t("% OFF)")} </div>
                     )}
 
                     {/* Target Met Badge */}
                     {isBelowTarget && (
                       <div className="absolute top-2 right-2 z-10 flex items-center gap-1 bg-indigo-600 text-white px-2 py-0.5 rounded text-xs font-bold shadow-md">
                         <Tag className="h-3 w-3" />
-                        Target Met!
-                      </div>
+                         {t("Target Met!")} </div>
                     )}
 
                     {/* Stock Status Badge */}
                     {!isAvailable && (
                       <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px] flex items-center justify-center">
                         <span className="bg-destructive/90 text-white font-semibold text-xs px-3 py-1 rounded-full">
-                          Currently Out of Stock
-                        </span>
+                           {t("Currently Out of Stock")} </span>
                       </div>
                     )}
                   </div>
@@ -353,8 +355,7 @@ export default function SmartWishlistPriceWatchPage() {
                         </span>
                         {product.isOrganic && (
                           <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded">
-                            <Leaf className="h-2.5 w-2.5" /> Organic
-                          </span>
+                            <Leaf className="h-2.5 w-2.5" />  {t("Organic")} </span>
                         )}
                       </div>
 
@@ -381,14 +382,14 @@ export default function SmartWishlistPriceWatchPage() {
                         </div>
                         {hasPriceDropped && (
                           <div className="text-xs text-muted-foreground line-through">
-                            Initial: ₹{lastObservedPrice.toFixed(2)}
+                             {t("Initial: ₹")}{lastObservedPrice.toFixed(2)}
                           </div>
                         )}
                       </div>
 
                       <div className="text-right">
                         <div className="text-[11px] font-medium text-muted-foreground">
-                          {isAvailable ? `${product.stock} ${product.unit} left` : "Out of stock"}
+                          {isAvailable ? `${product.stock} ${product.unit} left` : t("Out of stock")}
                         </div>
                       </div>
                     </div>
@@ -397,10 +398,9 @@ export default function SmartWishlistPriceWatchPage() {
                     <div className="p-2.5 rounded-lg bg-muted/40 border border-border text-xs space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-muted-foreground flex items-center gap-1">
-                          <Bell className="h-3 w-3 text-emerald-600" /> Target Price:
-                        </span>
+                          <Bell className="h-3 w-3 text-emerald-600" />  {t("Target Price:")} </span>
                         <span className="font-semibold text-foreground">
-                          {item.targetPrice ? `₹${item.targetPrice.toFixed(2)}` : "Not set"}
+                          {item.targetPrice ? `₹${item.targetPrice.toFixed(2)}` : t("Not set")}
                         </span>
                       </div>
 
@@ -408,17 +408,15 @@ export default function SmartWishlistPriceWatchPage() {
                         <div className="flex items-center gap-1.5 pt-1">
                           <Input
                             type="number"
-                            placeholder="₹ Target"
+                            placeholder={t("₹ Target")}
                             value={tempTargetPrice}
                             onChange={(e) => setTempTargetPrice(e.target.value)}
                             className="h-7 text-xs w-28"
                           />
                           <Button size="sm" className="h-7 px-2 text-xs" onClick={() => handleSaveTargetPrice(item.productId)}>
-                            Save
-                          </Button>
+                             {t("Save")} </Button>
                           <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setEditingTargetId(null)}>
-                            Cancel
-                          </Button>
+                             {t("Cancel")} </Button>
                         </div>
                       ) : (
                         <button
@@ -428,7 +426,7 @@ export default function SmartWishlistPriceWatchPage() {
                           }}
                           className="text-[11px] text-emerald-600 hover:underline font-medium block"
                         >
-                          {item.targetPrice ? "Change target price" : "+ Set target alert price"}
+                          {item.targetPrice ? t("Change target price") : t("+ Set target alert price")}
                         </button>
                       )}
                     </div>
@@ -443,7 +441,7 @@ export default function SmartWishlistPriceWatchPage() {
                     className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs gap-1.5 h-9"
                   >
                     <ShoppingBag className="h-3.5 w-3.5" />
-                    {isAvailable ? "Add to Cart" : "Out of Stock"}
+                    {isAvailable ? t("Add to Cart") : t("Out of Stock")}
                   </Button>
 
                   <Button
@@ -452,7 +450,7 @@ export default function SmartWishlistPriceWatchPage() {
                     onClick={() => handleRemoveItem(product.id, product.name)}
                     disabled={removingId === product.id}
                     className="h-9 w-9 text-muted-foreground hover:text-destructive shrink-0"
-                    title="Remove from wishlist"
+                    title={t("Remove from wishlist")}
                   >
                     {removingId === product.id ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

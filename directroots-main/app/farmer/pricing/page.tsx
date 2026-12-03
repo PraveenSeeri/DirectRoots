@@ -23,6 +23,7 @@ import {
 import { getPriceGuidance } from "@/lib/price-intelligence"
 import { FarmerPriceControlModal } from "@/components/farmer-price-control-modal"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 type ProductRow = {
   id: number
@@ -79,6 +80,7 @@ const fetcher = (url: string) =>
   })
 
 export default function FarmerPricingControlPage() {
+  const { t } = useLanguage()
   const { data: products, isLoading, mutate } = useSWR<ProductRow[]>(
     "/api/farmer/products?includeInactive=true",
     fetcher
@@ -122,7 +124,7 @@ export default function FarmerPricingControlPage() {
       toast.success(`"${p.name}" rate updated to ₹${p.guidance.recommendedPrice} / ${p.unit}`)
       mutate()
     } catch {
-      toast.error("Failed to update product rate")
+      toast.error(t("Failed to update product rate"))
     } finally {
       setApplyingId(null)
     }
@@ -144,7 +146,7 @@ export default function FarmerPricingControlPage() {
       }
       setLiveMarket(data)
     } catch {
-      toast.error("Could not fetch market prices")
+      toast.error(t("Could not fetch market prices"))
     } finally {
       setLoadingMarket(false)
     }
@@ -162,14 +164,12 @@ export default function FarmerPricingControlPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#354024] dark:text-foreground flex items-center gap-2">
             <BadgeIndianRupee className="h-6 w-6 text-[#6B8E23]" />
-            Farmer Price Control — Fix Product Rate
-          </h1>
+            {t("Farmer Price Control — Fix Product Rate")} </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Compare your farm rates against Karnataka APMC mandi benchmarks and set your exact selling price.
-          </p>
+            {t("Compare your farm rates against Karnataka APMC mandi benchmarks and set your exact selling price.")} </p>
         </div>
         <Link href="/farmer/products/new">
-          <Button className="bg-[#6B8E23] hover:bg-[#58761c] text-white">Add New Product</Button>
+          <Button className="bg-[#6B8E23] hover:bg-[#58761c] text-white">{t("Add New Product")}</Button>
         </Link>
       </div>
 
@@ -177,10 +177,9 @@ export default function FarmerPricingControlPage() {
       <div className="rounded-xl border border-[#6B8E23]/40 bg-[#E5D7C4]/35 p-4 flex items-start gap-3">
         <ShieldCheck className="h-5 w-5 text-[#354024] shrink-0 mt-0.5" />
         <div className="text-xs text-[#354024] space-y-1">
-          <p className="font-bold">Strict Customer Price Isolation</p>
+          <p className="font-bold">{t("Strict Customer Price Isolation")}</p>
           <p>
-            Mandi benchmark minimums, maximums, and recommended pricing guidance are visible <strong>only to sellers</strong>. Customers across the marketplace, product pages, cart, and receipts see strictly your fixed selling price per unit.
-          </p>
+            {t("Mandi benchmark minimums, maximums, and recommended pricing guidance are visible")} <strong>{t("only to sellers")}</strong>{t(". Customers across the marketplace, product pages, cart, and receipts see strictly your fixed selling price per unit.")} </p>
         </div>
       </div>
 
@@ -188,15 +187,14 @@ export default function FarmerPricingControlPage() {
       <Card className="border-[#E5D7C4] shadow-xs">
         <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <CardTitle className="text-base font-bold text-[#354024]">Your Product Rate Benchmarks</CardTitle>
+            <CardTitle className="text-base font-bold text-[#354024]">{t("Your Product Rate Benchmarks")}</CardTitle>
             <CardDescription className="text-xs">
-              Review Karnataka APMC Min / Recommended / Max guidance and adjust your selling rate in one click.
-            </CardDescription>
+              {t("Review Karnataka APMC Min / Recommended / Max guidance and adjust your selling rate in one click.")} </CardDescription>
           </div>
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Filter product or category..."
+              placeholder={t("Filter product or category...")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-8 h-9 w-full sm:w-64 text-xs"
@@ -211,19 +209,18 @@ export default function FarmerPricingControlPage() {
             </div>
           ) : enrichedProducts.length === 0 ? (
             <div className="py-12 text-center text-sm text-muted-foreground">
-              No products found to price. Add a product first to manage its selling rate.
-            </div>
+              {t("No products found to price. Add a product first to manage its selling rate.")} </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-border bg-[#E5D7C4]/30 text-[11px] uppercase tracking-wider text-[#354024]">
                   <tr>
-                    <th className="py-3 px-3 font-semibold">Product</th>
-                    <th className="py-3 px-3 font-semibold">Your Fixed Rate</th>
-                    <th className="py-3 px-3 font-semibold">Suggested Min / Max</th>
-                    <th className="py-3 px-3 font-semibold">Recommended Rate</th>
-                    <th className="py-3 px-3 font-semibold">Market Alignment</th>
-                    <th className="py-3 px-3 font-semibold text-right">Actions</th>
+                    <th className="py-3 px-3 font-semibold">{t("Product")}</th>
+                    <th className="py-3 px-3 font-semibold">{t("Your Fixed Rate")}</th>
+                    <th className="py-3 px-3 font-semibold">{t("Suggested Min / Max")}</th>
+                    <th className="py-3 px-3 font-semibold">{t("Recommended Rate")}</th>
+                    <th className="py-3 px-3 font-semibold">{t("Market Alignment")}</th>
+                    <th className="py-3 px-3 font-semibold text-right">{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -232,7 +229,7 @@ export default function FarmerPricingControlPage() {
                       <td className="py-3 px-3">
                         <p className="font-semibold text-sm text-[#354024]">{p.name}</p>
                         <p className="text-[11px] text-muted-foreground">
-                          {p.category} • Unit: {p.unit}
+                          {p.category}  {t("• Unit:")} {p.unit}
                         </p>
                       </td>
 
@@ -257,16 +254,13 @@ export default function FarmerPricingControlPage() {
                       <td className="py-3 px-3">
                         {p.alignment === "RECOMMENDED" ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                            <CheckCircle2 className="h-3 w-3" /> In Mandi Range
-                          </span>
+                            <CheckCircle2 className="h-3 w-3" />  {t("In Mandi Range")} </span>
                         ) : p.alignment === "BELOW_FLOOR" ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                            <TrendingDown className="h-3 w-3" /> Below APMC Min
-                          </span>
+                            <TrendingDown className="h-3 w-3" />  {t("Below APMC Min")} </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-semibold text-blue-800">
-                            <TrendingUp className="h-3 w-3" /> Above Suggested Max
-                          </span>
+                            <TrendingUp className="h-3 w-3" />  {t("Above Suggested Max")} </span>
                         )}
                       </td>
 
@@ -281,7 +275,7 @@ export default function FarmerPricingControlPage() {
                               onClick={() => handleApplyRecommended(p)}
                               className="h-8 text-xs border-[#6B8E23] text-[#354024] hover:bg-[#6B8E23]/10"
                             >
-                              {applyingId === p.id ? "Applying..." : `Set ₹${p.guidance.recommendedPrice}`}
+                              {applyingId === p.id ? t("Applying...") : `Set ₹${p.guidance.recommendedPrice}`}
                             </Button>
                           )}
                           <Button
@@ -290,8 +284,7 @@ export default function FarmerPricingControlPage() {
                             onClick={() => setSelectedProduct(p)}
                             className="h-8 bg-[#6B8E23] hover:bg-[#58761c] text-white text-xs"
                           >
-                            Fix Rate
-                          </Button>
+                             {t("Fix Rate")} </Button>
                         </div>
                       </td>
                     </tr>
@@ -310,34 +303,31 @@ export default function FarmerPricingControlPage() {
             <div className="flex items-center gap-2">
               <Database className="h-5 w-5 text-[#6B8E23]" />
               <CardTitle className="text-base font-bold text-[#354024]">
-                Official AGMARKNET Daily Mandi Feed (data.gov.in)
-              </CardTitle>
+                {t("Official AGMARKNET Daily Mandi Feed (data.gov.in)")} </CardTitle>
             </div>
             {liveMarket && (
               <div>
                 {liveMarket.sourceType === "LIVE" && (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
                     <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    LIVE DAILY AGMARKNET FEED
-                  </span>
+                    {t("LIVE DAILY AGMARKNET FEED")} </span>
                 )}
                 {liveMarket.sourceType === "CACHED" && (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-300">
                     <Clock className="h-3 w-3" />
-                    {liveMarket.isStale ? "CACHED DAILY MANDI FEED (STALE FALLBACK)" : "CACHED DAILY MANDI FEED (30m TTL)"}
+                    {liveMarket.isStale ? t("CACHED DAILY MANDI FEED (STALE FALLBACK)") : t("CACHED DAILY MANDI FEED (30m TTL)")}
                   </span>
                 )}
                 {liveMarket.sourceType === "REGIONAL_BENCHMARK" && (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">
                     <Info className="h-3 w-3" />
-                    REGIONAL APMC BENCHMARK (FALLBACK)
-                  </span>
+                    {t("REGIONAL APMC BENCHMARK (FALLBACK)")} </span>
                 )}
               </div>
             )}
           </div>
           <CardDescription className="text-xs">
-            Query official Karnataka APMC daily wholesale arrivals published by the Directorate of Marketing &amp; Inspection (DMI), Ministry of Agriculture &amp; Farmers Welfare (Resource ID: <code className="text-xs font-mono bg-muted px-1 py-0.5 rounded">9ef84268-d588-465a-a308-a864a43d0070</code>).
+            {t("Query official Karnataka APMC daily wholesale arrivals published by the Directorate of Marketing & Inspection (DMI), Ministry of Agriculture & Farmers Welfare (Resource ID:")} <code className="text-xs font-mono bg-muted px-1 py-0.5 rounded">9ef84268-d588-465a-a308-a864a43d0070</code>).
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -345,7 +335,7 @@ export default function FarmerPricingControlPage() {
             <Input
               value={commodityQuery}
               onChange={(e) => setCommodityQuery(e.target.value)}
-              placeholder="Enter crop (e.g. Bajra, Ragi, Maize, Paddy, Tomato, Onion)"
+              placeholder={t("Enter crop (e.g. Bajra, Ragi, Maize, Paddy, Tomato, Onion)")}
               className="h-9 text-xs flex-1"
             />
             <Button
@@ -354,8 +344,7 @@ export default function FarmerPricingControlPage() {
               className="h-9 bg-[#6B8E23] hover:bg-[#58761c] text-white gap-1.5 text-xs shrink-0"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingMarket ? "animate-spin" : ""}`} />
-              Check Mandi Feed
-            </Button>
+              {t("Check Mandi Feed")} </Button>
             <Button
               type="button"
               variant="outline"
@@ -366,13 +355,12 @@ export default function FarmerPricingControlPage() {
               }}
               className="h-9 border-[#6B8E23] text-[#354024] text-xs shrink-0"
             >
-              All Karnataka Mandis
-            </Button>
+              {t("All Karnataka Mandis")} </Button>
           </form>
 
           {/* Quick filter pills */}
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="text-[11px] font-medium mr-1">Quick Select:</span>
+            <span className="text-[11px] font-medium mr-1">{t("Quick Select:")}</span>
             {["Bajra", "Ragi", "Maize", "Paddy", "Red gram", "Tomato", "Onion"].map((crop) => (
               <button
                 key={crop}
@@ -387,7 +375,7 @@ export default function FarmerPricingControlPage() {
                     : "bg-muted/50 hover:bg-muted border-border text-foreground"
                 }`}
               >
-                {crop}
+                {t(crop)}
               </button>
             ))}
           </div>
@@ -395,11 +383,10 @@ export default function FarmerPricingControlPage() {
           {/* Daily Terminology & Scope Banner */}
           <div className="rounded-lg border border-border bg-muted/20 p-2.5 text-[11px] text-muted-foreground flex items-center justify-between gap-2">
             <div>
-              <strong>Terminology:</strong> Official AGMARKNET Daily Mandi Arrival Data (APMC Wholesale). Observations are reported daily by APMC market committees; this feed displays actual daily arrivals, not intraday auction ticker ticks.
-            </div>
+              <strong>{t("Terminology:")}</strong> {t("Official AGMARKNET Daily Mandi Arrival Data (APMC Wholesale). Observations are reported daily by APMC market committees; this feed displays actual daily arrivals, not intraday auction ticker ticks.")} </div>
             {liveMarket?.fetchedAt && (
               <span className="shrink-0 text-muted-foreground">
-                {liveMarket.sourceType === "CACHED" ? "Cached At:" : "Fetched At:"}{" "}
+                {liveMarket.sourceType === "CACHED" ? t("Cached At:") : t("Fetched At:")}{" "}
                 {new Date(liveMarket.fetchedAt).toLocaleTimeString()}
               </span>
             )}
@@ -412,15 +399,15 @@ export default function FarmerPricingControlPage() {
               <div className="space-y-1">
                 <p className="font-semibold">
                   {liveMarket.configured
-                    ? "Live AGMARKNET Feed Temporarily Unavailable — Regional Benchmark Active"
-                    : "Live AGMARKNET Feed Not Configured"}
+                    ? t("Live AGMARKNET Feed Temporarily Unavailable — Regional Benchmark Active")
+                    : t("Live AGMARKNET Feed Not Configured")}
                 </p>
                 <p>
                   {liveMarket.configured
-                    ? "Showing deterministic Karnataka Regional APMC Benchmarks until upstream mandi data responds."
+                    ? t("Showing deterministic Karnataka Regional APMC Benchmarks until upstream mandi data responds.")
                     : (
                       <>
-                        <code>DATA_GOV_IN_API_KEY</code> is not configured. Active product rates use deterministic Karnataka Regional APMC Benchmarks (<code>lib/price-intelligence.ts</code>).
+                        <code>DATA_GOV_IN_API_KEY</code> {t("is not configured. Active product rates use deterministic Karnataka Regional APMC Benchmarks (")}<code>lib/price-intelligence.ts</code>).
                       </>
                     )}
                 </p>
@@ -434,32 +421,31 @@ export default function FarmerPricingControlPage() {
               {liveMarket.records.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-border p-4 space-y-3 bg-muted/10">
                   <p className="text-xs text-muted-foreground">
-                    No daily mandi arrival records returned for &ldquo;<strong>{commodityQuery || "All"}</strong>&rdquo; in Karnataka mandis on today&apos;s observation date.
-                  </p>
+                    {t("No daily mandi arrival records returned for “")}<strong>{commodityQuery || "All"}</strong>{t("” in Karnataka mandis on today's observation date.")} </p>
 
                   {/* Fallback to regional benchmark guidance */}
                   {liveMarket.benchmarkFallback && (
                     <div className="rounded-md border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900 space-y-2">
                       <div className="flex items-center gap-1.5 font-bold text-amber-800">
                         <Info className="h-4 w-4" />
-                        <span>Regional APMC Benchmark Fallback: &ldquo;{liveMarket.benchmarkFallback.commodity}&rdquo;</span>
+                        <span>{t("Regional APMC Benchmark Fallback: “")}{liveMarket.benchmarkFallback.commodity}”</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-center">
                         <div className="bg-white/80 p-2 rounded border border-amber-200">
-                          <span className="text-[10px] text-muted-foreground block uppercase">Suggested Floor</span>
+                          <span className="text-[10px] text-muted-foreground block uppercase">{t("Suggested Floor")}</span>
                           <span className="font-bold text-amber-900">₹{liveMarket.benchmarkFallback.minPrice} / {liveMarket.benchmarkFallback.unit}</span>
                         </div>
                         <div className="bg-white/80 p-2 rounded border border-amber-200">
-                          <span className="text-[10px] text-muted-foreground block uppercase">Recommended Modal</span>
+                          <span className="text-[10px] text-muted-foreground block uppercase">{t("Recommended Modal")}</span>
                           <span className="font-bold text-emerald-700 text-sm">₹{liveMarket.benchmarkFallback.recommendedPrice} / {liveMarket.benchmarkFallback.unit}</span>
                         </div>
                         <div className="bg-white/80 p-2 rounded border border-amber-200">
-                          <span className="text-[10px] text-muted-foreground block uppercase">Suggested Max</span>
+                          <span className="text-[10px] text-muted-foreground block uppercase">{t("Suggested Max")}</span>
                           <span className="font-bold text-amber-900">₹{liveMarket.benchmarkFallback.maxPrice} / {liveMarket.benchmarkFallback.unit}</span>
                         </div>
                       </div>
                       <p className="text-[11px] text-amber-700 pt-1">
-                        Source: {liveMarket.benchmarkFallback.source} (Deterministic benchmark preserved in <code>lib/price-intelligence.ts</code>)
+                        {t("Source:")} {liveMarket.benchmarkFallback.source} {t("(Deterministic benchmark preserved in")} <code>lib/price-intelligence.ts</code>)
                       </p>
                     </div>
                   )}
@@ -469,12 +455,12 @@ export default function FarmerPricingControlPage() {
                   <table className="w-full text-left text-xs">
                     <thead className="border-b bg-muted/50 text-[11px] uppercase tracking-wider text-[#354024]">
                       <tr>
-                        <th className="py-2.5 px-3 font-semibold">APMC Market / District</th>
-                        <th className="py-2.5 px-3 font-semibold">Commodity &amp; Variety</th>
-                        <th className="py-2.5 px-3 font-semibold">Grade</th>
-                        <th className="py-2.5 px-3 font-semibold">Arrival Date</th>
-                        <th className="py-2.5 px-3 font-semibold">Min – Max Range</th>
-                        <th className="py-2.5 px-3 font-semibold">Official Modal Price</th>
+                        <th className="py-2.5 px-3 font-semibold">{t("APMC Market / District")}</th>
+                        <th className="py-2.5 px-3 font-semibold">{t("Commodity & Variety")}</th>
+                        <th className="py-2.5 px-3 font-semibold">{t("Grade")}</th>
+                        <th className="py-2.5 px-3 font-semibold">{t("Arrival Date")}</th>
+                        <th className="py-2.5 px-3 font-semibold">{t("Min – Max Range")}</th>
+                        <th className="py-2.5 px-3 font-semibold">{t("Official Modal Price")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -482,11 +468,11 @@ export default function FarmerPricingControlPage() {
                         <tr key={i} className="hover:bg-muted/30">
                           <td className="py-2.5 px-3">
                             <p className="font-semibold text-[#354024]">{r.market}</p>
-                            <p className="text-[11px] text-muted-foreground">{r.district}, Karnataka</p>
+                            <p className="text-[11px] text-muted-foreground">{r.district}{t(", Karnataka")}</p>
                           </td>
                           <td className="py-2.5 px-3">
                             <p className="font-medium text-foreground">{r.commodity}</p>
-                            <p className="text-[11px] text-muted-foreground">Variety: {r.variety || "Standard"}</p>
+                            <p className="text-[11px] text-muted-foreground">{t("Variety:")} {r.variety || "Standard"}</p>
                           </td>
                           <td className="py-2.5 px-3">
                             <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-muted text-muted-foreground">
@@ -497,15 +483,15 @@ export default function FarmerPricingControlPage() {
                             {r.arrivalDate}
                           </td>
                           <td className="py-2.5 px-3 font-mono">
-                            <div>₹{r.minPrice} – ₹{r.maxPrice} <span className="text-[10px] text-muted-foreground">/qtl</span></div>
-                            <div className="text-[10px] text-muted-foreground">(₹{r.minPricePerKg.toFixed(2)} – ₹{r.maxPricePerKg.toFixed(2)} /kg)</div>
+                            <div>₹{r.minPrice} – ₹{r.maxPrice} <span className="text-[10px] text-muted-foreground">{t("/qtl")}</span></div>
+                            <div className="text-[10px] text-muted-foreground">(₹{r.minPricePerKg.toFixed(2)} – ₹{r.maxPricePerKg.toFixed(2)}  {t("/kg)")}</div>
                           </td>
                           <td className="py-2.5 px-3">
                             <div className="text-sm font-bold text-[#354024]">
-                              ₹{r.modalPrice} <span className="text-[10px] font-normal text-muted-foreground">/qtl</span>
+                              ₹{r.modalPrice} <span className="text-[10px] font-normal text-muted-foreground">{t("/qtl")}</span>
                             </div>
                             <div className="text-xs font-semibold text-emerald-700">
-                              ₹{r.modalPricePerKg.toFixed(2)} <span className="text-[10px] font-normal text-muted-foreground">/kg</span>
+                              ₹{r.modalPricePerKg.toFixed(2)} <span className="text-[10px] font-normal text-muted-foreground">{t("/kg")}</span>
                             </div>
                           </td>
                         </tr>

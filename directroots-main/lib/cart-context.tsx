@@ -10,6 +10,12 @@ import {
 } from "react"
 import { useSession } from "next-auth/react"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
+import {
+  savePendingShoppingAction,
+  consumePendingShoppingAction,
+  redirectToLoginForShopping,
+} from "@/lib/auth-intent"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -48,6 +54,7 @@ interface CartContextType {
   items: CartItem[]
   isLoading: boolean
   addToCart: (product: Product, quantity?: number) => Promise<void>
+  buyNow: (product: Product, quantity?: number) => Promise<void>
   removeFromCart: (cartItemId: number) => Promise<void>
   updateQuantity: (cartItemId: number, quantity: number) => Promise<void>
   clearCart: () => void
@@ -58,6 +65,8 @@ interface CartContextType {
 // ─── Context ──────────────────────────────────────────────────────────────────
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
+
+let activeReplayPromise: Promise<void> | null = null
 
 interface DbCartItem {
   id: number
@@ -83,6 +92,7 @@ interface DbCartItem {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { data: session } = useSession()
+  const { t } = useLanguage()
   const [items, setItems] = useState<CartItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
 
@@ -94,6 +104,43 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
     setIsLoading(true)
     try {
+      // Replay any pending shopping action saved prior to login/registration (only after leaving /login or /register)
+      const curPath = typeof window !== "undefined" ? window.location.pathname : ""
+      if (session.user.role === "CUSTOMER" && curPath !== "/login" && curPath !== "/register") {
+        if (activeReplayPromise) {
+          await activeReplayPromise
+        } else {
+          const pending = consumePendingShoppingAction()
+          if (pending) {
+            activeReplayPromise = (async () => {
+              try {
+                if (pending.type === "ADD_TO_CART" || pending.type === "BUY_NOW") {
+                  const addRes = await fetch("/api/cart", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ productId: pending.productId, quantity: pending.quantity }),
+                  })
+                  if (addRes.ok) {
+                    toast.success(t("Item added to your cart"))
+                  }
+                } else if (pending.type === "WISHLIST") {
+                  const wishRes = await fetch("/api/wishlist", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ productId: pending.productId, action: "ADD" }),
+                  })
+                  if (wishRes.ok) {
+                    toast.success(t("Saved to wishlist"))
+                  }
+                }
+              } finally {
+                activeReplayPromise = null
+              }
+            })()
+            await activeReplayPromise
+          }
+        }
+      }
       const res = await fetch("/api/cart")
       if (!res.ok) { setItems([]); return }
       const dbItems: DbCartItem[] = await res.json()
@@ -125,7 +172,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false)
     }
-  }, [session?.user])
+  }, [session, t])
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -137,14 +184,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // ── Add to cart ──────────────────────────────────────────────────────────
   const addToCart = async (product: Product, quantity = 1) => {
     if (typeof product.farmer === "object" && product.farmer?.availability === "NOT_ACCEPTING_ORDERS") {
-      toast.error(`"${product.name}" cannot be added because the producer is not accepting new orders.`)
+      toast.error(t("Producer not accepting new orders"))
       return
     }
     if (product.stock <= 0) {
-      toast.error(`"${product.name}" is currently out of stock.`)
+      toast.error(t("Out of Stock"))
       return
     }
     const qty = Math.max(1, Math.min(100, Math.round(Number(quantity) || 1)))
+    const parsedId = parseInt(String(product.id))
+    if (isNaN(parsedId)) {
+      toast.error(t("Invalid product ID"))
+      return
+    }
+
+    if (!session?.user) {
+      const returnTo = typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : "/marketplace"
+      savePendingShoppingAction({ type: "ADD_TO_CART", productId: parsedId, quantity: qty, returnTo })
+      toast.info(t("Please sign in or create an account to continue shopping."))
+      redirectToLoginForShopping(returnTo)
+      return
+    }
+
     // Optimistic update
     setItems((prev) => {
       const existing = prev.find((item) => item.id === product.id)
@@ -157,13 +218,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     })
 
     try {
-      const parsedId = parseInt(String(product.id))
-      if (isNaN(parsedId)) {
-        toast.error(`Invalid product ID`)
-        await hydrateCart()
-        return
-      }
-      
       const res = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -171,27 +225,54 @@ export function CartProvider({ children }: { children: ReactNode }) {
       })
       if (!res.ok) {
         if (res.status === 401) {
-          toast.error("Please sign in to add items to your cart", {
-            action: {
-              label: "Sign in",
-              onClick: () => { window.location.href = "/login" }
-            }
-          })
-          await hydrateCart()
+          const returnTo = typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : "/marketplace"
+          savePendingShoppingAction({ type: "ADD_TO_CART", productId: parsedId, quantity: qty, returnTo })
+          toast.info(t("Please sign in or create an account to continue shopping."))
+          redirectToLoginForShopping(returnTo)
           return
         }
         const errorData = await res.json().catch(() => ({}))
-        throw new Error(errorData.error || "Failed to add item to cart")
+        throw new Error(errorData.error || t("Failed to add item to cart"))
       }
       // Re-hydrate to get real cartItemId from DB
       await hydrateCart()
-      toast.success(`${product.name} added to cart`)
+      toast.success(`${product.name} — ${t("Added to cart")}`)
     } catch (err: unknown) {
       console.error("[addToCart]", err)
-      const message = err instanceof Error ? err.message : "Failed to add item to cart"
+      const message = err instanceof Error ? err.message : t("Failed to add item to cart")
       toast.error(message)
       // Revert optimistic update on failure
       await hydrateCart()
+    }
+  }
+
+  // ── Buy Now (Adds to cart & navigates to /cart, or redirects to login) ────
+  const buyNow = async (product: Product, quantity = 1) => {
+    if (typeof product.farmer === "object" && product.farmer?.availability === "NOT_ACCEPTING_ORDERS") {
+      toast.error(t("Producer not accepting new orders"))
+      return
+    }
+    if (product.stock <= 0) {
+      toast.error(t("Out of Stock"))
+      return
+    }
+    const qty = Math.max(1, Math.min(100, Math.round(Number(quantity) || 1)))
+    const parsedId = parseInt(String(product.id))
+    if (isNaN(parsedId)) {
+      toast.error(t("Invalid product ID"))
+      return
+    }
+
+    if (!session?.user) {
+      savePendingShoppingAction({ type: "BUY_NOW", productId: parsedId, quantity: qty, returnTo: "/cart" })
+      toast.info(t("Please sign in or create an account to continue shopping."))
+      redirectToLoginForShopping("/cart")
+      return
+    }
+
+    await addToCart(product, qty)
+    if (typeof window !== "undefined") {
+      window.location.href = "/cart"
     }
   }
 
@@ -266,6 +347,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         items,
         isLoading,
         addToCart,
+        buyNow,
         removeFromCart,
         updateQuantity,
         clearCart,

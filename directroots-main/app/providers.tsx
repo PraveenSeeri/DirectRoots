@@ -7,11 +7,11 @@ import { LanguageProvider } from "@/lib/LanguageContext"
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <SessionProvider>
-      <CartProvider>
-        <LanguageProvider>
+      <LanguageProvider>
+        <CartProvider>
           {children}
-        </LanguageProvider>
-      </CartProvider>
+        </CartProvider>
+      </LanguageProvider>
     </SessionProvider>
   )
 }

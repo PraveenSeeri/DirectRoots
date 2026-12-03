@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useCart } from "@/lib/cart-context"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 interface CompareItem {
   id: number
@@ -49,6 +50,7 @@ const fetcher = (url: string) =>
   })
 
 function CompareContent() {
+  const { t } = useLanguage()
   const searchParams = useSearchParams()
   const { addToCart } = useCart()
   const initialProductId = searchParams.get("productId") || ""
@@ -73,29 +75,25 @@ function CompareContent() {
     <div className="space-y-6 max-w-6xl">
       <div>
         <h1 className="text-2xl font-bold text-[#1D2816] flex items-center gap-2">
-          <Scale className="h-6 w-6 text-[#6B8E23]" /> Smart Price Comparison
-        </h1>
+          <Scale className="h-6 w-6 text-[#6B8E23]" /> {t("Smart Price Comparison")} </h1>
         <p className="text-sm text-[#5e6b54]">
-          Compare equivalent products across farmers with automatic unit normalization (e.g. per kg or per litre).
-        </p>
+          {t("Compare equivalent products across farmers with automatic unit normalization (e.g. per kg or per litre).")} </p>
       </div>
 
       <Card className="border-[#E5D7C4] bg-white">
         <CardContent className="p-4 space-y-3">
           <form onSubmit={handleSearch} className="flex flex-col gap-2 sm:flex-row">
             <label htmlFor="compare-query" className="sr-only">
-              Product name to compare
-            </label>
+              {t("Product name to compare")} </label>
             <Input
               id="compare-query"
               value={inputQuery}
               onChange={(e) => setInputQuery(e.target.value)}
-              placeholder="Search e.g. Tomato, Onion, Rice, Dal, Honey, Milk..."
+              placeholder={t("Search e.g. Tomato, Onion, Rice, Dal, Honey, Milk...")}
               className="flex-1 border-[#E5D7C4]"
             />
             <Button type="submit" className="gap-2 bg-[#6B8E23] hover:bg-[#57751c] text-white">
-              <Search className="h-4 w-4" /> Compare Farmers
-            </Button>
+              <Search className="h-4 w-4" /> {t("Compare Farmers")} </Button>
           </form>
           <div className="flex flex-wrap gap-2">
             {["Tomato", "Onion", "Rice", "Dal", "Milk", "Honey", "Turmeric"].map((term) => (
@@ -108,7 +106,7 @@ function CompareContent() {
                 }}
                 className="rounded-full border border-[#E5D7C4] bg-[#F8F5F0] px-3 py-1 text-xs font-medium text-[#354024] hover:border-[#6B8E23]"
               >
-                {term}
+                {t(term)}
               </button>
             ))}
           </div>
@@ -118,25 +116,23 @@ function CompareContent() {
       {isLoading ? (
         <div className="flex min-h-[35vh] items-center justify-center gap-2 text-[#5e6b54]">
           <Loader2 className="h-5 w-5 animate-spin text-[#6B8E23]" />
-          Comparing farm listings...
-        </div>
+          {t("Comparing farm listings...")} </div>
       ) : !data || data.items.length === 0 ? (
         <Card className="border-dashed border-[#d7c6b0] bg-white">
           <CardContent className="p-10 text-center text-sm text-[#5e6b54]">
-            No matching in-stock listings found for comparison. Try searching another product name.
-          </CardContent>
+            {t("No matching in-stock listings found for comparison. Try searching another product name.")} </CardContent>
         </Card>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-[#E5D7C4] bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-[#354024] text-[#E5D7C4] text-xs uppercase">
               <tr>
-                <th className="p-3.5">Product</th>
-                <th className="p-3.5">Producer &amp; Location</th>
-                <th className="p-3.5">Selling Price</th>
-                <th className="p-3.5">Normalized Rate</th>
-                <th className="p-3.5">Stock &amp; Delivery</th>
-                <th className="p-3.5 text-right">Action</th>
+                <th className="p-3.5">{t("Product")}</th>
+                <th className="p-3.5">{t("Producer & Location")}</th>
+                <th className="p-3.5">{t("Selling Price")}</th>
+                <th className="p-3.5">{t("Normalized Rate")}</th>
+                <th className="p-3.5">{t("Stock & Delivery")}</th>
+                <th className="p-3.5 text-right">{t("Action")}</th>
               </tr>
             </thead>
             <tbody>
@@ -149,7 +145,7 @@ function CompareContent() {
                     <p className="text-xs text-[#5e6b54]">{item.category}</p>
                     {idx === 0 && item.unitComparison.compatibleWithAnchor && (
                       <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#eaf3e9] px-2 py-0.5 text-[10px] font-bold text-[#354024]">
-                        <CheckCircle2 className="h-3 w-3 text-[#6B8E23]" /> Lowest Normalized Rate
+                        <CheckCircle2 className="h-3 w-3 text-[#6B8E23]" /> {t("Lowest Normalized Rate")}
                       </span>
                     )}
                   </td>
@@ -169,25 +165,25 @@ function CompareContent() {
                       ₹{item.unitComparison.normalizedPrice.toFixed(2)} / {item.unitComparison.baseUnitLabel}
                     </span>
                     {!item.unitComparison.compatibleWithAnchor && (
-                      <p className="text-[10px] text-amber-700 mt-0.5">Different unit scale</p>
+                      <p className="text-[10px] text-amber-700 mt-0.5">{t("Different unit scale")}</p>
                     )}
                   </td>
                   <td className="p-3.5 text-xs">
                     <p className="text-[#1D2816] font-medium">
-                      {item.stock} {item.unit} available
+                      {item.stock} {item.unit} {t("available")}
                     </p>
                     <p className={item.withinDeliveryRadius ? "text-[#6B8E23]" : "text-amber-700"}>
                       {item.distanceKm === null
-                        ? "Set address to verify radius"
+                        ? t("Set address to verify radius")
                         : item.withinDeliveryRadius
-                        ? "Within 50 km radius"
-                        : "Outside 50 km radius"}
+                        ? t("Within 50 km radius")
+                        : t("Outside 50 km radius")}
                     </p>
                   </td>
                   <td className="p-3.5 text-right space-x-2 whitespace-nowrap">
                     <Link href={`/marketplace/${item.id}`}>
                       <Button size="sm" variant="outline" className="border-[#E5D7C4] text-xs h-8">
-                        View <ArrowRight className="h-3 w-3 ml-1" />
+                        {t("View")} <ArrowRight className="h-3 w-3 ml-1" />
                       </Button>
                     </Link>
                     <Button
@@ -209,7 +205,7 @@ function CompareContent() {
                       }}
                       className="bg-[#6B8E23] hover:bg-[#57751c] text-white text-xs h-8 gap-1"
                     >
-                      <ShoppingCart className="h-3.5 w-3.5" /> Add
+                      <ShoppingCart className="h-3.5 w-3.5" /> {t("Add")}
                     </Button>
                   </td>
                 </tr>
@@ -223,8 +219,9 @@ function CompareContent() {
 }
 
 export default function CustomerComparePage() {
+  const { t } = useLanguage()
   return (
-    <Suspense fallback={<div className="py-12 text-center text-sm text-[#5e6b54]">Loading comparison...</div>}>
+    <Suspense fallback={<div className="py-12 text-center text-sm text-[#5e6b54]">{t("Loading comparison...")}</div>}>
       <CompareContent />
     </Suspense>
   )

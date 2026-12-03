@@ -79,7 +79,7 @@ export default function NewProductPage() {
       if (res.ok) {
         const { url } = await res.json()
         setFormData((prev) => ({ ...prev, imageUrl: url }))
-        toast.success("Image uploaded successfully!")
+        toast.success(t("Image uploaded successfully!"))
       } else {
         const data = await res.json().catch(() => ({}))
         toast.error(data.error || "Upload failed")
@@ -113,7 +113,7 @@ export default function NewProductPage() {
       })
 
       if (res.ok) {
-        toast.success("Product created successfully!")
+        toast.success(t("Product created successfully!"))
         router.push("/farmer")
         router.refresh()
       } else {
@@ -123,7 +123,7 @@ export default function NewProductPage() {
       }
     } catch (err) {
       console.error(err)
-      toast.error("An error occurred while creating product")
+      toast.error(t("An error occurred while creating product"))
     } finally {
       setIsSubmitting(false)
     }
@@ -159,17 +159,14 @@ export default function NewProductPage() {
           <div className="mb-6 flex items-start gap-3 rounded-lg border border-orange-400 bg-orange-50 p-4 text-orange-800">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-orange-500" />
             <div>
-              <p className="font-semibold">Farm location not set</p>
+              <p className="font-semibold">{t("Farm location not set")}</p>
               <p className="mt-1 text-sm">
-                You must pin your farm location on the map before you can list products.
-                Customers within 50 km of your farm will be able to purchase from you.
-              </p>
+                {t("You must pin your farm location on the map before you can list products. Customers within 50 km of your farm will be able to purchase from you.")} </p>
               <Link
                 href="/profile"
                 className="mt-2 inline-block text-sm font-medium underline hover:text-orange-900"
               >
-                Go to Profile â†’ Set Farm Location
-              </Link>
+                {t("Go to Profile â†’ Set Farm Location")} </Link>
             </div>
           </div>
         )}
@@ -272,18 +269,18 @@ export default function NewProductPage() {
                       onValueChange={(value) => setFormData({ ...formData, unit: value })}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select unit" />
+                        <SelectValue placeholder={t("Select unit")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="kg">kg (Kilogram)</SelectItem>
-                        <SelectItem value="250g">250g (Quarter kilo)</SelectItem>
-                        <SelectItem value="500g">500g (Half kilo)</SelectItem>
-                        <SelectItem value="gram">gram</SelectItem>
-                        <SelectItem value="litre">litre</SelectItem>
-                        <SelectItem value="piece">piece</SelectItem>
-                        <SelectItem value="dozen">dozen (12 pcs)</SelectItem>
-                        <SelectItem value="bundle">bundle</SelectItem>
-                        <SelectItem value="set">set</SelectItem>
+                        <SelectItem value="kg">{t("kg (Kilogram)")}</SelectItem>
+                        <SelectItem value="250g">{t("250g (Quarter kilo)")}</SelectItem>
+                        <SelectItem value="500g">{t("500g (Half kilo)")}</SelectItem>
+                        <SelectItem value="gram">{t("gram")}</SelectItem>
+                        <SelectItem value="litre">{t("litre")}</SelectItem>
+                        <SelectItem value="piece">{t("piece")}</SelectItem>
+                        <SelectItem value="dozen">{t("dozen (12 pcs)")}</SelectItem>
+                        <SelectItem value="bundle">{t("bundle")}</SelectItem>
+                        <SelectItem value="set">{t("set")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -314,7 +311,7 @@ export default function NewProductPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
                         <Sparkles className="h-4 w-4 text-amber-600" />
-                        <span>Farmer Price Intelligence — Suggested Rate</span>
+                        <span>{t("Farmer Price Intelligence — Suggested Rate")}</span>
                       </div>
                       <span className="text-[10px] text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full font-medium">
                         {guidance.source}
@@ -322,14 +319,14 @@ export default function NewProductPage() {
                     </div>
                     <div className="grid grid-cols-2 gap-3 pt-1">
                       <div className="rounded-lg bg-white p-2.5 border border-amber-100">
-                        <span className="text-[11px] text-muted-foreground block">Suggested Range:</span>
+                        <span className="text-[11px] text-muted-foreground block">{t("Suggested Range:")}</span>
                         <span className="text-sm font-bold text-amber-950">
                           ₹{guidance.minPrice} – ₹{guidance.maxPrice} / {formData.unit}
                         </span>
                       </div>
                       <div className="rounded-lg bg-white p-2.5 border border-amber-100 flex items-center justify-between">
                         <div>
-                          <span className="text-[11px] text-muted-foreground block">Recommended:</span>
+                          <span className="text-[11px] text-muted-foreground block">{t("Recommended:")}</span>
                           <span className="text-sm font-bold text-emerald-700">
                             ₹{guidance.recommendedPrice} / {formData.unit}
                           </span>
@@ -341,8 +338,7 @@ export default function NewProductPage() {
                           className="text-xs h-7 border-emerald-300 text-emerald-800 hover:bg-emerald-50"
                           onClick={() => setFormData((prev) => ({ ...prev, price: String(guidance.recommendedPrice) }))}
                         >
-                          Apply
-                        </Button>
+                          {t("Apply")} </Button>
                       </div>
                     </div>
                   </div>
@@ -351,8 +347,8 @@ export default function NewProductPage() {
                 {/* Fix Product Rate Input */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="price" className="font-semibold">{t("Fix Product Rate")} (₹ per {formData.unit})</Label>
-                    <span className="text-xs text-muted-foreground">0% Platform Deductions</span>
+                    <Label htmlFor="price" className="font-semibold">{t("Fix Product Rate")} {t("(₹ per")} {formData.unit})</Label>
+                    <span className="text-xs text-muted-foreground">{t("0% Platform Deductions")}</span>
                   </div>
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">
@@ -371,7 +367,7 @@ export default function NewProductPage() {
                       required
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                      per {formData.unit}
+                      {t("per")} {formData.unit}
                     </span>
                   </div>
                 </div>
@@ -380,14 +376,14 @@ export default function NewProductPage() {
                 {parseFloat(formData.price) > 0 && (
                   <div className="rounded-xl border border-[#6B8E23]/40 bg-[#6B8E23]/10 p-3.5 space-y-1">
                     <div className="flex items-center justify-between text-xs font-semibold text-[#354024]">
-                      <span>Customer Final Selling Price:</span>
+                      <span>{t("Customer Final Selling Price:")}</span>
                       <span className="text-sm font-bold text-[#354024]">
                         ₹{parseFloat(formData.price).toFixed(2)} / {formData.unit}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 text-xs text-[#354024]/90 pt-1 border-t border-[#6B8E23]/20">
                       <ShieldCheck className="h-4 w-4 text-[#6B8E23] shrink-0" />
-                      <span>You receive 100% of this payment directly. DirectRoots charges ₹0 platform fee.</span>
+                      <span>{t("You receive 100% of this payment directly. DirectRoots charges ₹0 platform fee.")}</span>
                     </div>
                   </div>
                 )}
@@ -450,7 +446,7 @@ export default function NewProductPage() {
                 type="submit"
                 disabled={isSubmitting || locationConfirmed === false}
                 className="w-full sm:w-auto"
-                title={locationConfirmed === false ? "Set your farm location on your profile first" : undefined}
+                title={locationConfirmed === false ? t("Set your farm location on your profile first") : undefined}
               >
                 {isSubmitting ? t("Adding Product...") : t("Add Product")}
               </Button>

@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react"
 import Link from "next/link"
 import useSWR from "swr"
+import { resolveProductImage } from "@/lib/product-image-resolver"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -39,6 +40,7 @@ import {
 import { FarmerPriceControlModal } from "@/components/farmer-price-control-modal"
 import { DeleteProductButton } from "@/components/delete-product-button"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 type FarmerProduct = {
   id: number
@@ -70,6 +72,7 @@ const fetcher = (url: string) =>
   })
 
 export default function FarmerProductsPage() {
+  const { t, locale } = useLanguage()
   const { data: products, error, isLoading, mutate } = useSWR<FarmerProduct[]>(
     "/api/farmer/products?includeInactive=true",
     fetcher
@@ -130,7 +133,7 @@ export default function FarmerProductsPage() {
       toast.success(`"${p.name}" deactivated (hidden from marketplace).`)
       mutate()
     } catch {
-      toast.error("Failed to update product status")
+      toast.error(t("Failed to update product status"))
     } finally {
       setTogglingId(null)
     }
@@ -141,7 +144,7 @@ export default function FarmerProductsPage() {
     if (!reactivateProduct) return
     const qty = parseInt(reactivateQty, 10)
     if (isNaN(qty) || qty <= 0) {
-      toast.error("Enter a positive stock quantity to activate this product.")
+      toast.error(t("Enter a positive stock quantity to activate this product."))
       return
     }
     setTogglingId(reactivateProduct.id)
@@ -160,7 +163,7 @@ export default function FarmerProductsPage() {
       setReactivateProduct(null)
       mutate()
     } catch {
-      toast.error("Failed to reactivate product")
+      toast.error(t("Failed to reactivate product"))
     } finally {
       setTogglingId(null)
     }
@@ -178,10 +181,9 @@ export default function FarmerProductsPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-center">
         <AlertTriangle className="mx-auto h-10 w-10 text-amber-500 mb-3" />
-        <p className="text-sm font-semibold text-[#354024]">Failed to load your products catalog.</p>
+        <p className="text-sm font-semibold text-[#354024]">{t("Failed to load your products catalog.")}</p>
         <Button onClick={() => mutate()} className="mt-4 bg-[#6B8E23] text-white">
-          Retry
-        </Button>
+          {t("Retry")} </Button>
       </div>
     )
   }
@@ -191,16 +193,14 @@ export default function FarmerProductsPage() {
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#354024] dark:text-foreground">My Products Catalog</h1>
+          <h1 className="text-2xl font-bold text-[#354024] dark:text-foreground">{t("My Products Catalog")}</h1>
           <p className="text-sm text-muted-foreground">
-            Manage listings, edit prices, activate/deactivate stock visibility, or archive products.
-          </p>
+            {t("Manage listings, edit prices, activate/deactivate stock visibility, or archive products.")} </p>
         </div>
         <Link href="/farmer/products/new">
           <Button className="bg-[#6B8E23] hover:bg-[#58761c] text-white gap-2">
             <Plus className="h-4 w-4" />
-            Add New Product
-          </Button>
+            {t("Add New Product")} </Button>
         </Link>
       </div>
 
@@ -208,27 +208,27 @@ export default function FarmerProductsPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardContent className="p-4">
-            <p className="text-xs font-semibold uppercase text-muted-foreground">Total Listings</p>
+            <p className="text-xs font-semibold uppercase text-muted-foreground">{t("Total Listings")}</p>
             <p className="mt-1 text-2xl font-bold text-[#354024]">{counts.total}</p>
           </CardContent>
         </Card>
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardContent className="p-4">
-            <p className="text-xs font-semibold uppercase text-muted-foreground">Active on Marketplace</p>
+            <p className="text-xs font-semibold uppercase text-muted-foreground">{t("Active on Marketplace")}</p>
             <p className="mt-1 text-2xl font-bold text-emerald-700">{counts.active}</p>
           </CardContent>
         </Card>
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardContent className="p-4">
-            <p className="text-xs font-semibold uppercase text-muted-foreground">Inactive / Out of Stock</p>
+            <p className="text-xs font-semibold uppercase text-muted-foreground">{t("Inactive / Out of Stock")}</p>
             <p className="mt-1 text-2xl font-bold text-amber-700">{counts.inactive}</p>
           </CardContent>
         </Card>
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardContent className="p-4">
-            <p className="text-xs font-semibold uppercase text-muted-foreground">Product Lifetime Sales</p>
+            <p className="text-xs font-semibold uppercase text-muted-foreground">{t("Product Lifetime Sales")}</p>
             <p className="mt-1 text-2xl font-bold text-[#354024]">
-              ₹{counts.totalRevenue.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+              ₹{counts.totalRevenue.toLocaleString(locale, { minimumFractionDigits: 2 })}
             </p>
           </CardContent>
         </Card>
@@ -265,7 +265,7 @@ export default function FarmerProductsPage() {
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search products..."
+                  placeholder={t("Search products...")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-8 h-9 w-full sm:w-56 text-xs"
@@ -273,12 +273,12 @@ export default function FarmerProductsPage() {
               </div>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
                 <SelectTrigger className="h-9 w-full sm:w-44 text-xs">
-                  <SelectValue placeholder="Category" />
+                  <SelectValue placeholder={t("Category")} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map((cat) => (
                     <SelectItem key={cat} value={cat}>
-                      {cat === "ALL" ? "All Categories" : cat}
+                      {cat === "ALL" ? t("All Categories") : cat}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -291,22 +291,21 @@ export default function FarmerProductsPage() {
           {filteredProducts.length === 0 ? (
             <div className="py-12 text-center border border-dashed border-[#E5D7C4] rounded-xl">
               <Package className="mx-auto h-10 w-10 text-muted-foreground/50 mb-2" />
-              <p className="text-sm font-semibold text-[#354024]">No products match your filter</p>
+              <p className="text-sm font-semibold text-[#354024]">{t("No products match your filter")}</p>
               <p className="text-xs text-muted-foreground mt-1">
-                Try clearing your filters or add a new farm/artisan product listing.
-              </p>
+                {t("Try clearing your filters or add a new farm/artisan product listing.")} </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-border bg-[#E5D7C4]/30 text-[11px] uppercase tracking-wider text-[#354024]">
                   <tr>
-                    <th className="py-3 px-3 font-semibold">Product</th>
-                    <th className="py-3 px-3 font-semibold">Category</th>
-                    <th className="py-3 px-3 font-semibold">Selling Rate</th>
-                    <th className="py-3 px-3 font-semibold">Stock Status</th>
-                    <th className="py-3 px-3 font-semibold">Performance</th>
-                    <th className="py-3 px-3 font-semibold text-right">Actions</th>
+                    <th className="py-3 px-3 font-semibold">{t("Product")}</th>
+                    <th className="py-3 px-3 font-semibold">{t("Category")}</th>
+                    <th className="py-3 px-3 font-semibold">{t("Selling Rate")}</th>
+                    <th className="py-3 px-3 font-semibold">{t("Stock Status")}</th>
+                    <th className="py-3 px-3 font-semibold">{t("Performance")}</th>
+                    <th className="py-3 px-3 font-semibold text-right">{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -318,18 +317,12 @@ export default function FarmerProductsPage() {
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-3 min-w-[200px]">
                             <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-[#E5D7C4] bg-muted">
-                              {p.imageUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={p.imageUrl}
-                                  alt={p.name}
-                                  className="h-full w-full object-cover"
-                                />
-                              ) : (
-                                <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                                  <Package className="h-5 w-5" />
-                                </div>
-                              )}
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={resolveProductImage(p)}
+                                alt={p.name}
+                                className="h-full w-full object-cover"
+                              />
                             </div>
                             <div className="min-w-0">
                               <p className="font-semibold text-sm text-[#354024] dark:text-foreground truncate">
@@ -338,13 +331,11 @@ export default function FarmerProductsPage() {
                               <div className="flex flex-wrap items-center gap-1 mt-0.5">
                                 {p.isOrganic && (
                                   <span className="inline-flex items-center gap-0.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
-                                    <Leaf className="h-2.5 w-2.5" /> Organic
-                                  </span>
+                                    <Leaf className="h-2.5 w-2.5" />  {t("Organic")} </span>
                                 )}
                                 {p.isHandmade && (
                                   <span className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
-                                    <Hammer className="h-2.5 w-2.5" /> Handmade
-                                  </span>
+                                    <Hammer className="h-2.5 w-2.5" />  {t("Handmade")} </span>
                                 )}
                               </div>
                             </div>
@@ -360,11 +351,11 @@ export default function FarmerProductsPage() {
                         <td className="py-3 px-3">
                           {isInactive ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-2.5 py-0.5 text-[11px] font-semibold text-stone-700">
-                              Inactive (0 {p.unit})
+                               {t("Inactive (0")} {p.unit})
                             </span>
                           ) : isLow ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                              Low ({p.stock} {p.unit})
+                               {t("Low (")}{p.stock} {p.unit})
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
@@ -376,11 +367,11 @@ export default function FarmerProductsPage() {
                         <td className="py-3 px-3">
                           <div className="space-y-0.5">
                             <p className="font-semibold text-[#354024]">
-                              {p.unitsSold} {p.unit} sold • ₹{p.revenue.toFixed(0)}
+                              {p.unitsSold} {p.unit}  {t("sold • ₹")}{p.revenue.toFixed(0)}
                             </p>
                             <p className="text-[11px] text-muted-foreground flex items-center gap-1">
                               <Star className="h-3 w-3 text-amber-500 fill-amber-500" />
-                              {p.reviewCount > 0 ? `${p.averageRating} (${p.reviewCount})` : "No reviews"}
+                              {p.reviewCount > 0 ? `${p.averageRating} (${p.reviewCount})` : t("No reviews")}
                             </p>
                           </div>
                         </td>
@@ -395,14 +386,12 @@ export default function FarmerProductsPage() {
                               className="h-8 gap-1 border-[#6B8E23]/50 text-[#354024] hover:bg-[#6B8E23]/10 text-xs"
                             >
                               <BadgeIndianRupee className="h-3.5 w-3.5 text-[#6B8E23]" />
-                              Fix Rate
-                            </Button>
+                               {t("Fix Rate")} </Button>
 
                             <Link href={`/farmer/products/${p.id}/edit`}>
                               <Button variant="outline" size="sm" className="h-8 gap-1 text-xs">
                                 <Edit className="h-3.5 w-3.5" />
-                                Edit
-                              </Button>
+                                 {t("Edit")} </Button>
                             </Link>
 
                             {isInactive ? (
@@ -418,8 +407,7 @@ export default function FarmerProductsPage() {
                                 className="h-8 gap-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50 text-xs"
                               >
                                 <Power className="h-3.5 w-3.5" />
-                                Activate
-                              </Button>
+                                 {t("Activate")} </Button>
                             ) : (
                               <Button
                                 type="button"
@@ -428,11 +416,10 @@ export default function FarmerProductsPage() {
                                 disabled={togglingId === p.id}
                                 onClick={() => handleDeactivate(p)}
                                 className="h-8 gap-1 border-amber-300 text-amber-800 hover:bg-amber-50 text-xs"
-                                title="Hide from marketplace by setting stock to 0"
+                                title={t("Hide from marketplace by setting stock to 0")}
                               >
                                 <PowerOff className="h-3.5 w-3.5" />
-                                Deactivate
-                              </Button>
+                                 {t("Deactivate")} </Button>
                             )}
 
                             <DeleteProductButton
@@ -472,15 +459,14 @@ export default function FarmerProductsPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Activate Product Listing</DialogTitle>
+            <DialogTitle>{t("Activate Product Listing")}</DialogTitle>
             <DialogDescription>
-              Set available inventory for <strong>{reactivateProduct?.name}</strong> so it becomes visible to customers on the DirectRoots marketplace.
-            </DialogDescription>
+              {t("Set available inventory for")} <strong>{reactivateProduct?.name}</strong> {t("so it becomes visible to customers on the DirectRoots marketplace.")} </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleConfirmReactivate} className="space-y-4 py-2">
             <div>
               <label className="text-xs font-semibold text-[#354024]">
-                Stock Quantity ({reactivateProduct?.unit})
+                {t("Stock Quantity (")}{reactivateProduct?.unit})
               </label>
               <Input
                 type="number"
@@ -494,14 +480,13 @@ export default function FarmerProductsPage() {
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setReactivateProduct(null)}>
-                Cancel
-              </Button>
+                {t("Cancel")} </Button>
               <Button
                 type="submit"
                 disabled={togglingId !== null}
                 className="bg-[#6B8E23] hover:bg-[#58761c] text-white"
               >
-                {togglingId !== null ? "Activating..." : "Activate Product"}
+                {togglingId !== null ? t("Activating...") : t("Activate Product")}
               </Button>
             </DialogFooter>
           </form>

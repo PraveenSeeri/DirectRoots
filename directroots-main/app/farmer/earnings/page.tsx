@@ -31,6 +31,7 @@ import {
 } from "recharts"
 import { toast } from "sonner"
 import type { FarmerDashboardPayload } from "@/lib/farmer-analytics"
+import { useLanguage } from "@/lib/LanguageContext"
 
 const fetcher = (url: string) =>
   fetch(url).then((res) => {
@@ -87,6 +88,7 @@ type EarningsData = {
 }
 
 export default function FarmerEarningsDashboardPage() {
+  const { t, locale } = useLanguage()
   const { data: session, status: authStatus } = useSession()
 
   const [statusFilter, setStatusFilter] = useState<string>("ALL")
@@ -144,7 +146,7 @@ export default function FarmerEarningsDashboardPage() {
 
   const handleExportCsv = () => {
     if (filteredTransactions.length === 0) {
-      toast.info("No transactions in the current view to export.")
+      toast.info(t("No transactions in the current view to export."))
       return
     }
     const headers = [
@@ -187,7 +189,7 @@ export default function FarmerEarningsDashboardPage() {
     return (
       <div className="container mx-auto px-4 py-16 flex flex-col items-center justify-center min-h-[60vh]">
         <RefreshCw className="h-10 w-10 text-[#6B8E23] animate-spin mb-4" />
-        <p className="text-muted-foreground text-sm">Loading verified earnings records...</p>
+        <p className="text-muted-foreground text-sm">{t("Loading verified earnings records...")}</p>
       </div>
     )
   }
@@ -196,12 +198,11 @@ export default function FarmerEarningsDashboardPage() {
     return (
       <div className="container mx-auto px-4 py-16 max-w-md text-center">
         <XCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
-        <h2 className="text-xl font-bold mb-2">Access Denied</h2>
+        <h2 className="text-xl font-bold mb-2">{t("Access Denied")}</h2>
         <p className="text-muted-foreground text-sm mb-6">
-          You must be logged in as a registered Farmer or Artisan to view earnings records.
-        </p>
+          {t("You must be logged in as a registered Farmer or Artisan to view earnings records.")} </p>
         <Link href="/login">
-          <Button className="w-full bg-[#6B8E23] hover:bg-[#58761c] text-white">Sign In to DirectRoots</Button>
+          <Button className="w-full bg-[#6B8E23] hover:bg-[#58761c] text-white">{t("Sign In to DirectRoots")}</Button>
         </Link>
       </div>
     )
@@ -211,10 +212,9 @@ export default function FarmerEarningsDashboardPage() {
     return (
       <div className="container mx-auto px-4 py-16 max-w-md text-center">
         <XCircle className="h-10 w-10 text-destructive mx-auto mb-3" />
-        <p className="text-sm font-medium mb-4">Unable to load earnings ledger right now.</p>
+        <p className="text-sm font-medium mb-4">{t("Unable to load earnings ledger right now.")}</p>
         <Button onClick={() => mutate()} className="bg-[#6B8E23] hover:bg-[#58761c] text-white">
-          Retry
-        </Button>
+          {t("Retry")} </Button>
       </div>
     )
   }
@@ -240,24 +240,19 @@ export default function FarmerEarningsDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#354024] dark:text-foreground">
-            Farmer Profit &amp; Earnings Transparency
-          </h1>
+            {t("Farmer Profit & Earnings Transparency")} </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Auditable revenue breakdown, refund isolation, and settlement records for your farm products.
-          </p>
+            {t("Auditable revenue breakdown, refund isolation, and settlement records for your farm products.")} </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => mutate()} className="gap-1.5 border-[#E5D7C4]">
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
-          </Button>
+            <RefreshCw className="h-3.5 w-3.5" /> {t("Refresh")} </Button>
           <Button variant="outline" size="sm" onClick={handleExportCsv} className="gap-1.5 border-[#6B8E23] text-[#354024]">
-            <Download className="h-3.5 w-3.5" /> Export CSV
-          </Button>
+            <Download className="h-3.5 w-3.5" /> {t("Export CSV")} </Button>
           <Link href="/farmer/insights">
             <Button size="sm" className="bg-[#6B8E23] hover:bg-[#58761c] text-white gap-1.5">
-              <Sparkles className="h-3.5 w-3.5" /> AI Insights
-            </Button>
+              <Sparkles className="h-3.5 w-3.5" /> {t("AI Insights")} </Button>
           </Link>
         </div>
       </div>
@@ -267,63 +262,58 @@ export default function FarmerEarningsDashboardPage() {
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Total Gross Revenue
-            </CardTitle>
+              {t("Total Gross Revenue")} </CardTitle>
             <IndianRupee className="h-4 w-4 text-[#6B8E23]" />
           </CardHeader>
           <CardContent>
             <div className="text-xl font-bold text-[#354024]">
-              ₹{summary.totalGrossRevenue.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+              ₹{summary.totalGrossRevenue.toLocaleString(locale, { minimumFractionDigits: 2 })}
             </div>
             <p className="text-[11px] text-muted-foreground mt-1">
-              From {summary.totalOrdersCount} non-cancelled orders
-            </p>
+              {t("From")} {summary.totalOrdersCount} {t("non-cancelled orders")} </p>
           </CardContent>
         </Card>
 
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Settled Payouts
-            </CardTitle>
+              {t("Settled Payouts")} </CardTitle>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </CardHeader>
           <CardContent>
             <div className="text-xl font-bold text-emerald-700">
-              ₹{summary.totalSettledRevenue.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+              ₹{summary.totalSettledRevenue.toLocaleString(locale, { minimumFractionDigits: 2 })}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-1">Captured online / COD collected</p>
+            <p className="text-[11px] text-muted-foreground mt-1">{t("Captured online / COD collected")}</p>
           </CardContent>
         </Card>
 
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Pending Settlement
-            </CardTitle>
+              {t("Pending Settlement")} </CardTitle>
             <Clock className="h-4 w-4 text-amber-500" />
           </CardHeader>
           <CardContent>
             <div className="text-xl font-bold text-amber-700">
-              ₹{summary.totalPendingRevenue.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+              ₹{summary.totalPendingRevenue.toLocaleString(locale, { minimumFractionDigits: 2 })}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-1">In progress or COD pending</p>
+            <p className="text-[11px] text-muted-foreground mt-1">{t("In progress or COD pending")}</p>
           </CardContent>
         </Card>
 
         <Card className="border-rose-200 bg-rose-50/30 shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold text-rose-800 uppercase tracking-wider">
-              Cancelled &amp; Refunds
-            </CardTitle>
+              {t("Cancelled & Refunds")} </CardTitle>
             <RotateCcw className="h-4 w-4 text-rose-600" />
           </CardHeader>
           <CardContent>
             <div className="text-xl font-bold text-rose-700">
-              ₹{summary.totalCancelledRevenue.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+              ₹{summary.totalCancelledRevenue.toLocaleString(locale, { minimumFractionDigits: 2 })}
             </div>
             <p className="text-[11px] text-rose-700/80 mt-1">
-              Pending refund: ₹{refundBreakdown.refundPending.toFixed(0)} • Refunded: ₹{refundBreakdown.refunded.toFixed(0)}
+              {t("Pending refund: ₹")}{refundBreakdown.refundPending.toFixed(0)} {t("• Refunded: ₹")}{refundBreakdown.refunded.toFixed(0)}
             </p>
           </CardContent>
         </Card>
@@ -331,13 +321,12 @@ export default function FarmerEarningsDashboardPage() {
         <Card className="border-[#6B8E23]/40 bg-[#E5D7C4]/30 shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold text-[#354024] uppercase tracking-wider">
-              Direct-Trade Margin
-            </CardTitle>
+              {t("Direct-Trade Margin")} </CardTitle>
             <ShieldCheck className="h-4 w-4 text-[#6B8E23]" />
           </CardHeader>
           <CardContent>
             <div className="text-xl font-bold text-[#354024]">100.0%</div>
-            <p className="text-[11px] text-[#354024]/80 mt-1">Zero platform commissions deducted</p>
+            <p className="text-[11px] text-[#354024]/80 mt-1">{t("Zero platform commissions deducted")}</p>
           </CardContent>
         </Card>
       </div>
@@ -345,21 +334,21 @@ export default function FarmerEarningsDashboardPage() {
       {/* Temporal Breakdown (Daily, Weekly, Monthly) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="p-4 rounded-xl border border-[#E5D7C4] bg-white">
-          <div className="text-xs font-medium text-muted-foreground uppercase">Today&apos;s Earnings</div>
+          <div className="text-xs font-medium text-muted-foreground uppercase">{t("Today's Earnings")}</div>
           <div className="text-xl font-bold text-[#354024] mt-1">
-            ₹{summary.dailyEarnings.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+            ₹{summary.dailyEarnings.toLocaleString(locale, { minimumFractionDigits: 2 })}
           </div>
         </div>
         <div className="p-4 rounded-xl border border-[#E5D7C4] bg-white">
-          <div className="text-xs font-medium text-muted-foreground uppercase">This Week&apos;s Earnings</div>
+          <div className="text-xs font-medium text-muted-foreground uppercase">{t("This Week's Earnings")}</div>
           <div className="text-xl font-bold text-[#354024] mt-1">
-            ₹{summary.weeklyEarnings.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+            ₹{summary.weeklyEarnings.toLocaleString(locale, { minimumFractionDigits: 2 })}
           </div>
         </div>
         <div className="p-4 rounded-xl border border-[#E5D7C4] bg-white">
-          <div className="text-xs font-medium text-muted-foreground uppercase">This Month&apos;s Earnings</div>
+          <div className="text-xs font-medium text-muted-foreground uppercase">{t("This Month's Earnings")}</div>
           <div className="text-xl font-bold text-[#354024] mt-1">
-            ₹{summary.monthlyEarnings.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+            ₹{summary.monthlyEarnings.toLocaleString(locale, { minimumFractionDigits: 2 })}
           </div>
         </div>
       </div>
@@ -367,10 +356,9 @@ export default function FarmerEarningsDashboardPage() {
       {/* Chart Section */}
       <Card className="border-[#E5D7C4] shadow-xs">
         <CardHeader>
-          <CardTitle className="text-base font-bold text-[#354024]">Earnings Trajectory</CardTitle>
+          <CardTitle className="text-base font-bold text-[#354024]">{t("Earnings Trajectory")}</CardTitle>
           <CardDescription>
-            Chronological distribution of gross product revenue vs settled funds
-          </CardDescription>
+            {t("Chronological distribution of gross product revenue vs settled funds")} </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="h-64 w-full">
@@ -416,8 +404,7 @@ export default function FarmerEarningsDashboardPage() {
               </ResponsiveContainer>
             ) : (
               <div className="h-full flex items-center justify-center text-sm text-muted-foreground">
-                No orders recorded in the selected period yet.
-              </div>
+                {t("No orders recorded in the selected period yet.")} </div>
             )}
           </div>
         </CardContent>
@@ -427,10 +414,9 @@ export default function FarmerEarningsDashboardPage() {
       {productBreakdown.length > 0 && (
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardHeader>
-            <CardTitle className="text-base font-bold text-[#354024]">Product-Wise Revenue Summary</CardTitle>
+            <CardTitle className="text-base font-bold text-[#354024]">{t("Product-Wise Revenue Summary")}</CardTitle>
             <CardDescription className="text-xs">
-              Direct earnings generated by each sold farm/artisan product (excluding cancelled orders)
-            </CardDescription>
+              {t("Direct earnings generated by each sold farm/artisan product (excluding cancelled orders)")} </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -442,12 +428,11 @@ export default function FarmerEarningsDashboardPage() {
                   <div className="min-w-0">
                     <p className="font-bold text-[#354024] truncate">{item.name}</p>
                     <p className="text-muted-foreground">
-                      {item.unitsSold} {item.unit} • {item.orderCount} order(s)
-                    </p>
+                      {item.unitsSold} {item.unit} • {item.orderCount}  {t("order(s)")} </p>
                   </div>
                   <div className="text-right shrink-0">
                     <p className="font-bold text-[#354024]">₹{item.revenue.toFixed(2)}</p>
-                    <p className="text-[10px] text-emerald-700">Settled: ₹{item.settledRevenue.toFixed(0)}</p>
+                    <p className="text-[10px] text-emerald-700">{t("Settled: ₹")}{item.settledRevenue.toFixed(0)}</p>
                   </div>
                 </div>
               ))}
@@ -462,15 +447,14 @@ export default function FarmerEarningsDashboardPage() {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <CardTitle className="text-base font-bold text-[#354024]">Order Itemization &amp; Settlement Ledger</CardTitle>
+                <CardTitle className="text-base font-bold text-[#354024]">{t("Order Itemization & Settlement Ledger")}</CardTitle>
                 <CardDescription>
-                  Detailed audit trail of customer orders, fee deductions, refund status, and net payable earnings
-                </CardDescription>
+                  {t("Detailed audit trail of customer orders, fee deductions, refund status, and net payable earnings")} </CardDescription>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <Input
-                  placeholder="Search by order or product..."
+                  placeholder={t("Search by order or product...")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-48 sm:w-56 h-8 text-xs"
@@ -488,7 +472,7 @@ export default function FarmerEarningsDashboardPage() {
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      {st === "ALL" ? "All" : st === "PENDING_SETTLEMENT" ? "Pending" : st.charAt(0) + st.slice(1).toLowerCase()}
+                      {st === "ALL" ? t("All") : st === "PENDING_SETTLEMENT" ? "Pending" : st.charAt(0) + st.slice(1).toLowerCase()}
                     </button>
                   ))}
                 </div>
@@ -498,7 +482,7 @@ export default function FarmerEarningsDashboardPage() {
             {/* Date Filter Row */}
             <div className="flex flex-wrap items-end gap-3 pt-1 border-t border-border">
               <div className="space-y-1">
-                <Label htmlFor="earn-from" className="text-[11px] font-semibold text-muted-foreground">From Date</Label>
+                <Label htmlFor="earn-from" className="text-[11px] font-semibold text-muted-foreground">{t("From Date")}</Label>
                 <Input
                   id="earn-from"
                   type="date"
@@ -508,7 +492,7 @@ export default function FarmerEarningsDashboardPage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="earn-to" className="text-[11px] font-semibold text-muted-foreground">To Date</Label>
+                <Label htmlFor="earn-to" className="text-[11px] font-semibold text-muted-foreground">{t("To Date")}</Label>
                 <Input
                   id="earn-to"
                   type="date"
@@ -530,8 +514,7 @@ export default function FarmerEarningsDashboardPage() {
                   }}
                   className="h-8 text-xs text-muted-foreground"
                 >
-                  Clear Filters
-                </Button>
+                  {t("Clear Filters")} </Button>
               )}
             </div>
           </div>
@@ -541,21 +524,20 @@ export default function FarmerEarningsDashboardPage() {
           {filteredTransactions.length === 0 ? (
             <div className="py-12 text-center text-sm text-muted-foreground">
               <Package className="h-8 w-8 mx-auto mb-2 opacity-50" />
-              No order transactions found matching the selected filter criteria.
-            </div>
+              {t("No order transactions found matching the selected filter criteria.")} </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="bg-[#E5D7C4]/30 text-[#354024] uppercase text-[10px] tracking-wider border-b border-border">
                   <tr>
-                    <th className="py-2.5 px-3 font-semibold">Order #</th>
-                    <th className="py-2.5 px-3 font-semibold">Date &amp; Customer</th>
-                    <th className="py-2.5 px-3 font-semibold">Ordered Products</th>
-                    <th className="py-2.5 px-3 font-semibold">Gross Value</th>
-                    <th className="py-2.5 px-3 font-semibold">Platform Fee</th>
-                    <th className="py-2.5 px-3 font-semibold">Net Payable</th>
-                    <th className="py-2.5 px-3 font-semibold">Payment</th>
-                    <th className="py-2.5 px-3 font-semibold">Settlement</th>
+                    <th className="py-2.5 px-3 font-semibold">{t("Order #")}</th>
+                    <th className="py-2.5 px-3 font-semibold">{t("Date & Customer")}</th>
+                    <th className="py-2.5 px-3 font-semibold">{t("Ordered Products")}</th>
+                    <th className="py-2.5 px-3 font-semibold">{t("Gross Value")}</th>
+                    <th className="py-2.5 px-3 font-semibold">{t("Platform Fee")}</th>
+                    <th className="py-2.5 px-3 font-semibold">{t("Net Payable")}</th>
+                    <th className="py-2.5 px-3 font-semibold">{t("Payment")}</th>
+                    <th className="py-2.5 px-3 font-semibold">{t("Settlement")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -565,7 +547,7 @@ export default function FarmerEarningsDashboardPage() {
                       <td className="py-3 px-3">
                         <div className="font-medium text-foreground">{tx.customerName}</div>
                         <div className="text-[11px] text-muted-foreground">
-                          {new Date(tx.createdAt).toLocaleDateString("en-IN", {
+                          {new Date(tx.createdAt).toLocaleDateString(locale, {
                             day: "2-digit",
                             month: "short",
                             year: "numeric",
@@ -602,21 +584,19 @@ export default function FarmerEarningsDashboardPage() {
                       <td className="py-3 px-3">
                         {tx.settlementStatus === "SETTLED" ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800">
-                            <CheckCircle2 className="h-3 w-3" /> Settled
-                          </span>
+                            <CheckCircle2 className="h-3 w-3" />  {t("Settled")} </span>
                         ) : tx.settlementStatus === "CANCELLED" ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-100 text-rose-800">
                             <XCircle className="h-3 w-3" />{" "}
                             {tx.paymentStatus === "REFUNDED"
-                              ? "Refunded"
+                              ? t("Refunded")
                               : tx.paymentStatus.includes("REFUND")
                               ? tx.paymentStatus.replaceAll("_", " ")
                               : "Cancelled"}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">
-                            <Clock className="h-3 w-3" /> Pending
-                          </span>
+                            <Clock className="h-3 w-3" />  {t("Pending")} </span>
                         )}
                       </td>
                     </tr>

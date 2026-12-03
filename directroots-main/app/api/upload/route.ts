@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { v2 as cloudinary } from "cloudinary"
 import { authOptions } from "../auth/[...nextauth]/route"
-import { checkRateLimit } from "@/lib/rate-limit"
+import { checkRateLimitDistributed } from "@/lib/rate-limit"
 
 // Configure Cloudinary
 cloudinary.config({
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   }
 
   // 3. Rate limiting: Max 15 uploads per 5 minutes per user
-  const rateLimit = checkRateLimit(req, `upload:${session.user.id}`, 15, 5 * 60)
+  const rateLimit = await checkRateLimitDistributed(req, `upload:${session.user.id}`, 15, 5 * 60)
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { error: `Upload rate limit exceeded. Please wait ${rateLimit.retryAfter} seconds.` },

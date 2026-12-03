@@ -48,6 +48,7 @@ type WindowWithSpeech = Window & typeof globalThis & {
 }
 
 export function FarmerVoiceNav() {
+  const { t } = useLanguage()
   const { data: session } = useSession()
   const router = useRouter()
   const { language } = useLanguage()
@@ -212,15 +213,15 @@ export function FarmerVoiceNav() {
       {showUI && (
         <div className="mb-2 w-72 rounded-xl border border-[#6B8E23] bg-card p-4 shadow-lg">
           <div className="flex items-center justify-between border-b border-border pb-2 mb-2">
-            <h3 className="font-semibold text-sm">Voice Assistant</h3>
+            <h3 className="font-semibold text-sm">{t("Voice Assistant")}</h3>
             <button 
               onClick={toggleVoice}
               className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium hover:bg-muted"
             >
               {voiceOn ? (
-                <><Volume2 className="h-3 w-3" /> Voice: ON</>
+                <><Volume2 className="h-3 w-3" /> {t("Voice: ON")}</>
               ) : (
-                <><VolumeX className="h-3 w-3" /> Voice: OFF</>
+                <><VolumeX className="h-3 w-3" /> {t("Voice: OFF")}</>
               )}
             </button>
           </div>
@@ -228,8 +229,7 @@ export function FarmerVoiceNav() {
           <div className="space-y-2">
             {transcript && (
               <div className="rounded-md bg-muted p-2 text-sm italic text-muted-foreground">
-                &ldquo;{transcript}&rdquo;
-              </div>
+                “{transcript}” </div>
             )}
             <div className="text-sm font-medium">
               {statusMessage}
@@ -242,8 +242,7 @@ export function FarmerVoiceNav() {
                 onClick={() => setShowUI(false)}
                 className="text-xs text-muted-foreground hover:text-foreground"
               >
-                Close
-              </button>
+                {t("Close")} </button>
             </div>
           )}
         </div>

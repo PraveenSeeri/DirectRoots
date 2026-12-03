@@ -86,7 +86,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       if (res.ok) {
         const { url } = await res.json()
         setFormData((prev) => ({ ...prev, imageUrl: url }))
-        toast.success("Image uploaded successfully!")
+        toast.success(t("Image uploaded successfully!"))
       } else {
         const data = await res.json().catch(() => ({}))
         toast.error(data.error || "Upload failed")
@@ -333,7 +333,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
                         <Sparkles className="h-4 w-4 text-amber-600" />
-                        <span>Price Intelligence — Mandi Benchmark</span>
+                        <span>{t("Price Intelligence — Mandi Benchmark")}</span>
                       </div>
                       <span className="text-[10px] text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full font-medium">
                         {guidance.source}
@@ -341,14 +341,14 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                     </div>
                     <div className="grid grid-cols-2 gap-3 pt-1">
                       <div className="rounded-lg bg-white p-2.5 border border-amber-100">
-                        <span className="text-[11px] text-muted-foreground block">Suggested Range:</span>
+                        <span className="text-[11px] text-muted-foreground block">{t("Suggested Range:")}</span>
                         <span className="text-sm font-bold text-amber-950">
                           ₹{guidance.minPrice} – ₹{guidance.maxPrice} / {formData.unit}
                         </span>
                       </div>
                       <div className="rounded-lg bg-white p-2.5 border border-amber-100 flex items-center justify-between">
                         <div>
-                          <span className="text-[11px] text-muted-foreground block">Recommended:</span>
+                          <span className="text-[11px] text-muted-foreground block">{t("Recommended:")}</span>
                           <span className="text-sm font-bold text-emerald-700">
                             ₹{guidance.recommendedPrice} / {formData.unit}
                           </span>
@@ -360,8 +360,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                           className="text-xs h-7 border-emerald-300 text-emerald-800 hover:bg-emerald-50"
                           onClick={() => setFormData((prev) => ({ ...prev, price: String(guidance.recommendedPrice) }))}
                         >
-                          Apply
-                        </Button>
+                          {t("Apply")} </Button>
                       </div>
                     </div>
                   </div>
@@ -370,7 +369,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <Label htmlFor="price" className="font-semibold">{t("Change Product Rate")} (₹ per {formData.unit})</Label>
+                      <Label htmlFor="price" className="font-semibold">{t("Change Product Rate")} {t("(₹ per")} {formData.unit})</Label>
                     </div>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">
@@ -415,14 +414,14 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 {parseFloat(formData.price) > 0 && (
                   <div className="rounded-xl border border-[#6B8E23]/40 bg-[#6B8E23]/10 p-3.5 space-y-1">
                     <div className="flex items-center justify-between text-xs font-semibold text-[#354024]">
-                      <span>Customer Selling Price:</span>
+                      <span>{t("Customer Selling Price:")}</span>
                       <span className="text-sm font-bold text-[#354024]">
                         ₹{parseFloat(formData.price).toFixed(2)} / {formData.unit}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 text-xs text-[#354024]/90 pt-1 border-t border-[#6B8E23]/20">
                       <ShieldCheck className="h-4 w-4 text-[#6B8E23] shrink-0" />
-                      <span>Zero platform fee. 100% of this payment is credited directly to you.</span>
+                      <span>{t("Zero platform fee. 100% of this payment is credited directly to you.")}</span>
                     </div>
                   </div>
                 )}

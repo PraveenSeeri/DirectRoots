@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json())
 
@@ -53,6 +54,7 @@ type PickupPoint = {
 }
 
 export default function AdminPickupPointsPage() {
+  const { t } = useLanguage()
   const { data: session, status: authStatus } = useSession()
 
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -78,7 +80,7 @@ export default function AdminPickupPointsPage() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !address.trim()) {
-      toast.error("Name and address are required")
+      toast.error(t("Name and address are required"))
       return
     }
     setSubmitting(true)
@@ -151,7 +153,7 @@ export default function AdminPickupPointsPage() {
     return (
       <div className="container mx-auto px-4 py-16 flex flex-col items-center justify-center min-h-[60vh]">
         <RefreshCw className="h-8 w-8 text-emerald-600 animate-spin mb-4" />
-        <p className="text-muted-foreground text-sm">Loading Community Pickup Points management...</p>
+        <p className="text-muted-foreground text-sm">{t("Loading Community Pickup Points management...")}</p>
       </div>
     )
   }
@@ -160,12 +162,11 @@ export default function AdminPickupPointsPage() {
     return (
       <div className="container mx-auto px-4 py-16 max-w-md text-center">
         <ShieldAlert className="h-12 w-12 text-destructive mx-auto mb-4" />
-        <h2 className="text-xl font-bold mb-2">Admin Authorization Required</h2>
+        <h2 className="text-xl font-bold mb-2">{t("Admin Authorization Required")}</h2>
         <p className="text-muted-foreground text-sm mb-6">
-          Only platform administrators have permission to manage community pickup locations and capacities.
-        </p>
+          {t("Only platform administrators have permission to manage community pickup locations and capacities.")} </p>
         <Link href="/login">
-          <Button className="w-full bg-emerald-600 hover:bg-emerald-700">Sign In as Admin</Button>
+          <Button className="w-full bg-emerald-600 hover:bg-emerald-700">{t("Sign In as Admin")}</Button>
         </Link>
       </div>
     )
@@ -183,28 +184,23 @@ export default function AdminPickupPointsPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Link href="/admin" className="text-muted-foreground hover:text-foreground text-sm flex items-center gap-1">
-              <ArrowLeft className="h-4 w-4" /> Admin Console
-            </Link>
+              <ArrowLeft className="h-4 w-4" /> {t("Admin Console")} </Link>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
-            Community Smart Pickup Points Management
-          </h1>
+            {t("Community Smart Pickup Points Management")} </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Configure shared agricultural collection hubs, time windows, and overbooking prevention quotas.
-          </p>
+            {t("Configure shared agricultural collection hubs, time windows, and overbooking prevention quotas.")} </p>
         </div>
 
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => mutate()} className="gap-2">
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
-          </Button>
+            <RefreshCw className="h-3.5 w-3.5" /> {t("Refresh")} </Button>
           <Button
             size="sm"
             onClick={() => setIsCreateOpen(true)}
             className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
           >
-            <Plus className="h-3.5 w-3.5" /> Add Pickup Point
-          </Button>
+            <Plus className="h-3.5 w-3.5" /> {t("Add Pickup Point")} </Button>
         </div>
       </div>
 
@@ -213,52 +209,48 @@ export default function AdminPickupPointsPage() {
         <Card className="border-border shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Total Pickup Hubs
-            </CardTitle>
+              {t("Total Pickup Hubs")} </CardTitle>
             <Building className="h-4 w-4 text-emerald-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalPoints} Locations</div>
-            <p className="text-xs text-muted-foreground mt-1">{activePoints} currently active</p>
+            <div className="text-2xl font-bold">{totalPoints} {t("Locations")}</div>
+            <p className="text-xs text-muted-foreground mt-1">{activePoints} {t("currently active")}</p>
           </CardContent>
         </Card>
 
         <Card className="border-border shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Configured Slots
-            </CardTitle>
+              {t("Configured Slots")} </CardTitle>
             <Clock className="h-4 w-4 text-sky-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-sky-600">{totalSlots} Time Slots</div>
-            <p className="text-xs text-muted-foreground mt-1">Across all community hubs</p>
+            <div className="text-2xl font-bold text-sky-600">{totalSlots} {t("Time Slots")}</div>
+            <p className="text-xs text-muted-foreground mt-1">{t("Across all community hubs")}</p>
           </CardContent>
         </Card>
 
         <Card className="border-border shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Total Pickup Orders
-            </CardTitle>
+              {t("Total Pickup Orders")} </CardTitle>
             <ShoppingBag className="h-4 w-4 text-purple-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-purple-600">{totalPickupOrders} Orders</div>
-            <p className="text-xs text-muted-foreground mt-1">Consolidated via pickup points</p>
+            <div className="text-2xl font-bold text-purple-600">{totalPickupOrders} {t("Orders")}</div>
+            <p className="text-xs text-muted-foreground mt-1">{t("Consolidated via pickup points")}</p>
           </CardContent>
         </Card>
 
         <Card className="border-border shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Overbooking Protection
-            </CardTitle>
+              {t("Overbooking Protection")} </CardTitle>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-600">Active</div>
-            <p className="text-xs text-muted-foreground mt-1">Atomic transaction capacity locks</p>
+            <div className="text-2xl font-bold text-emerald-600">{t("Active")}</div>
+            <p className="text-xs text-muted-foreground mt-1">{t("Atomic transaction capacity locks")}</p>
           </CardContent>
         </Card>
       </div>
@@ -269,13 +261,11 @@ export default function AdminPickupPointsPage() {
           <Card className="text-center py-16 border-dashed border-2">
             <CardContent className="space-y-4">
               <MapPin className="h-12 w-12 text-muted-foreground/40 mx-auto" />
-              <h3 className="text-lg font-semibold">No Pickup Points Created</h3>
+              <h3 className="text-lg font-semibold">{t("No Pickup Points Created")}</h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                Create community collection points (e.g. Gandhi Gunj Agri Mandi, APMC Yard, or Central Panchayat Office) for buyers to pick up grouped deliveries.
-              </p>
+                {t("Create community collection points (e.g. Gandhi Gunj Agri Mandi, APMC Yard, or Central Panchayat Office) for buyers to pick up grouped deliveries.")} </p>
               <Button onClick={() => setIsCreateOpen(true)} className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2">
-                <Plus className="h-4 w-4" /> Add First Pickup Point
-              </Button>
+                <Plus className="h-4 w-4" /> {t("Add First Pickup Point")} </Button>
             </CardContent>
           </Card>
         ) : (
@@ -288,12 +278,10 @@ export default function AdminPickupPointsPage() {
                       <h3 className="font-bold text-base text-foreground">{point.name}</h3>
                       {point.isActive ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-2 py-0.5 rounded">
-                          <CheckCircle2 className="h-3 w-3" /> Active
-                        </span>
+                          <CheckCircle2 className="h-3 w-3" />  {t("Active")} </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 px-2 py-0.5 rounded">
-                          <XCircle className="h-3 w-3" /> Inactive
-                        </span>
+                          <XCircle className="h-3 w-3" />  {t("Inactive")} </span>
                       )}
                     </div>
 
@@ -316,7 +304,7 @@ export default function AdminPickupPointsPage() {
 
                     {/* Slots Breakdown */}
                     <div className="pt-2 flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-semibold text-muted-foreground">Pickup Slots:</span>
+                      <span className="text-[11px] font-semibold text-muted-foreground">{t("Pickup Slots:")}</span>
                       {point.slots.map((slot) => {
                         const booked = slot.orders?.length || 0
                         const remaining = Math.max(0, slot.capacity - booked)
@@ -333,8 +321,7 @@ export default function AdminPickupPointsPage() {
                           >
                             <span className="font-semibold">{slot.startTime} - {slot.endTime}</span>
                             <span className="text-[10px] text-muted-foreground font-mono">
-                              ({booked}/{slot.capacity} booked)
-                            </span>
+                              ({booked}/{slot.capacity}  {t("booked)")} </span>
                           </div>
                         )
                       })}
@@ -348,14 +335,14 @@ export default function AdminPickupPointsPage() {
                       onClick={() => handleToggleActive(point)}
                       className="text-xs h-8"
                     >
-                      {point.isActive ? "Deactivate" : "Activate"}
+                      {point.isActive ? t("Deactivate") : t("Activate")}
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => handleDelete(point)}
                       className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                      title="Delete pickup point"
+                      title={t("Delete pickup point")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -373,8 +360,7 @@ export default function AdminPickupPointsPage() {
           <div className="w-full max-w-lg bg-card border border-border rounded-xl shadow-xl overflow-hidden p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold flex items-center gap-2 text-foreground">
-                <MapPin className="h-5 w-5 text-emerald-600" /> Create Community Smart Pickup Point
-              </h3>
+                <MapPin className="h-5 w-5 text-emerald-600" /> {t("Create Community Smart Pickup Point")} </h3>
               <button
                 onClick={() => setIsCreateOpen(false)}
                 className="text-muted-foreground hover:text-foreground text-sm font-bold"
@@ -385,10 +371,10 @@ export default function AdminPickupPointsPage() {
 
             <form onSubmit={handleCreate} className="space-y-3 text-xs">
               <div>
-                <Label className="text-xs font-semibold">Location / Hub Name *</Label>
+                <Label className="text-xs font-semibold">{t("Location / Hub Name *")}</Label>
                 <Input
                   required
-                  placeholder="e.g. Bidar Central Agri Hub - Gandhi Gunj"
+                  placeholder={t("e.g. Bidar Central Agri Hub - Gandhi Gunj")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="h-8 text-xs mt-1"
@@ -396,10 +382,10 @@ export default function AdminPickupPointsPage() {
               </div>
 
               <div>
-                <Label className="text-xs font-semibold">Full Address *</Label>
+                <Label className="text-xs font-semibold">{t("Full Address *")}</Label>
                 <Input
                   required
-                  placeholder="e.g. Shop #14, Gandhi Gunj Main Market, Bidar, Karnataka"
+                  placeholder={t("e.g. Shop #14, Gandhi Gunj Main Market, Bidar, Karnataka")}
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   className="h-8 text-xs mt-1"
@@ -408,18 +394,18 @@ export default function AdminPickupPointsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label className="text-xs font-semibold">Landmark</Label>
+                  <Label className="text-xs font-semibold">{t("Landmark")}</Label>
                   <Input
-                    placeholder="e.g. Opposite APMC Gate"
+                    placeholder={t("e.g. Opposite APMC Gate")}
                     value={landmark}
                     onChange={(e) => setLandmark(e.target.value)}
                     className="h-8 text-xs mt-1"
                   />
                 </div>
                 <div>
-                  <Label className="text-xs font-semibold">Operating Hours</Label>
+                  <Label className="text-xs font-semibold">{t("Operating Hours")}</Label>
                   <Input
-                    placeholder="e.g. 08:00 AM - 08:00 PM"
+                    placeholder={t("e.g. 08:00 AM - 08:00 PM")}
                     value={operatingHours}
                     onChange={(e) => setOperatingHours(e.target.value)}
                     className="h-8 text-xs mt-1"
@@ -429,7 +415,7 @@ export default function AdminPickupPointsPage() {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <Label className="text-xs font-semibold">Latitude</Label>
+                  <Label className="text-xs font-semibold">{t("Latitude")}</Label>
                   <Input
                     placeholder="17.9134"
                     value={lat}
@@ -438,7 +424,7 @@ export default function AdminPickupPointsPage() {
                   />
                 </div>
                 <div>
-                  <Label className="text-xs font-semibold">Longitude</Label>
+                  <Label className="text-xs font-semibold">{t("Longitude")}</Label>
                   <Input
                     placeholder="77.5199"
                     value={lng}
@@ -447,7 +433,7 @@ export default function AdminPickupPointsPage() {
                   />
                 </div>
                 <div>
-                  <Label className="text-xs font-semibold">Slot Capacity</Label>
+                  <Label className="text-xs font-semibold">{t("Slot Capacity")}</Label>
                   <Input
                     type="number"
                     min="1"
@@ -460,7 +446,7 @@ export default function AdminPickupPointsPage() {
               </div>
 
               <div>
-                <Label className="text-xs font-semibold">Hub Contact Phone</Label>
+                <Label className="text-xs font-semibold">{t("Hub Contact Phone")}</Label>
                 <Input
                   placeholder="e.g. +91 98450 12345"
                   value={contactPhone}
@@ -470,17 +456,16 @@ export default function AdminPickupPointsPage() {
               </div>
 
               <div className="p-2.5 rounded-lg bg-muted/40 border border-border text-[11px] text-muted-foreground space-y-1">
-                <div className="font-semibold text-foreground">Auto-Configured Time Slots:</div>
-                <div>● Morning Collection Window: 08:00 AM - 11:30 AM (Max {slotCapacity} orders)</div>
-                <div>● Evening Collection Window: 04:30 PM - 07:30 PM (Max {slotCapacity} orders)</div>
+                <div className="font-semibold text-foreground">{t("Auto-Configured Time Slots:")}</div>
+                <div>{t("● Morning Collection Window: 08:00 AM - 11:30 AM (Max")} {slotCapacity} {t("orders)")}</div>
+                <div>{t("● Evening Collection Window: 04:30 PM - 07:30 PM (Max")} {slotCapacity} {t("orders)")}</div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                 <Button type="button" variant="outline" size="sm" onClick={() => setIsCreateOpen(false)}>
-                  Cancel
-                </Button>
+                  {t("Cancel")} </Button>
                 <Button type="submit" size="sm" disabled={submitting} className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                  {submitting ? "Creating Hub..." : "Save Pickup Hub"}
+                  {submitting ? t("Creating Hub...") : t("Save Pickup Hub")}
                 </Button>
               </div>
             </form>

@@ -23,7 +23,7 @@ export function Header() {
   const navigation = [
     { name: t("Home"), href: "/" },
     { name: t("Marketplace"), href: "/marketplace" },
-    { name: "Innovation Studio", href: "/innovation" },
+    { name: t("Innovation Studio"), href: "/innovation" },
     ...(session?.user?.role === "CUSTOMER"
       ? [{ name: t("Customer Hub"), href: "/customer/dashboard" }]
       : []),
@@ -31,7 +31,7 @@ export function Header() {
       ? [{ name: session.user.role === "ARTISAN" ? t("Artisan Dashboard") : t("Farmer Dashboard"), href: "/farmer" }]
       : []),
     ...(session?.user?.role === "ADMIN"
-      ? [{ name: "🛡️ Admin Dashboard", href: "/admin" }]
+      ? [{ name: t("Admin Dashboard"), href: "/admin" }]
       : []),
     ...(!session
       ? [{ name: t("Orders"), href: "/orders" }]
@@ -47,7 +47,7 @@ export function Header() {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf3e9]">
               <Leaf className="h-5 w-5 text-[#1e6a4b]" />
             </div>
-            <span className="text-xl font-bold text-[#193b2b]">DirectRoots</span>
+            <span className="text-xl font-bold text-[#193b2b]">{t("DirectRoots")}</span>
           </Link>
         </div>
 
@@ -79,8 +79,7 @@ export function Header() {
                 language === "en" ? "bg-[#1e6a4b] text-white" : "text-[#5e7064] hover:bg-[#f2f6ef]"
               )}
             >
-              EN
-            </button>
+              EN </button>
             <button
               onClick={() => setLanguage("kn")}
               className={cn(
@@ -93,7 +92,7 @@ export function Header() {
           </div>
 
           <Link href="/wishlist" className="relative text-[#1e6a4b]">
-            <Button variant="ghost" size="icon" title="My Wishlist" className="relative hover:bg-[#f2f6ef] hover:text-[#1e6a4b]">
+            <Button variant="ghost" size="icon" title={t("My Wishlist")} className="relative hover:bg-[#f2f6ef] hover:text-[#1e6a4b]">
               <Heart className="h-5 w-5" />
             </Button>
           </Link>
@@ -122,8 +121,8 @@ export function Header() {
                 </div>
                 <div className="text-left text-[#193b2b]">
                   <p className="text-sm font-medium leading-none">{session.user.name}</p>
-                  <p className="text-xs text-[#718074] capitalize">
-                    {session.user.role?.toLowerCase()}
+                  <p className="text-xs text-[#718074]">
+                    {t(session.user.role || "CUSTOMER")}
                   </p>
                 </div>
               </Button>
@@ -243,29 +242,25 @@ export function Header() {
                           className="block rounded-md px-3 py-1.5 text-sm font-semibold text-emerald-600 hover:bg-muted"
                           onClick={() => setDropdownOpen(false)}
                         >
-                          🛡️ Admin Dashboard
-                        </Link>
+                          {t("🛡️ Admin Dashboard")} </Link>
                         <Link
                           href="/admin/orders"
                           className="block rounded-md px-3 py-1.5 text-sm hover:bg-muted"
                           onClick={() => setDropdownOpen(false)}
                         >
-                          Admin Orders
-                        </Link>
+                          {t("Admin Orders")} </Link>
                         <Link
                           href="/admin/products"
                           className="block rounded-md px-3 py-1.5 text-sm hover:bg-muted"
                           onClick={() => setDropdownOpen(false)}
                         >
-                          Admin Products
-                        </Link>
+                          {t("Admin Products")} </Link>
                         <Link
                           href="/admin/users"
                           className="block rounded-md px-3 py-1.5 text-sm hover:bg-muted"
                           onClick={() => setDropdownOpen(false)}
                         >
-                          Admin Users
-                        </Link>
+                          {t("Admin Users")} </Link>
                       </>
                     )}
 
@@ -328,8 +323,8 @@ export function Header() {
               <div className="border-t border-[#dce5d9] pt-3 mt-3 space-y-1">
                 <div className="px-3 py-2 text-sm font-medium text-[#193b2b]">
                   {session.user.name}
-                  <span className="ml-2 text-xs text-[#718074] capitalize">
-                    ({session.user.role?.toLowerCase()})
+                  <span className="ml-2 text-xs text-[#718074]">
+                    ({t(session.user.role || "CUSTOMER")})
                   </span>
                 </div>
 
@@ -429,8 +424,7 @@ export function Header() {
                     className="block rounded-lg px-3 py-2 text-base font-semibold text-emerald-600 hover:bg-[#f2f6ef]"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    🛡️ Admin Dashboard
-                  </Link>
+                    {t("🛡️ Admin Dashboard")} </Link>
                 )}
 
                 <button

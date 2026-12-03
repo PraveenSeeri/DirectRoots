@@ -6,6 +6,7 @@ import { Loader2, ChevronDown, Truck, CheckCircle2, Clock, MapPin, Package } fro
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 const fetcher = (url: string) => fetch(url).then(r => r.json())
 
@@ -55,6 +56,7 @@ interface AdminOrder {
 }
 
 export default function AdminOrdersPage() {
+  const { t, locale } = useLanguage()
   const { data: orders, isLoading } = useSWR("/api/admin/orders", fetcher)
   const [updating, setUpdating] = useState<number | null>(null)
   const [filter, setFilter] = useState<string>("ALL")
@@ -71,10 +73,10 @@ export default function AdminOrdersPage() {
         toast.success(`Order #ORD-${String(id).padStart(3, "0")} marked as ${statusLabels[status]}`)
         mutate("/api/admin/orders")
       } else {
-        toast.error("Failed to update status")
+        toast.error(t("Failed to update status"))
       }
     } catch {
-      toast.error("Error communicating with server")
+      toast.error(t("Error communicating with server"))
     } finally {
       setUpdating(null)
     }
@@ -95,15 +97,14 @@ export default function AdminOrdersPage() {
       {/* Header & Stats Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Delivery & Orders Control</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{t("Delivery & Orders Control")}</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Monitor orders, update delivery progress, and track real-time fulfillment
-          </p>
+            {t("Monitor orders, update delivery progress, and track real-time fulfillment")} </p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-600 font-medium">Platform Revenue:</span>
+          <span className="text-sm text-gray-600 font-medium">{t("Platform Revenue:")}</span>
           <span className="text-xl font-bold text-[#6B8E23] bg-[#6B8E23]/10 px-3 py-1 rounded-lg">
-            ₹{totalRevenue.toLocaleString("en-IN")}
+            ₹{totalRevenue.toLocaleString(locale)}
           </span>
         </div>
       </div>
@@ -117,7 +118,7 @@ export default function AdminOrdersPage() {
           }`}
         >
           <div className="flex items-center justify-between text-gray-500 text-xs font-semibold uppercase">
-            <span>All Orders</span>
+            <span>{t("All Orders")}</span>
             <Package className="h-4 w-4" />
           </div>
           <p className="mt-2 text-2xl font-bold text-gray-900">{allOrders.length}</p>
@@ -130,7 +131,7 @@ export default function AdminOrdersPage() {
           }`}
         >
           <div className="flex items-center justify-between text-yellow-700 text-xs font-semibold uppercase">
-            <span>Pending / Prep</span>
+            <span>{t("Pending / Prep")}</span>
             <Clock className="h-4 w-4" />
           </div>
           <p className="mt-2 text-2xl font-bold text-yellow-800">{pendingCount}</p>
@@ -143,7 +144,7 @@ export default function AdminOrdersPage() {
           }`}
         >
           <div className="flex items-center justify-between text-orange-700 text-xs font-semibold uppercase">
-            <span>Out for Delivery</span>
+            <span>{t("Out for Delivery")}</span>
             <Truck className="h-4 w-4" />
           </div>
           <p className="mt-2 text-2xl font-bold text-orange-800">{outForDeliveryCount}</p>
@@ -156,7 +157,7 @@ export default function AdminOrdersPage() {
           }`}
         >
           <div className="flex items-center justify-between text-green-700 text-xs font-semibold uppercase">
-            <span>Delivered</span>
+            <span>{t("Delivered")}</span>
             <CheckCircle2 className="h-4 w-4" />
           </div>
           <p className="mt-2 text-2xl font-bold text-green-800">{deliveredCount}</p>
@@ -175,12 +176,12 @@ export default function AdminOrdersPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
-                    <th className="px-4 py-3 text-left">Order</th>
-                    <th className="px-4 py-3 text-left">Customer & Address</th>
-                    <th className="px-4 py-3 text-left">Items</th>
-                    <th className="px-4 py-3 text-right">Amount</th>
-                    <th className="px-4 py-3 text-left">Current Status</th>
-                    <th className="px-4 py-3 text-left">Quick Delivery Actions</th>
+                    <th className="px-4 py-3 text-left">{t("Order")}</th>
+                    <th className="px-4 py-3 text-left">{t("Customer & Address")}</th>
+                    <th className="px-4 py-3 text-left">{t("Items")}</th>
+                    <th className="px-4 py-3 text-right">{t("Amount")}</th>
+                    <th className="px-4 py-3 text-left">{t("Current Status")}</th>
+                    <th className="px-4 py-3 text-left">{t("Quick Delivery Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -194,7 +195,7 @@ export default function AdminOrdersPage() {
                             ORD-{String(order.id).padStart(3, "0")}
                           </p>
                           <p className="text-xs text-gray-400 mt-1">
-                            {new Date(order.createdAt).toLocaleDateString("en-IN", {
+                            {new Date(order.createdAt).toLocaleDateString(locale, {
                               day: "numeric",
                               month: "short",
                               year: "numeric",
@@ -221,7 +222,7 @@ export default function AdminOrdersPage() {
                               </p>
                             ))}
                             {Boolean(order.items && order.items.length > 2) && (
-                              <p className="text-xs text-gray-400 font-medium">+{(order.items?.length ?? 0) - 2} more</p>
+                              <p className="text-xs text-gray-400 font-medium">+{(order.items?.length ?? 0) - 2}  {t("more")}</p>
                             )}
                           </div>
                         </td>
@@ -241,7 +242,7 @@ export default function AdminOrdersPage() {
                               className={`appearance-none rounded-full border px-3 py-1.5 text-xs font-semibold pr-7 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#6B8E23]/40 ${statusColors[order.status]}`}
                             >
                               {statusOptions.map(s => (
-                                <option key={s} value={s}>{statusLabels[s]}</option>
+                                <option key={s} value={s}>{t(statusLabels[s])}</option>
                               ))}
                             </select>
                             {isBusy ? (
@@ -264,8 +265,7 @@ export default function AdminOrdersPage() {
                                 className="h-7 text-xs gap-1 border-orange-200 text-orange-700 hover:bg-orange-50 hover:text-orange-800"
                               >
                                 <Truck className="h-3 w-3" />
-                                Out for Delivery
-                              </Button>
+                                 {t("Out for Delivery")} </Button>
                             )}
 
                             {order.status !== "DELIVERED" && (
@@ -276,14 +276,12 @@ export default function AdminOrdersPage() {
                                 className="h-7 text-xs gap-1 bg-[#6B8E23] hover:bg-[#55721c] text-white"
                               >
                                 <CheckCircle2 className="h-3 w-3" />
-                                Mark Delivered
-                              </Button>
+                                 {t("Mark Delivered")} </Button>
                             )}
 
                             {order.status === "DELIVERED" && (
                               <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded-full">
-                                <CheckCircle2 className="h-3 w-3 text-green-600" /> Complete
-                              </span>
+                                <CheckCircle2 className="h-3 w-3 text-green-600" />  {t("Complete")} </span>
                             )}
                           </div>
                         </td>
@@ -294,8 +292,7 @@ export default function AdminOrdersPage() {
                   {filteredOrders.length === 0 && (
                     <tr>
                       <td colSpan={6} className="px-4 py-16 text-center text-gray-400">
-                        No orders match the selected filter.
-                      </td>
+                        {t("No orders match the selected filter.")} </td>
                     </tr>
                   )}
                 </tbody>

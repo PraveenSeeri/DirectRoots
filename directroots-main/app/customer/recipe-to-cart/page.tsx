@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dialog"
 import { useCart } from "@/lib/cart-context"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 interface MatchedIngredient {
   ingredientName: string
@@ -62,6 +63,7 @@ const POPULAR_DISHES = [
 ]
 
 export default function CustomerRecipeToCartPage() {
+  const { t } = useLanguage()
   const { addToCart } = useCart()
   const [dish, setDish] = useState("Vegetable Pulao")
   const [servings, setServings] = useState(4)
@@ -75,7 +77,7 @@ export default function CustomerRecipeToCartPage() {
   const generateRecipe = async (dishOverride?: string) => {
     const targetDish = (dishOverride ?? dish).trim()
     if (!targetDish) {
-      toast.error("Enter a dish name first.")
+      toast.error(t("Enter a dish name first."))
       return
     }
     setLoading(true)
@@ -148,11 +150,9 @@ export default function CustomerRecipeToCartPage() {
     <div className="space-y-6 max-w-5xl">
       <div>
         <h1 className="text-2xl font-bold text-[#1D2816] flex items-center gap-2">
-          <ChefHat className="h-6 w-6 text-[#6B8E23]" /> AI Recipe-to-Cart Generator
-        </h1>
+          <ChefHat className="h-6 w-6 text-[#6B8E23]" /> {t("AI Recipe-to-Cart Generator")} </h1>
         <p className="text-sm text-[#5e6b54]">
-          Enter any dish to match real available farm ingredients, adjust quantities, exclude unwanted items, and review DB prices before adding to cart.
-        </p>
+          {t("Enter any dish to match real available farm ingredients, adjust quantities, exclude unwanted items, and review DB prices before adding to cart.")} </p>
       </div>
 
       <Card className="border-[#E5D7C4] bg-white">
@@ -165,17 +165,17 @@ export default function CustomerRecipeToCartPage() {
             className="grid gap-4 sm:grid-cols-4 items-end"
           >
             <div className="sm:col-span-2 space-y-1.5">
-              <Label htmlFor="recipe-dish">Dish / Recipe Name</Label>
+              <Label htmlFor="recipe-dish">{t("Dish / Recipe Name")}</Label>
               <Input
                 id="recipe-dish"
                 value={dish}
                 onChange={(e) => setDish(e.target.value)}
-                placeholder="e.g., Vegetable Pulao, Sambar, Paneer Curry"
+                placeholder={t("e.g., Vegetable Pulao, Sambar, Paneer Curry")}
                 className="border-[#E5D7C4]"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="recipe-servings">Servings</Label>
+              <Label htmlFor="recipe-servings">{t("Servings")}</Label>
               <Input
                 id="recipe-servings"
                 type="number"
@@ -188,15 +188,14 @@ export default function CustomerRecipeToCartPage() {
             </div>
             <Button type="submit" disabled={loading} className="gap-2 bg-[#6B8E23] hover:bg-[#57751c] text-white">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              Match Ingredients
-            </Button>
+              {t("Match Ingredients")} </Button>
             <div className="sm:col-span-4 space-y-1.5">
-              <Label htmlFor="recipe-notes">Dietary Preferences (optional)</Label>
+              <Label htmlFor="recipe-notes">{t("Dietary Preferences (optional)")}</Label>
               <Input
                 id="recipe-notes"
                 value={dietaryNotes}
                 onChange={(e) => setDietaryNotes(e.target.value)}
-                placeholder="e.g., No onion/garlic, low spice, organic preferred"
+                placeholder={t("e.g., No onion/garlic, low spice, organic preferred")}
                 className="border-[#E5D7C4]"
               />
             </div>
@@ -213,7 +212,7 @@ export default function CustomerRecipeToCartPage() {
                 }}
                 className="rounded-full border border-[#E5D7C4] bg-[#F8F5F0] px-3 py-1 text-xs font-medium text-[#354024] hover:border-[#6B8E23]"
               >
-                {d}
+                {t(d)}
               </button>
             ))}
           </div>
@@ -227,10 +226,9 @@ export default function CustomerRecipeToCartPage() {
             <CardHeader className="border-b border-[#F0EAE0]">
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="text-base text-[#1D2816]">
-                  Available Ingredients for {recipe.dish} ({recipe.servings} servings)
-                </CardTitle>
+                  {t("Available Ingredients for")} {recipe.dish} ({recipe.servings} {t("servings)")} </CardTitle>
                 <span className="rounded-full bg-[#eaf3e9] px-2.5 py-0.5 text-[11px] font-semibold text-[#354024]">
-                  {recipe.engine === "gemini" ? "Gemini AI" : "Live DB Matcher"}
+                  {recipe.engine === "gemini" ? t("Gemini AI") : t("Live DB Matcher")}
                 </span>
               </div>
               <p className="text-xs text-[#5e6b54]">{recipe.notes}</p>
@@ -238,8 +236,7 @@ export default function CustomerRecipeToCartPage() {
             <CardContent className="p-5 space-y-3">
               {items.length === 0 ? (
                 <p className="text-sm text-[#5e6b54] py-4 text-center">
-                  All ingredients removed or none matched in live marketplace inventory.
-                </p>
+                  {t("All ingredients removed or none matched in live marketplace inventory.")} </p>
               ) : (
                 items.map((item) => (
                   <div
@@ -256,7 +253,7 @@ export default function CustomerRecipeToCartPage() {
                       <p className="text-xs text-[#5e6b54]">
                         For &ldquo;{item.ingredientName}&rdquo; · ₹{item.price}/{item.unit} · {item.farmerName}
                       </p>
-                      <p className="text-[11px] text-[#8a947d]">Stock available: {item.stock}</p>
+                      <p className="text-[11px] text-[#8a947d]">{t("Stock available:")} {item.stock}</p>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -302,7 +299,7 @@ export default function CustomerRecipeToCartPage() {
               {items.length > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F0EAE0] pt-4">
                   <div>
-                    <p className="text-xs text-[#5e6b54]">Estimated Ingredients Total</p>
+                    <p className="text-xs text-[#5e6b54]">{t("Estimated Ingredients Total")}</p>
                     <p className="text-xl font-bold text-[#354024]">₹{estimatedTotal.toFixed(2)}</p>
                   </div>
                   <Button
@@ -310,8 +307,7 @@ export default function CustomerRecipeToCartPage() {
                     onClick={() => setConfirmOpen(true)}
                     className="gap-2 bg-[#6B8E23] hover:bg-[#57751c] text-white"
                   >
-                    <ShoppingCart className="h-4 w-4" /> Add Selected to Cart
-                  </Button>
+                    <ShoppingCart className="h-4 w-4" /> {t("Add Selected to Cart")} </Button>
                 </div>
               )}
             </CardContent>
@@ -322,17 +318,17 @@ export default function CustomerRecipeToCartPage() {
             <CardHeader>
               <CardTitle className="text-sm font-bold text-[#354024] flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 text-amber-600" />
-                Unavailable Ingredients ({recipe.unavailableIngredients.length})
+                {t("Unavailable Ingredients (")}{recipe.unavailableIngredients.length})
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-xs">
               {recipe.unavailableIngredients.length === 0 ? (
-                <p className="text-[#5e6b54]">Every suggested ingredient matched a live farm product!</p>
+                <p className="text-[#5e6b54]">{t("Every suggested ingredient matched a live farm product!")}</p>
               ) : (
                 recipe.unavailableIngredients.map((u, idx) => (
                   <div key={`${u.ingredientName}-${idx}`} className="rounded-lg border border-[#E5D7C4] bg-white p-2.5">
                     <p className="font-semibold text-[#1D2816]">{u.ingredientName}</p>
-                    <p className="text-[#5e6b54]">Needed: {u.neededAmount}</p>
+                    <p className="text-[#5e6b54]">{t("Needed:")} {u.neededAmount}</p>
                     <p className="text-[11px] text-amber-700 mt-0.5">{u.reason}</p>
                   </div>
                 ))
@@ -346,20 +342,17 @@ export default function CustomerRecipeToCartPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-[#6B8E23]" /> Confirm Recipe Cart Additions
-            </DialogTitle>
+              <CheckCircle2 className="h-5 w-5 text-[#6B8E23]" /> {t("Confirm Recipe Cart Additions")} </DialogTitle>
             <DialogDescription>
-              {items.length} ingredient product(s) will be added to your cart at authoritative marketplace prices (Estimated subtotal: ₹{estimatedTotal.toFixed(2)}).
+              {items.length} {t("ingredient product(s) will be added to your cart at authoritative marketplace prices (Estimated subtotal: ₹")}{estimatedTotal.toFixed(2)}).
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={adding}>
-              Cancel
-            </Button>
+              {t("Cancel")} </Button>
             <Button onClick={handleConfirmAdd} disabled={adding} className="gap-2 bg-[#6B8E23] text-white">
               {adding && <Loader2 className="h-4 w-4 animate-spin" />}
-              Confirm Add to Cart
-            </Button>
+              {t("Confirm Add to Cart")} </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

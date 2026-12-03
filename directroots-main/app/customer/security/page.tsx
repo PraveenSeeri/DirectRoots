@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 interface SecurityPayload {
   security: {
@@ -27,6 +28,7 @@ const fetcher = (url: string) =>
   })
 
 export default function CustomerSecurityPage() {
+  const { t, locale } = useLanguage()
   const { data, isLoading, mutate } = useSWR<SecurityPayload>("/api/customer/security", fetcher)
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
@@ -68,8 +70,7 @@ export default function CustomerSecurityPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center gap-2 text-[#5e6b54]">
         <Loader2 className="h-5 w-5 animate-spin text-[#6B8E23]" />
-        Loading security settings...
-      </div>
+        {t("Loading security settings...")} </div>
     )
   }
 
@@ -78,30 +79,29 @@ export default function CustomerSecurityPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold text-[#1D2816]">Account Security</h1>
+        <h1 className="text-2xl font-bold text-[#1D2816]">{t("Account Security")}</h1>
         <p className="text-sm text-[#5e6b54]">
-          Manage your sign-in credentials, password strength, and account protection status.
-        </p>
+          {t("Manage your sign-in credentials, password strength, and account protection status.")} </p>
       </div>
 
       {/* Security Summary */}
       <Card className="border-[#E5D7C4] bg-white">
         <CardContent className="p-5 grid gap-4 sm:grid-cols-3 text-sm">
           <div>
-            <p className="text-xs font-semibold uppercase text-[#5e6b54]">Account Role</p>
+            <p className="text-xs font-semibold uppercase text-[#5e6b54]">{t("Account Role")}</p>
             <p className="font-bold text-[#354024] mt-1">{sec?.role || "CUSTOMER"}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase text-[#5e6b54]">Password Status</p>
+            <p className="text-xs font-semibold uppercase text-[#5e6b54]">{t("Password Status")}</p>
             <p className="font-semibold text-[#1D2816] mt-1 flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-[#6B8E23]" />
-              {sec?.hasPassword ? "Password Protected" : "Google OAuth Only"}
+              {sec?.hasPassword ? t("Password Protected") : t("Google OAuth Only")}
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase text-[#5e6b54]">Account Created</p>
+            <p className="text-xs font-semibold uppercase text-[#5e6b54]">{t("Account Created")}</p>
             <p className="font-medium text-[#1D2816] mt-1">
-              {sec?.memberSince ? new Date(sec.memberSince).toLocaleDateString("en-IN") : "Active"}
+              {sec?.memberSince ? new Date(sec.memberSince).toLocaleDateString(locale) : t("Active")}
             </p>
           </div>
         </CardContent>
@@ -112,11 +112,10 @@ export default function CustomerSecurityPage() {
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-[#6B8E23]" />
-            {sec?.hasPassword ? "Change Password" : "Set Account Password"}
+            {sec?.hasPassword ? t("Change Password") : t("Set Account Password")}
           </CardTitle>
           <CardDescription>
-            Minimum 8 characters with uppercase, lowercase, a number, and a special character.
-          </CardDescription>
+            {t("Minimum 8 characters with uppercase, lowercase, a number, and a special character.")} </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -128,7 +127,7 @@ export default function CustomerSecurityPage() {
 
             {sec?.hasPassword && (
               <div className="space-y-1.5">
-                <Label htmlFor="sec-current-pw">Current Password</Label>
+                <Label htmlFor="sec-current-pw">{t("Current Password")}</Label>
                 <Input
                   id="sec-current-pw"
                   type="password"
@@ -143,7 +142,7 @@ export default function CustomerSecurityPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="sec-new-pw">New Password</Label>
+                <Label htmlFor="sec-new-pw">{t("New Password")}</Label>
                 <Input
                   id="sec-new-pw"
                   type="password"
@@ -155,7 +154,7 @@ export default function CustomerSecurityPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="sec-confirm-pw">Confirm New Password</Label>
+                <Label htmlFor="sec-confirm-pw">{t("Confirm New Password")}</Label>
                 <Input
                   id="sec-confirm-pw"
                   type="password"
@@ -170,8 +169,7 @@ export default function CustomerSecurityPage() {
 
             <Button type="submit" disabled={saving} className="gap-2 bg-[#354024] hover:bg-[#273019] text-white">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-              Update Password
-            </Button>
+              {t("Update Password")} </Button>
           </form>
         </CardContent>
       </Card>

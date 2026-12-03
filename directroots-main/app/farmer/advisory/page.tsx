@@ -23,6 +23,7 @@ import {
   Info,
 } from "lucide-react"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 type WeatherPayload = {
   location: { lat: number; lng: number }
@@ -72,6 +73,7 @@ const fetcher = (url: string) =>
   })
 
 export default function FarmerAdvisoryPage() {
+  const { t, locale } = useLanguage()
   const router = useRouter()
 
   const { data: profile } = useSWR<{
@@ -130,7 +132,7 @@ export default function FarmerAdvisoryPage() {
       }
       setHarvestAdvice(data)
     } catch {
-      toast.error("Failed to run crop advisory request")
+      toast.error(t("Failed to run crop advisory request"))
     } finally {
       setLoadingAdvice(false)
     }
@@ -179,7 +181,7 @@ export default function FarmerAdvisoryPage() {
         setVoiceResult(`Parsed listing draft via ${aiData.provider || aiData.mode}`)
       }
     } catch {
-      toast.error("Voice command processing failed")
+      toast.error(t("Voice command processing failed"))
     } finally {
       setVoiceBusy(false)
     }
@@ -191,16 +193,13 @@ export default function FarmerAdvisoryPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#354024] dark:text-foreground flex items-center gap-2">
             <CloudSun className="h-6 w-6 text-[#6B8E23]" />
-            Weather &amp; Crop Advisory
-          </h1>
+            {t("Weather & Crop Advisory")} </h1>
           <p className="text-sm text-muted-foreground">
-            Live Open-Meteo farm forecast, harvest readiness guidance, and voice-to-listing assistant.
-          </p>
+            {t("Live Open-Meteo farm forecast, harvest readiness guidance, and voice-to-listing assistant.")} </p>
         </div>
         <Link href="/farmer/crop-calendar">
           <Button variant="outline" size="sm" className="border-[#6B8E23] text-[#354024] gap-1.5">
-            Open Crop Calendar
-            <ArrowRight className="h-3.5 w-3.5" />
+            {t("Open Crop Calendar")} <ArrowRight className="h-3.5 w-3.5" />
           </Button>
         </Link>
       </div>
@@ -210,21 +209,18 @@ export default function FarmerAdvisoryPage() {
         <CardHeader className="flex flex-row items-center justify-between gap-4">
           <div>
             <CardTitle className="text-base font-bold text-[#354024] flex items-center gap-2">
-              Local Farm Weather Forecast
-              <span className="rounded-full bg-[#6B8E23]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#354024]">
-                Open-Meteo Live Feed
-              </span>
+              {t("Local Farm Weather Forecast")} <span className="rounded-full bg-[#6B8E23]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#354024]">
+                {t("Open-Meteo Live Feed")} </span>
             </CardTitle>
             <CardDescription className="text-xs flex items-center gap-1 mt-1">
               <MapPin className="h-3.5 w-3.5 text-[#6B8E23]" />
-              Coordinates: {lat.toFixed(4)}, {lng.toFixed(4)}
+              {t("Coordinates:")} {lat.toFixed(4)}, {lng.toFixed(4)}
               {isDefaultCoords && " (Using Bidar Regional Hub — confirm farm GPS in Profile for exact plot weather)"}
             </CardDescription>
           </div>
           <Button variant="outline" size="sm" onClick={() => refetchWeather()} className="gap-1.5 text-xs">
             <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </Button>
+            {t("Refresh")} </Button>
         </CardHeader>
         <CardContent>
           {weatherLoading ? (
@@ -234,38 +230,33 @@ export default function FarmerAdvisoryPage() {
           ) : weatherError || !weather ? (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800 flex items-center gap-2">
               <Info className="h-4 w-4 shrink-0" />
-              Live weather feed is temporarily unreachable from this environment. Check connectivity and click Refresh.
-            </div>
+              {t("Live weather feed is temporarily unreachable from this environment. Check connectivity and click Refresh.")} </div>
           ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="rounded-xl bg-[#FDFBF7] border border-[#E5D7C4] p-3.5">
                   <p className="text-[11px] font-semibold uppercase text-muted-foreground flex items-center gap-1">
-                    <Thermometer className="h-3.5 w-3.5 text-[#6B8E23]" /> Current Temp
-                  </p>
+                    <Thermometer className="h-3.5 w-3.5 text-[#6B8E23]" /> {t("Current Temp")} </p>
                   <p className="mt-1 text-2xl font-bold text-[#354024]">
                     {weather.current?.temperature_2m ?? "N/A"}°C
                   </p>
                 </div>
                 <div className="rounded-xl bg-[#FDFBF7] border border-[#E5D7C4] p-3.5">
                   <p className="text-[11px] font-semibold uppercase text-muted-foreground flex items-center gap-1">
-                    <Droplets className="h-3.5 w-3.5 text-sky-600" /> Humidity
-                  </p>
+                    <Droplets className="h-3.5 w-3.5 text-sky-600" /> {t("Humidity")} </p>
                   <p className="mt-1 text-2xl font-bold text-[#354024]">
                     {weather.current?.relative_humidity_2m ?? "N/A"}%
                   </p>
                 </div>
                 <div className="rounded-xl bg-[#FDFBF7] border border-[#E5D7C4] p-3.5">
-                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">Precipitation Now</p>
+                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">{t("Precipitation Now")}</p>
                   <p className="mt-1 text-2xl font-bold text-[#354024]">
-                    {weather.current?.precipitation ?? 0} mm
-                  </p>
+                    {weather.current?.precipitation ?? 0} {t("mm")} </p>
                 </div>
                 <div className="rounded-xl bg-[#FDFBF7] border border-[#E5D7C4] p-3.5">
-                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">Wind Speed</p>
+                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">{t("Wind Speed")}</p>
                   <p className="mt-1 text-2xl font-bold text-[#354024]">
-                    {weather.current?.wind_speed_10m ?? "N/A"} km/h
-                  </p>
+                    {weather.current?.wind_speed_10m ?? "N/A"} {t("km/h")} </p>
                 </div>
               </div>
 
@@ -277,13 +268,13 @@ export default function FarmerAdvisoryPage() {
                       className="rounded-lg border border-[#E5D7C4]/80 bg-white p-2.5 text-center text-xs"
                     >
                       <p className="font-semibold text-[#354024]">
-                        {new Date(dateStr).toLocaleDateString("en-IN", { weekday: "short", day: "numeric" })}
+                        {new Date(dateStr).toLocaleDateString(locale, { weekday: "short", day: "numeric" })}
                       </p>
                       <p className="mt-1 font-bold text-foreground">
                         {weather.daily.temperature_2m_max?.[idx]}° / {weather.daily.temperature_2m_min?.[idx]}°
                       </p>
                       <p className="mt-0.5 text-[11px] text-sky-700">
-                        Rain: {weather.daily.precipitation_probability_max?.[idx] ?? 0}%
+                         {t("Rain:")} {weather.daily.precipitation_probability_max?.[idx] ?? 0}%
                       </p>
                     </div>
                   ))}
@@ -300,27 +291,25 @@ export default function FarmerAdvisoryPage() {
           <CardHeader>
             <CardTitle className="text-base font-bold text-[#354024] flex items-center gap-2">
               <Sprout className="h-5 w-5 text-[#6B8E23]" />
-              Harvest Window &amp; Crop Issue Planner
-            </CardTitle>
+              {t("Harvest Window & Crop Issue Planner")} </CardTitle>
             <CardDescription className="text-xs">
-              Uses Gemini AI when configured, or deterministic agronomic guidance fallback when offline.
-            </CardDescription>
+              {t("Uses Gemini AI when configured, or deterministic agronomic guidance fallback when offline.")} </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <form onSubmit={handleGenerateHarvestAdvice} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="adv-crop" className="text-xs font-semibold">Crop / Produce</Label>
+                  <Label htmlFor="adv-crop" className="text-xs font-semibold">{t("Crop / Produce")}</Label>
                   <Input
                     id="adv-crop"
                     value={crop}
                     onChange={(e) => setCrop(e.target.value)}
-                    placeholder="e.g., Red Onion, Ragi, Papaya"
+                    placeholder={t("e.g., Red Onion, Ragi, Papaya")}
                     required
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="adv-days" className="text-xs font-semibold">Days Until Planned Harvest</Label>
+                  <Label htmlFor="adv-days" className="text-xs font-semibold">{t("Days Until Planned Harvest")}</Label>
                   <Input
                     id="adv-days"
                     type="number"
@@ -332,12 +321,12 @@ export default function FarmerAdvisoryPage() {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="adv-loc" className="text-xs font-semibold">Farm Area (Taluk / District)</Label>
+                <Label htmlFor="adv-loc" className="text-xs font-semibold">{t("Farm Area (Taluk / District)")}</Label>
                 <Input
                   id="adv-loc"
                   value={locationLabel}
                   onChange={(e) => setCustomLocation(e.target.value)}
-                  placeholder="e.g., Basavakalyan, Bidar"
+                  placeholder={t("e.g., Basavakalyan, Bidar")}
                 />
               </div>
               <Button
@@ -346,37 +335,37 @@ export default function FarmerAdvisoryPage() {
                 className="w-full bg-[#6B8E23] hover:bg-[#58761c] text-white gap-2"
               >
                 <Sparkles className="h-4 w-4" />
-                {loadingAdvice ? "Generating Advisory..." : "Generate Harvest & Weather Plan"}
+                {loadingAdvice ? t("Generating Advisory...") : t("Generate Harvest & Weather Plan")}
               </Button>
             </form>
 
             {harvestAdvice && (
               <div className="rounded-xl border border-[#6B8E23]/40 bg-[#FDFBF7] p-4 text-xs space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#354024]">Advisory Output</span>
+                  <span className="font-bold text-[#354024]">{t("Advisory Output")}</span>
                   <span className="rounded bg-[#E5D7C4]/70 px-2 py-0.5 text-[10px] font-semibold text-[#354024]">
                     {harvestAdvice.provider} ({harvestAdvice.mode})
                   </span>
                 </div>
                 {harvestAdvice.result?.readinessWindow && (
                   <p>
-                    <strong>Readiness Window:</strong> {harvestAdvice.result.readinessWindow}
+                    <strong>{t("Readiness Window:")}</strong> {harvestAdvice.result.readinessWindow}
                   </p>
                 )}
                 {harvestAdvice.result?.bestHarvestHours && (
                   <p>
-                    <strong>Best Harvest Hours:</strong> {harvestAdvice.result.bestHarvestHours}
+                    <strong>{t("Best Harvest Hours:")}</strong> {harvestAdvice.result.bestHarvestHours}
                   </p>
                 )}
                 {harvestAdvice.result?.weatherAdvice && (
                   <p>
-                    <strong>Weather Note:</strong> {harvestAdvice.result.weatherAdvice}
+                    <strong>{t("Weather Note:")}</strong> {harvestAdvice.result.weatherAdvice}
                   </p>
                 )}
                 {Array.isArray(harvestAdvice.result?.storageSteps) &&
                   harvestAdvice.result.storageSteps.length > 0 && (
                     <div>
-                      <strong>Post-Harvest Care:</strong>
+                      <strong>{t("Post-Harvest Care:")}</strong>
                       <ul className="mt-1 list-disc pl-4 space-y-0.5 text-muted-foreground">
                         {harvestAdvice.result.storageSteps.map((step, idx) => (
                           <li key={idx}>{step}</li>
@@ -393,22 +382,20 @@ export default function FarmerAdvisoryPage() {
           <CardHeader>
             <CardTitle className="text-base font-bold text-[#354024] flex items-center gap-2">
               <Mic className="h-5 w-5 text-[#6B8E23]" />
-              Voice Command &amp; Product Draft Console
-            </CardTitle>
+              {t("Voice Command & Product Draft Console")} </CardTitle>
             <CardDescription className="text-xs">
-              Type a command in English or Kannada (or use the floating mic button anytime) to navigate or draft a product.
-            </CardDescription>
+              {t("Type a command in English or Kannada (or use the floating mic button anytime) to navigate or draft a product.")} </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <form onSubmit={handleRunVoiceCommand} className="space-y-3">
               <div className="space-y-1.5">
-                <Label htmlFor="voice-cmd" className="text-xs font-semibold">Voice / Text Transcript</Label>
+                <Label htmlFor="voice-cmd" className="text-xs font-semibold">{t("Voice / Text Transcript")}</Label>
                 <Textarea
                   id="voice-cmd"
                   rows={3}
                   value={voiceInput}
                   onChange={(e) => setVoiceInput(e.target.value)}
-                  placeholder='Try "open my orders", "go to delivery map", or "draft 40 kg Organic Tomatoes at ₹30 per kg"'
+                  placeholder={t("Try \"open my orders\", \"go to delivery map\", or \"draft 40 kg Organic Tomatoes at ₹30 per kg\"")}
                 />
               </div>
               <Button
@@ -418,7 +405,7 @@ export default function FarmerAdvisoryPage() {
                 className="w-full border-[#6B8E23] text-[#354024] hover:bg-[#6B8E23]/10 gap-2"
               >
                 <Mic className="h-4 w-4 text-[#6B8E23]" />
-                {voiceBusy ? "Processing..." : "Run Voice Command"}
+                {voiceBusy ? t("Processing...") : t("Run Voice Command")}
               </Button>
             </form>
 
@@ -430,15 +417,15 @@ export default function FarmerAdvisoryPage() {
 
             {draftProduct?.result && (
               <div className="rounded-xl border border-[#E5D7C4] bg-[#FDFBF7] p-4 text-xs space-y-2">
-                <p className="font-bold text-[#354024]">Parsed Product Draft</p>
+                <p className="font-bold text-[#354024]">{t("Parsed Product Draft")}</p>
                 <p>
-                  <strong>Name:</strong> {draftProduct.result.name || "Untitled"} ({draftProduct.result.category || "Vegetables"})
+                  <strong>{t("Name:")}</strong> {draftProduct.result.name || "Untitled"} ({draftProduct.result.category || "Vegetables"})
                 </p>
                 <p>
-                  <strong>Quantity &amp; Rate:</strong> {draftProduct.result.quantity ?? 10} {draftProduct.result.unit || "kg"} @ ₹{draftProduct.result.suggestedPrice ?? 30}
+                  <strong>{t("Quantity & Rate:")}</strong> {draftProduct.result.quantity ?? 10} {draftProduct.result.unit || "kg"} @ ₹{draftProduct.result.suggestedPrice ?? 30}
                 </p>
                 <Link href="/farmer/products/new" className="inline-flex items-center gap-1 font-semibold text-[#6B8E23] hover:underline">
-                  Create Listing in Product Form <ArrowRight className="h-3.5 w-3.5" />
+                  {t("Create Listing in Product Form")} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             )}

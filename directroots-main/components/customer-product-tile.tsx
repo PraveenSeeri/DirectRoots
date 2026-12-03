@@ -7,6 +7,8 @@ import { MapPin, Plus, Star, Scale, Leaf } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/lib/cart-context"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
+import { resolveProductImage, getCategoryFallbackImage } from "@/lib/product-image-resolver"
 
 export interface CustomerDashboardProduct {
   id: number
@@ -32,23 +34,13 @@ export interface CustomerDashboardProduct {
   }
 }
 
-const FALLBACK_IMAGES: Record<string, string> = {
-  Vegetables: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600&q=80",
-  Fruits: "https://images.unsplash.com/photo-1553279768-865429fa0078?w=600&q=80",
-  Dairy: "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&q=80",
-  "Grains & Pulses": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&q=80",
-  "Spices & Herbs": "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=600&q=80",
-  "Handmade Crafts": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=600&q=80",
-}
-
-const DEFAULT_FALLBACK = "https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=80"
-
 export function CustomerProductTile({ product }: { product: CustomerDashboardProduct }) {
+  const { t } = useLanguage()
   const { addToCart } = useCart()
   const [imgError, setImgError] = useState(false)
   const [adding, setAdding] = useState(false)
 
-  const src = imgError || !product.imageUrl ? FALLBACK_IMAGES[product.category] || DEFAULT_FALLBACK : product.imageUrl
+  const src = imgError ? getCategoryFallbackImage(product.category) : resolveProductImage(product)
 
   const handleAdd = async () => {
     if (adding || product.stock <= 0) return
@@ -88,13 +80,11 @@ export function CustomerProductTile({ product }: { product: CustomerDashboardPro
           {product.isOrganic && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#354024]/90 px-2 py-0.5 text-[10px] font-semibold text-[#E5D7C4]">
               <Leaf className="h-3 w-3 text-[#8FC14E]" />
-              Organic
-            </span>
+              {t("Organic")} </span>
           )}
           {product.stock > 0 && product.stock <= 5 && (
             <span className="rounded-full bg-amber-600/90 px-2 py-0.5 text-[10px] font-semibold text-white">
-              Only {product.stock} left
-            </span>
+              {t("Only")} {product.stock} {t("left")} </span>
           )}
         </div>
       </Link>
@@ -125,12 +115,12 @@ export function CustomerProductTile({ product }: { product: CustomerDashboardPro
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F0EAE0]">
           <div>
             <p className="text-base font-bold text-[#354024]">₹{product.price}</p>
-            <p className="text-[11px] text-[#5e6b54]">per {product.unit}</p>
+            <p className="text-[11px] text-[#5e6b54]">{t("per")} {product.unit}</p>
           </div>
           <div className="flex items-center gap-1.5">
             <Link
               href={`/customer/compare?productId=${product.id}`}
-              title="Compare prices from other farmers"
+              title={t("Compare prices from other farmers")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5D7C4] text-[#354024] hover:bg-[#F8F5F0]"
             >
               <Scale className="h-3.5 w-3.5" />
@@ -143,8 +133,7 @@ export function CustomerProductTile({ product }: { product: CustomerDashboardPro
               className="h-8 gap-1 bg-[#6B8E23] hover:bg-[#57751c] text-white text-xs px-2.5"
             >
               <Plus className="h-3.5 w-3.5" />
-              Add
-            </Button>
+              {t("Add")} </Button>
           </div>
         </div>
       </div>

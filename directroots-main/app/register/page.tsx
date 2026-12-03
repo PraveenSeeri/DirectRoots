@@ -1,10 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Eye, EyeOff } from "lucide-react"
+import { Eye, EyeOff, ShoppingBag } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -12,14 +12,34 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select"
+import { useLanguage } from "@/lib/LanguageContext"
+import { sanitizeCallbackUrl } from "@/lib/auth-intent"
 
 export default function RegisterPage() {
   const router = useRouter()
+  const { t } = useLanguage()
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [role, setRole] = useState("CUSTOMER")
   const [showPassword, setShowPassword] = useState(false)
+  const [callbackUrl, setCallbackUrl] = useState<string | null>(null)
+  const [isShoppingPrompt, setIsShoppingPrompt] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const sp = new URLSearchParams(window.location.search)
+      const cb = sp.get("callbackUrl")
+      const reason = sp.get("reason")
+      if (cb) setCallbackUrl(sanitizeCallbackUrl(cb, "/marketplace"))
+      if (reason === "shopping" || cb) setIsShoppingPrompt(true)
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [])
+
+  const loginHref = callbackUrl
+    ? `/login?reason=shopping&callbackUrl=${encodeURIComponent(callbackUrl)}`
+    : "/login"
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -43,7 +63,7 @@ export default function RegisterPage() {
     const data = await res.json()
 
     if (!res.ok) {
-      setError(data.error || "Registration failed")
+      setError(data.error || t("Registration failed"))
       setLoading(false)
       return
     }
@@ -56,24 +76,35 @@ export default function RegisterPage() {
     })
 
     if (result?.ok) {
-      router.push((role === "FARMER" || role === "ARTISAN") ? "/farmer" : "/marketplace")
+      const target =
+        role === "FARMER" || role === "ARTISAN"
+          ? "/farmer"
+          : callbackUrl || "/marketplace"
+      window.location.assign(target)
     } else {
-      router.push("/login")
+      router.push(loginHref)
     }
   }
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true)
-    await signIn("google", { callbackUrl: "/marketplace" })
+    await signIn("google", { callbackUrl: callbackUrl || "/marketplace" })
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader>
-          <CardTitle className="text-2xl text-center">Create account</CardTitle>
+          <CardTitle className="text-2xl text-center">{t("Create account")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          {isShoppingPrompt && (
+            <div className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-900">
+              <ShoppingBag className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+              <span>{t("Please sign in or create an account to continue shopping.")}</span>
+            </div>
+          )}
+
           <Button
             type="button"
             variant="outline"
@@ -99,7 +130,7 @@ export default function RegisterPage() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
               />
             </svg>
-            {googleLoading ? "Connecting to Google..." : "Sign up with Google"}
+            {googleLoading ? t("Connecting to Google...") : t("Sign up with Google")}
           </Button>
 
           <div className="relative my-4">
@@ -107,21 +138,21 @@ export default function RegisterPage() {
               <span className="w-full border-t border-slate-200" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-2 text-muted-foreground font-medium">Or fill details manually</span>
+              <span className="bg-white px-2 text-muted-foreground font-medium">{t("Or fill details manually")}</span>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Full name</Label>
+              <Label htmlFor="name">{t("Full Name")}</Label>
               <Input id="name" name="name" required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("Email")}</Label>
               <Input id="email" name="email" type="email" required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("Password")}</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -134,44 +165,45 @@ export default function RegisterPage() {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? t("Hide password") : t("Show password")}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Must be at least 8 characters with 1 uppercase, 1 lowercase, 1 number &amp; 1 symbol.
+                {t("Must be at least 8 characters with 1 uppercase, 1 lowercase, 1 number & 1 symbol.")}
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="address">Your Address</Label>
+              <Label htmlFor="address">{t("Your Address")}</Label>
               <Input
                 id="address"
                 name="address"
-                placeholder="e.g. 123 MG Road, Bengaluru"
+                placeholder={t("e.g. 123 MG Road, Bengaluru")}
                 required
               />
             </div>
             <div className="space-y-2">
-              <Label>I am a</Label>
+              <Label>{t("I am a")}</Label>
               <Select value={role} onValueChange={setRole}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="CUSTOMER">Customer — I want to buy produce</SelectItem>
-                  <SelectItem value="FARMER">Farmer — I want to sell produce</SelectItem>
+                  <SelectItem value="CUSTOMER">{t("Customer — I want to buy produce")}</SelectItem>
+                  <SelectItem value="FARMER">{t("Farmer — I want to sell produce")}</SelectItem>
+                  <SelectItem value="ARTISAN">{t("Artisan — I want to sell handmade crafts")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating account..." : "Create account"}
+              {loading ? t("Creating account...") : t("Create account")}
             </Button>
             <p className="text-center text-sm text-muted-foreground">
-              Already have an account?{" "}
-              <Link href="/login" className="text-primary hover:underline">
-                Sign in
+              {t("Already have an account?")}{" "}
+              <Link href={loginHref} className="text-primary hover:underline font-medium">
+                {t("Sign in")}
               </Link>
             </p>
           </form>

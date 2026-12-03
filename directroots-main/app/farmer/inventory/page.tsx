@@ -18,6 +18,7 @@ import {
   Search,
 } from "lucide-react"
 import { toast } from "sonner"
+import { useLanguage } from "@/lib/LanguageContext"
 
 type InventoryProduct = {
   id: number
@@ -36,6 +37,7 @@ const fetcher = (url: string) =>
   })
 
 export default function FarmerInventoryPage() {
+  const { t } = useLanguage()
   const { data: products, isLoading, mutate } = useSWR<InventoryProduct[]>(
     "/api/farmer/products?includeInactive=true",
     fetcher
@@ -71,7 +73,7 @@ export default function FarmerInventoryPage() {
 
   const saveStock = async (product: InventoryProduct, nextValue: number) => {
     if (!Number.isInteger(nextValue) || nextValue < 0) {
-      toast.error("Stock must be a non-negative integer.")
+      toast.error(t("Stock must be a non-negative integer."))
       return
     }
     setSavingId(product.id)
@@ -98,7 +100,7 @@ export default function FarmerInventoryPage() {
       )
       mutate()
     } catch {
-      toast.error("Failed to update inventory")
+      toast.error(t("Failed to update inventory"))
     } finally {
       setSavingId(null)
     }
@@ -118,24 +120,20 @@ export default function FarmerInventoryPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#354024] dark:text-foreground flex items-center gap-2">
             <Boxes className="h-6 w-6 text-[#6B8E23]" />
-            Inventory &amp; Stock Control
-          </h1>
+            {t("Inventory & Stock Control")} </h1>
           <p className="text-sm text-muted-foreground">
-            Monitor low-stock warnings, restock fresh harvests immediately, or mark sold-out batches inactive.
-          </p>
+            {t("Monitor low-stock warnings, restock fresh harvests immediately, or mark sold-out batches inactive.")} </p>
         </div>
         <div className="flex gap-2">
           <Link href="/farmer/surplus">
             <Button variant="outline" size="sm" className="border-[#6B8E23] text-[#354024] gap-1.5">
               <Recycle className="h-4 w-4 text-[#6B8E23]" />
-              Surplus Rescue
-            </Button>
+              {t("Surplus Rescue")} </Button>
           </Link>
           <Link href="/farmer/products/new">
             <Button size="sm" className="bg-[#6B8E23] hover:bg-[#58761c] text-white gap-1.5">
               <Plus className="h-4 w-4" />
-              Add Product
-            </Button>
+              {t("Add Product")} </Button>
           </Link>
         </div>
       </div>
@@ -144,25 +142,25 @@ export default function FarmerInventoryPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-[#E5D7C4] shadow-xs">
           <CardContent className="p-4">
-            <p className="text-xs font-semibold uppercase text-muted-foreground">Total SKUs</p>
+            <p className="text-xs font-semibold uppercase text-muted-foreground">{t("Total SKUs")}</p>
             <p className="mt-1 text-2xl font-bold text-[#354024]">{counts.all}</p>
           </CardContent>
         </Card>
         <Card className="border-emerald-200 bg-emerald-50/40 shadow-xs">
           <CardContent className="p-4">
-            <p className="text-xs font-semibold uppercase text-emerald-800">Healthy Stock (&gt;5)</p>
+            <p className="text-xs font-semibold uppercase text-emerald-800">{t("Healthy Stock (>5)")}</p>
             <p className="mt-1 text-2xl font-bold text-emerald-700">{counts.healthy}</p>
           </CardContent>
         </Card>
         <Card className="border-amber-200 bg-amber-50/50 shadow-xs">
           <CardContent className="p-4">
-            <p className="text-xs font-semibold uppercase text-amber-800">Low Stock (1–5)</p>
+            <p className="text-xs font-semibold uppercase text-amber-800">{t("Low Stock (1–5)")}</p>
             <p className="mt-1 text-2xl font-bold text-amber-700">{counts.low}</p>
           </CardContent>
         </Card>
         <Card className="border-stone-200 bg-stone-50 shadow-xs">
           <CardContent className="p-4">
-            <p className="text-xs font-semibold uppercase text-stone-600">Deactivated / Out (0)</p>
+            <p className="text-xs font-semibold uppercase text-stone-600">{t("Deactivated / Out (0)")}</p>
             <p className="mt-1 text-2xl font-bold text-stone-700">{counts.out}</p>
           </CardContent>
         </Card>
@@ -199,7 +197,7 @@ export default function FarmerInventoryPage() {
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search inventory..."
+                placeholder={t("Search inventory...")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-8 h-9 w-full sm:w-56 text-xs"
@@ -211,18 +209,17 @@ export default function FarmerInventoryPage() {
         <CardContent>
           {filteredList.length === 0 ? (
             <div className="py-12 text-center text-sm text-muted-foreground">
-              No inventory items match the selected filter.
-            </div>
+              {t("No inventory items match the selected filter.")} </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-border bg-[#E5D7C4]/30 text-[11px] uppercase text-[#354024]">
                   <tr>
-                    <th className="py-3 px-3 font-semibold">Product</th>
-                    <th className="py-3 px-3 font-semibold">Health Status</th>
-                    <th className="py-3 px-3 font-semibold">Sold So Far</th>
-                    <th className="py-3 px-3 font-semibold">Available Stock</th>
-                    <th className="py-3 px-3 font-semibold text-right">Quick Actions</th>
+                    <th className="py-3 px-3 font-semibold">{t("Product")}</th>
+                    <th className="py-3 px-3 font-semibold">{t("Health Status")}</th>
+                    <th className="py-3 px-3 font-semibold">{t("Sold So Far")}</th>
+                    <th className="py-3 px-3 font-semibold">{t("Available Stock")}</th>
+                    <th className="py-3 px-3 font-semibold text-right">{t("Quick Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -244,16 +241,13 @@ export default function FarmerInventoryPage() {
                         <td className="py-3 px-3">
                           {p.stock === 0 ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-2.5 py-0.5 text-[11px] font-semibold text-stone-700">
-                              Out of Stock / Hidden
-                            </span>
+                               {t("Out of Stock / Hidden")} </span>
                           ) : p.stock <= 5 ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                              <AlertTriangle className="h-3 w-3" /> Low Stock
-                            </span>
+                              <AlertTriangle className="h-3 w-3" />  {t("Low Stock")} </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                              <CheckCircle2 className="h-3 w-3" /> In Stock
-                            </span>
+                              <CheckCircle2 className="h-3 w-3" />  {t("In Stock")} </span>
                           )}
                         </td>
 
@@ -318,8 +312,7 @@ export default function FarmerInventoryPage() {
                                 className="h-8 bg-[#6B8E23] hover:bg-[#58761c] text-white gap-1 text-xs"
                               >
                                 <Save className="h-3.5 w-3.5" />
-                                Save
-                              </Button>
+                                 {t("Save")} </Button>
                             )}
                             {p.stock > 0 && (
                               <Button
@@ -331,8 +324,7 @@ export default function FarmerInventoryPage() {
                                 className="h-8 border-amber-300 text-amber-800 hover:bg-amber-50 gap-1 text-xs"
                               >
                                 <PowerOff className="h-3.5 w-3.5" />
-                                Mark 0
-                              </Button>
+                                 {t("Mark 0")} </Button>
                             )}
                           </div>
                         </td>

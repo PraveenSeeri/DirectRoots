@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "../auth/[...nextauth]/route"
-import { checkRateLimit } from "@/lib/rate-limit"
+import { checkRateLimitDistributed } from "@/lib/rate-limit"
 
 export async function POST(req: Request) {
   try {
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     }
 
     // Rate limit: Max 20 requests per minute per user
-    const rateLimit = checkRateLimit(req, `voice:${session.user.id}`, 20, 60)
+    const rateLimit = await checkRateLimitDistributed(req, `voice:${session.user.id}`, 20, 60)
     if (!rateLimit.allowed) {
       return NextResponse.json(
         { error: `Too many voice queries. Please wait ${rateLimit.retryAfter} seconds.` },

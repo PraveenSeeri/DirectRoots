@@ -6,6 +6,7 @@ import "leaflet/dist/leaflet.css"
 import { Search, MapPin, Navigation, AlertTriangle, Check, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useLanguage } from "@/lib/LanguageContext"
 
 // Fix Leaflet marker icons in Next.js
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl
@@ -33,6 +34,7 @@ export default function LocationPicker({
   onConfirmLocation,
   confirmButtonText = "Confirm Pin Location",
 }: LocationPickerProps) {
+  const { t } = useLanguage()
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const markerRef = useRef<L.Marker | null>(null)
@@ -269,7 +271,7 @@ export default function LocationPicker({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Input
-            placeholder="Search city, colony or landmark..."
+            placeholder={t("Search city, colony or landmark...")}
             value={addressInput}
             onChange={(e) => setAddressInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAddressSearch()}
@@ -296,15 +298,14 @@ export default function LocationPicker({
           className="gap-2 shrink-0"
         >
           {isGpsLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Navigation className="h-4 w-4 text-primary" />}
-          Use My GPS Location
-        </Button>
+          {t("Use My GPS Location")} </Button>
       </div>
 
       {/* Warnings & Alerts */}
       {lowPrecisionWarning && (
         <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300">
           <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
-          <span>We couldn&apos;t find your exact colony, please drag the pin to your exact location.</span>
+          <span>{t("We couldn't find your exact colony, please drag the pin to your exact location.")}</span>
         </div>
       )}
 
@@ -318,14 +319,13 @@ export default function LocationPicker({
       <div className="relative overflow-hidden rounded-lg border border-[#6B8E23]">
         <div ref={containerRef} style={{ height: "300px", width: "100%" }} />
         <div className="absolute bottom-2 left-2 z-[400] rounded-md bg-background/90 px-2 py-1 text-[11px] font-mono shadow-xs backdrop-blur">
-          Pin: {lat.toFixed(5)}, {lng.toFixed(5)}
+          {t("Pin:")} {lat.toFixed(5)}, {lng.toFixed(5)}
         </div>
       </div>
 
       <p className="text-xs text-muted-foreground flex items-center gap-1">
         <MapPin className="h-3 w-3 text-primary shrink-0" />
-        Click or drag the blue marker to set your exact location.
-      </p>
+        {t("Click or drag the blue marker to set your exact location.")} </p>
 
       {/* Confirm Button */}
       <Button 
@@ -336,7 +336,7 @@ export default function LocationPicker({
       >
         <Check className="h-4 w-4" />
         {isUnconfirmedDefault 
-          ? "Drag pin to delivery location" 
+          ? t("Drag pin to delivery location") 
           : `${confirmButtonText} (${lat.toFixed(4)}, ${lng.toFixed(4)})`}
       </Button>
     </div>
